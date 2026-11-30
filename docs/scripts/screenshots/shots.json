@@ -675,6 +675,20 @@
       "clip": [".rz-expanded-row-content .rz-tabview-nav", ".rz-expanded-row-content .rz-group-row >> nth=5"]
     },
     {
+      "id": "diagnostic-cve",
+      "edition": "ee",
+      "file": "modules/diagnostic-cve.png",
+      "url": "/module/cvtest/diagnostic/scans",
+      "actions": [
+        { "click": ".rz-data-row .rz-row-toggler >> nth=0" },
+        { "waitFor": ".rz-expanded-row-content li:has-text('CVE')" },
+        { "click": ".rz-expanded-row-content li:has-text('CVE')" },
+        { "wait": 2500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-expanded-row-content .rz-tabview-nav", ".rz-expanded-row-content .rz-data-row >> visible=true >> nth=-1"]
+    },
+    {
       "id": "portal-users",
       "edition": "ee",
       "file": "modules/portal-users.png",

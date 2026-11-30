@@ -17,6 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Diagnostics**: the "important updates" finding now says it counts the updates of core system packages: it never meant security updates.
 
+### Enterprise Edition
+
+#### Added
+
+- **Diagnostics, CVE tab**: a scan has a new *CVE* tab with its known vulnerabilities by node and package: the version of the pending update, how many CVEs it fixes, a *KEV* badge for the CVEs already exploited and a link to each CVE. Counters above the grid show the packages to update and the CVEs they fix.
+
 ## [2.5.0] - 2026-11-24
 
 This release brings a **new look** for the module overviews, the widgets, the Dashboard and the cluster page, a daily chart above the main lists and a new AutoSnap timeline. It also closes two security gaps (AI Server queries and forwarded headers in the Docker image) and, in the Enterprise Edition, makes the Workflow module work in the Docker installation.

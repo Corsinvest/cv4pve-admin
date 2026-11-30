@@ -54,7 +54,7 @@ Why scan automatically when you can check things by hand?
 ## Sections
 
 - **Overview**: introduction to the module and its dashboard widgets
-- **Scans**: the history of scans. Expand a row to see the scan detail: an **Issues** tab with the detail of each issue, and a **Compliance** tab <Tag kind="ee" /> with the findings grouped by standard and control. From this page you also download the report as PDF or Excel and start a new on-demand scan. Both reports open with a cover page: report information and a table of contents. In the PDF the table of contents has page numbers, is clickable and is listed in the bookmarks panel of the viewer
+- **Scans**: the history of scans. Expand a row to see the scan detail: an **Issues** tab with the detail of each issue, a **CVE** tab <Tag kind="ee" /> with the known vulnerabilities by node and package, and a **Compliance** tab <Tag kind="ee" /> with the findings grouped by standard and control. From this page you also download the report as PDF or Excel and start a new on-demand scan. Both reports open with a cover page: report information and a table of contents. In the PDF the table of contents has page numbers, is clickable and is listed in the bookmarks panel of the viewer
 - **Ignored Issues**: the issues hidden from the active results (they are still shown in the report's Ignored section). See [Ignored issues](#ignored-issues)
 
 ## Scans
@@ -72,7 +72,7 @@ The grid lists the stored scans with the number of **Info**, **Warning** and **C
 
 At the right of the toolbar, with **Enable scheduling** on, an info icon shows the **Next Execution** and the schedule in a tooltip. With it off, a user who can change the settings sees **Activate scheduling**, which opens them. While the grid is empty, **Execute your first scan** starts a scan.
 
-Expanding a scan shows two tabs: **Issues** and **Compliance** <Tag kind="ee" />. The **Issues** tab lists gravity, code, resource id (a link that opens the resource in a new tab), context, sub-context and description of each issue, without the ignored issues. When the check has a help page, an info icon on the row opens it in a new tab. The **Ignore Issue** button on an issue row adds it to the ignored issues.
+Expanding a scan shows three tabs: **Issues**, **CVE** <Tag kind="ee" /> and **Compliance** <Tag kind="ee" />. The **Issues** tab lists gravity, code, resource id (a link that opens the resource in a new tab), context, sub-context and description of each issue, without the ignored issues. When the check has a help page, an info icon on the row opens it in a new tab. The **Ignore Issue** button on an issue row adds it to the ignored issues.
 
 Two things happen at the end of every scan, scheduled or started by hand. The oldest scans beyond the **Number to keep** setting are deleted, and the notification is sent when at least one notifier is selected in the settings (see [Settings](#settings)).
 
@@ -81,6 +81,23 @@ Two things happen at the end of every scan, scheduled or started by hand. The ol
 An ignored issue is a rule with **Id Resource**, **Error Code**, **Gravity**, **Context**, **Sub Context** and **Description**. **Gravity** and **Context** are optional: left empty, they show **Any**. A rule needs at least one of **Id Resource**, **Error Code**, **Sub Context** and **Description**: otherwise saving shows a warning and the rule is not saved. It is created with the **Ignore Issue** button of a scan, which copies the values of that issue. On the **Ignored Issues** page click the **Id Resource** of a row to edit the rule, or select a row and use **Delete**, which asks for a confirmation, to remove it.
 
 The rules are applied when a scan runs: an issue is marked as ignored when it matches every field of the rule. **Id Resource**, **Error Code** and **Sub Context** must be equal to the value of the issue, **Description** must be contained in the description of the issue, and an empty field matches any value. Changing the list does not change the scans already stored.
+
+## CVE<Tag kind="ee" />
+
+The **CVE** tab of a scan shows its CVE findings by node and package. The CVE checks themselves run in every edition: their findings are also in the **Issues** tab, in the reports and in the **CVE** widget. The tab is the Enterprise view of them.
+
+![CVE tab of a scan, with the findings by node and package and a known exploited CVE](../../../assets/images/screenshots/modules/diagnostic-cve.png)
+
+| Column | Content |
+|--------|---------|
+| **Gravity** | **Critical** when a pending update fixes a CVE already exploited (CISA KEV), **Warning** for the other updates and for an exploited CVE without a fix, **Info** for the CVEs Debian has not fixed yet |
+| **Node**, **Package** | The node and the Debian source package (`pve-manager` for the CVEs of Proxmox VE itself) |
+| **Kind** | **Fixed by a pending update**, **No fix in Debian yet** or **Proxmox VE** |
+| **Update** | The installed version and the version of the pending update |
+| **CVE**, **Known exploited** | How many CVEs, and a **KEV** badge when one of them is already exploited |
+| **CVE list** | Each CVE opens its page on the Debian Security Tracker (on the NVD for Proxmox VE); a long list ends with "and N more" |
+
+Above the grid, three counters: the packages to update, the CVEs those updates fix and the findings with a CVE already exploited. The grid can be filtered, sorted and grouped, for example by package to see it on every node.
 
 ## Compliance reports<Tag kind="ee" />
 

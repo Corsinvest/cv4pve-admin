@@ -111,6 +111,13 @@ public class Module : ModuleBase
     /// </summary>
     public virtual Type ComplianceViewType => typeof(Components.ComplianceView);
 
+    /// <summary>
+    /// Component used to render the CVE tab inside scan details.
+    /// CE returns a stub that shows a "Get Enterprise" gate. EE overrides this
+    /// to return the grid by node and package.
+    /// </summary>
+    public virtual Type CveViewType => typeof(Components.CveView);
+
     protected override void ConfigureServices(IServiceCollection services, IConfiguration configuration)
         => AddSettings<Settings, Components.RenderSettings>(services)
             .AddDbContextFactoryPostgreSql<ModuleDbContext>("diagnostic")
