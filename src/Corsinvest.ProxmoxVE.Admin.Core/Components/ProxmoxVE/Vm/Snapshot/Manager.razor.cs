@@ -1,4 +1,4 @@
-/*
+﻿/*
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
@@ -29,6 +29,9 @@ public partial class Manager(IAdminService adminService,
     private RadzenDataGrid<Data> DataGridRef { get; set; } = default!;
     private IEnumerable<Data> AllItems { get; set; } = default!;
     private IEnumerable<Data> Items { get; set; } = default!;
+    private IEnumerable<Data> Roots { get; set; } = [];
+    private IEnumerable<Data> Orphans { get; set; } = [];
+    private bool FlatView { get; set; }
     private IList<Data> SelectedItems { get; set; } = [];
     private bool IsCalculateSnapshotSize { get; set; }
     private bool _validColumnClick;
@@ -86,7 +89,9 @@ public partial class Manager(IAdminService adminService,
         // on the children when a snapshot is removed, so a guest whose original root has been
         // rotated away by retention ends up with no "no-parent" entry and nothing to render.
         var names = AllItems.Select(a => a.Name).ToHashSet();
-        Items = [.. AllItems.Where(a => a.Parent == "no-parent" || !names.Contains(a.Parent))];
+        Roots = [.. AllItems.Where(a => a.Parent == "no-parent" || !names.Contains(a.Parent))];
+        Orphans = [];
+        ApplyView();
         SelectedItems.Clear();
 
         if (AllowCalculateSnapshotSize)
@@ -105,7 +110,8 @@ public partial class Manager(IAdminService adminService,
             {
                 // Top level only: AllItems feeds the child lookup, and the same instance in both
                 // would render twice among siblings, which Blazor rejects as a duplicate key.
-                Items = [.. GetOrphans(names, disks), .. Items];
+                Orphans = [.. GetOrphans(names, disks)];
+                ApplyView();
             }
 
             IsCalculateSnapshotSize = false;
@@ -113,8 +119,28 @@ public partial class Manager(IAdminService adminService,
 
         await InvokeAsync(StateHasChanged);
 
-        await DataGridRef.ExpandRows(AllItems);
+        await ExpandTreeAsync();
+    }
+
+    private void ApplyView()
+        => Items = FlatView
+                    ? [.. Orphans, .. AllItems.OrderByDescending(a => a.Name == "current").ThenByDescending(a => a.Date)]
+                    : [.. Orphans, .. Roots];
+
+    private async Task ExpandTreeAsync()
+    {
+        if (!FlatView) { await DataGridRef.ExpandRows(AllItems); }
         await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ToggleViewAsync()
+    {
+        FlatView = !FlatView;
+        SelectedItems.Clear();
+        if (FlatView) { await DataGridRef.CollapseAll(); }
+        ApplyView();
+        await InvokeAsync(StateHasChanged);
+        await ExpandTreeAsync();
     }
 
     private IEnumerable<Data> GetOrphans(HashSet<string> knownNames, IEnumerable<StorageSnapshotInfo> disks)
@@ -138,7 +164,7 @@ public partial class Manager(IAdminService adminService,
             args.Attributes["class"] = "rz-background-color-warning-lighter";
             return;
         }
-        args.Expandable = AllItems.Any(e => !e.IsOrphan && e.Parent == args.Data.Name);
+        args.Expandable = !FlatView && AllItems.Any(e => !e.IsOrphan && e.Parent == args.Data.Name);
     }
 
     private void LoadChildData(DataGridLoadChildDataEventArgs<Data> args)

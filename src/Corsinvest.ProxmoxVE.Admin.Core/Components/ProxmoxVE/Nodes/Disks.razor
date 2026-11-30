@@ -21,9 +21,13 @@
     </HeaderTemplate>
 
     <Columns>
-        <RadzenDataGridColumn Property="@nameof(NodeDiskList.DevPath)" Title="@L["Dev Path"]" />
+        <RadzenDataGridColumn Property="@nameof(NodeDiskList.DevPath)" Title="@L["Device"]" MinWidth="110px" />
         <RadzenDataGridColumn Property="@nameof(NodeDiskList.Type)" Title="@L["Type"]" />
-        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Size)" Title="@L["Size"]" />
+        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Size)" Title="@L["Size"]" TextAlign="TextAlign.Right">
+            <Template>
+                @FormatHelper.FromBytes(context.Size)
+            </Template>
+        </RadzenDataGridColumn>
         <RadzenDataGridColumn Property="@nameof(NodeDiskList.Used)" Title="@L["Used"]" />
 
         <RadzenDataGridColumn Property="@nameof(NodeDiskList.Gpt)" Title="@L["Gpt"]">
@@ -32,14 +36,29 @@
             </Template>
         </RadzenDataGridColumn>
 
-        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Vendor)" Title="@L["Vendor"]" />
-        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Model)" Title="@L["Model"]" />
-        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Serial)" Title="@L["Serial"]" />
-        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Health)" Title="@L["Health"]" />
+        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Vendor)" Title="@L["Vendor"]" Visible="false" />
+        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Model)" Title="@L["Model"]" MinWidth="160px" />
+        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Serial)" Title="@L["Serial"]" MinWidth="140px" />
+        <RadzenDataGridColumn Property="@nameof(NodeDiskList.Health)" Title="@L["Health"]">
+            <Template>
+                <RadzenBadge BadgeStyle="@HealthStyle(context.Health)" Variant="Variant.Flat" Text="@context.Health" />
+            </Template>
+        </RadzenDataGridColumn>
 
         <RadzenDataGridColumn Property="@nameof(NodeDiskList.Wearout)" Title="@L["Wearout"]">
             <Template>
-                @(context.IsSsd && context.Wearout != "N/A" ? $"{100.0 - Convert.ToDouble(context.Wearout)}%" : context.Wearout)
+                @if (context.IsSsd && double.TryParse(context.Wearout, System.Globalization.CultureInfo.InvariantCulture, out var wearout))
+                {
+                    var used = 100.0 - wearout;
+                    <RadzenProgressBar Value="@used"
+                                       ShowValue="true"
+                                       Style="height: 16px;"
+                                       ProgressBarStyle="@PveAdminUIHelper.ToProgressBarStyle(PveAdminUIHelper.GetColorRange(used))" />
+                }
+                else
+                {
+                    @context.Wearout
+                }
             </Template>
         </RadzenDataGridColumn>
 
@@ -53,3 +72,14 @@
         <DiskSmarts ClusterName="@ClusterName" Node="@Node" Disk="@context.DevPath"/>
     </Template>
 </RadzenDataGrid>
+
+@code
+{
+    private static BadgeStyle HealthStyle(string? health)
+        => health switch
+        {
+            "PASSED" or "OK" => BadgeStyle.Success,
+            null or "" or "UNKNOWN" => BadgeStyle.Light,
+            _ => BadgeStyle.Danger
+        };
+}

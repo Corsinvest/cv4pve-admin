@@ -11,78 +11,96 @@
 
 @if (Vm.VmType == VmType.Qemu)
 {
-    <RadzenRow>
+    <RadzenStack Orientation="Orientation.Vertical" Gap="10px" class="rz-w-100">
+        <div class="cv4pve-summary-kpis">
+            <div class="cv4pve-card">
+                <div class="cv4pve-kpi cv4pve-widget-state @(QemuAgentRunning ? "ok" : "ko")" style="justify-content: center;">
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Guest Agent"]</span>
+                    <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+                        <span class="cv4pve-kpi-badge @(QemuAgentRunning ? "ok" : "ko")"><RadzenIcon Icon="@(QemuAgentRunning ? "check_circle" : "cancel")" /></span>
+                        <span class="cv4pve-kpi-value" style="font-size: 1.4rem;">@L[QemuAgentRunning ? "running" : "not running"]</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(HostName))
+            {
+                <div class="cv4pve-card">
+                    <div class="cv4pve-kpi" style="justify-content: center;">
+                        <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Host Name"]</span>
+                        <span class="cv4pve-kpi-value" style="font-size: 1.4rem; overflow-wrap: anywhere;">@HostName</span>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(OsInfo?.PrettyName))
+            {
+                <div class="cv4pve-card">
+                    <div class="cv4pve-kpi" style="justify-content: center;">
+                        <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["OS Info"]</span>
+                        <span class="cv4pve-kpi-value" style="font-size: 1.2rem; white-space: normal;">@OsInfo.PrettyName</span>
+                    </div>
+                </div>
+            }
+        </div>
+
         @if (FsInfo != null && FsInfo.Result.Any())
         {
-            <RadzenColumn Size="12">
-                <RadzenText TextStyle="TextStyle.Body2"><strong>@L["File Systems"]</strong></RadzenText>
+            <div>
+                <span class="cv4pve-kpi-section-title">@L["File Systems"]</span>
 
                 <RadzenDataGrid Data="@FsInfo.Result"
                                 AllowFiltering="true"
                                 AllowColumnResize="true"
                                 AllowAlternatingRows="false"
                                 AllowSorting="true"
+                                AllowColumnPicking="true"
                                 Density="Density.Compact"
-                                AllowVirtualization="true"
                                 FilterPopupRenderMode="PopupRenderMode.OnDemand"
                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive">
                     <Columns>
-                        <RadzenDataGridColumn Property="Name" Title="@L["Name"]" />
-                        <RadzenDataGridColumn Property="MountPoint" Title="@L["Mount Point"]" />
-                        <RadzenDataGridColumn Property="Type" Title="@L["Type"]" Width="150px" />
-
-                        <RadzenDataGridColumn Property="UsedBytes"
-                                              Title="@L["Used Bytes"]"
-                                              FormatString="@FormatHelper.DataFormatBytes"
-                                              FormatProvider="@FormatterHelper.FormatProvider"
-                                              Width="150px" />
+                        <RadzenDataGridColumn Property="MountPoint" Title="@L["Mount Point"]" MinWidth="140px" />
+                        <RadzenDataGridColumn Property="Name" Title="@L["Name"]" Visible="false" />
+                        <RadzenDataGridColumn Property="Type" Title="@L["Type"]" Width="100px" />
 
                         <RadzenDataGridColumn Property="TotalBytes"
-                                              Title="@L["Total Bytes"]"
-                                              FormatString="@FormatHelper.DataFormatBytes"
-                                              FormatProvider="@FormatterHelper.FormatProvider"
-                                              Width="150px" />
+                                              Title="@L["Usage"]"
+                                              MinWidth="260px"
+                                              SortOrder="SortOrder.Descending">
+                            <Template>
+                                @{ var used = Convert.ToDouble(context.UsedBytes); var total = Convert.ToDouble(context.TotalBytes); }
+                                @if (total > 0)
+                                {
+                                    var percentage = used / total * 100;
+                                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="8px">
+                                        <RadzenProgressBar Value="@percentage"
+                                                           ShowValue="false"
+                                                           Style="height: 10px; width: 100px; flex-shrink: 0;"
+                                                           ProgressBarStyle="@PveAdminUIHelper.ToProgressBarStyle(PveAdminUIHelper.GetColorRange(percentage))" />
+                                        <span>@($"{percentage:0}%") · @FormatHelper.FromBytes(used) / @FormatHelper.FromBytes(total)</span>
+                                    </RadzenStack>
+                                }
+                                else
+                                {
+                                    <span class="cv4pve-kpi-caption">@L["No size reported"]</span>
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
 
-                        <RadzenDataGridColumn Title="@L["Disks"]">
+                        <RadzenDataGridColumn Title="@L["Disks"]" MinWidth="160px">
                             <Template>
                                 @((MarkupString)context.Disks.Select(a => $"{a.Dev} - {a.BusType} {a.Target}:{a.Bus}").JoinAsString("<br />"))
                             </Template>
                         </RadzenDataGridColumn>
                     </Columns>
                 </RadzenDataGrid>
-            </RadzenColumn>
+            </div>
         }
-
-        <RadzenColumn Size="6">
-            <RadzenTable Style="border:none;">
-
-                <RadzenTableRow>
-                    <RadzenTableCell Style="border:none;">
-                        <RadzenText TextStyle="TextStyle.Body2"><strong>@L["Qemu Agent is guest"]</strong></RadzenText>
-                    </RadzenTableCell>
-                    <RadzenTableCell Style="border:none; text-align: end;">
-                        <RadzenBadge BadgeStyle="@(QemuAgentRunning ? BadgeStyle.Success : BadgeStyle.Danger)"
-                                     Text="@L[QemuAgentRunning ? "running":"not running"]"
-                                     Style="height: max-content;" />
-                    </RadzenTableCell>
-                </RadzenTableRow>
-
-                @if (!string.IsNullOrEmpty(HostName))
-                {
-                    @RenderRow("Host Name", HostName)
-                }
-
-                @if (!string.IsNullOrEmpty(OsInfo?.PrettyName))
-                {
-                    @RenderRow("OS Info", OsInfo.PrettyName)
-                }
-            </RadzenTable>
-        </RadzenColumn>
 
         @if (NetworkGetInterfaces != null && NetworkGetInterfaces.Result.Any())
         {
-            <RadzenColumn Size="6">
-                <RadzenText TextStyle="TextStyle.Body2"><strong>@L["Network"]</strong></RadzenText>
+            <div>
+                <span class="cv4pve-kpi-section-title">@L["Network"]</span>
 
                 <RadzenDataGrid Data="@NetworkGetInterfaces.Result"
                                 AllowFiltering="true"
@@ -96,9 +114,9 @@
                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive">
 
                     <Columns>
-                        <RadzenDataGridColumn Property="Name" Title="@L["Name"]" OrderIndex="0" />
-                        <RadzenDataGridColumn Property="HardwareAddress" Title="@L["Mac Address"]" />
-                        <RadzenDataGridColumn Title="@L["IP Addresses"]">
+                        <RadzenDataGridColumn Property="Name" Title="@L["Name"]" OrderIndex="0" MinWidth="160px" />
+                        <RadzenDataGridColumn Property="HardwareAddress" Title="@L["Mac Address"]" MinWidth="150px" />
+                        <RadzenDataGridColumn Title="@L["IP Addresses"]" MinWidth="200px">
                             <Template>
                                 @if (context.IpAddresses != null)
                                 {
@@ -108,9 +126,9 @@
                         </RadzenDataGridColumn>
                     </Columns>
                 </RadzenDataGrid>
-            </RadzenColumn>
+            </div>
         }
-    </RadzenRow>
+    </RadzenStack>
 }
 
 @code
