@@ -9,7 +9,7 @@ using Corsinvest.ProxmoxVE.Diagnostic.Api;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Components.Widgets;
 
-public partial class Cve(IDbContextFactory<ModuleDbContext> dbContextFactory,
+public class Cve(IDbContextFactory<ModuleDbContext> dbContextFactory,
                          IAdminService adminService,
                          ISettingsService settingsService,
                          IDiagnosticService diagnosticService) : WidgetThumbDetailsBase<object>(adminService, settingsService)
