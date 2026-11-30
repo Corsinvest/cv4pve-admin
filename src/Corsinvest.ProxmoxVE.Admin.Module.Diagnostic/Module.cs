@@ -65,6 +65,14 @@ public class Module : ModuleBase
                 RenderInfo = new(typeof(Components.Widgets.Check)),
                 Width = 3,
                 Height = 5
+            },
+            new(this,"Cve")
+            {
+                ClusterWide = true,
+                Description = "Diagnostic CVE",
+                RenderInfo = new(typeof(Components.Widgets.Cve)),
+                Width = 3,
+                Height = 5
             }
         ];
 

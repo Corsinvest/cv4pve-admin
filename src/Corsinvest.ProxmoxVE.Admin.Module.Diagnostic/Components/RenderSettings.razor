@@ -42,7 +42,7 @@
 
 <RadzenStack Orientation="Orientation.Horizontal" Gap="4px" class="rz-mb-2">
     <RadzenButton Text="@L["Fast"]" Icon="bolt" Size="ButtonSize.Small" Click="@(() => ApplyPreset(DiagnosticApiSettings.Fast(), L["Fast"]))" />
-    <RadzenButton Text="@L["Standard"]" Icon="tune" Size="ButtonSize.Small" Click="@(() => ApplyPreset(DiagnosticApiSettings.Standard(), L["Standard"]))" />
+    <RadzenButton Text="@L["Standard"]" Icon="tune" Size="ButtonSize.Small" Click="@(() => ApplyPreset(global::Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Settings.WithAdminDefaults(DiagnosticApiSettings.Standard()), L["Standard"]))" />
     <RadzenButton Text="@L["Full"]" Icon="dataset" Size="ButtonSize.Small" Click="@(() => ApplyPreset(DiagnosticApiSettings.Full(), L["Full"]))" />
 </RadzenStack>
 <RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary rz-mb-3">
@@ -289,6 +289,49 @@
                             <Helper>
                                 <RadzenDataAnnotationValidator Component="Model.ApiSettings.Cve.MinCvssScore" />
                             </Helper>
+                        </RadzenFormField>
+                    </RadzenColumn>
+                </RadzenRow>
+
+                <SwitchField @bind-Value="@Model.ApiSettings.Cve.DebianTrackerEnabled"
+                             Label="@L["Debian Security Tracker checks on the pending updates"]"
+                             Name="Model.ApiSettings.Cve.DebianTrackerEnabled"
+                             class="rz-mb-2" />
+
+                <SwitchField @bind-Value="@Model.ApiSettings.Cve.KevEnabled"
+                             Label="@L["Mark the CVE already exploited (CISA KEV)"]"
+                             Name="Model.ApiSettings.Cve.KevEnabled"
+                             class="rz-mb-2" />
+
+                <RadzenRow JustifyContent="JustifyContent.Start" class="cv4pve-dashed-box rz-mb-2">
+                    <RadzenColumn Size="12">
+                        <RadzenFormField Text="@L["Debian Security Tracker URL"]" AllowFloatingLabel="false" class="rz-w-100">
+                            <ChildContent>
+                                <RadzenTextBox Name="Model.ApiSettings.Cve.DebianTrackerUrl" @bind-Value="@Model.ApiSettings.Cve.DebianTrackerUrl" />
+                            </ChildContent>
+                            <End>
+                                <InfoIcon>@L["Change it to use an internal mirror."]</InfoIcon>
+                            </End>
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12">
+                        <RadzenFormField Text="@L["Debian archive URL"]" AllowFloatingLabel="false" class="rz-w-100">
+                            <ChildContent>
+                                <RadzenTextBox Name="Model.ApiSettings.Cve.DebianMirrorUrl" @bind-Value="@Model.ApiSettings.Cve.DebianMirrorUrl" />
+                            </ChildContent>
+                            <End>
+                                <InfoIcon>@L["Used for the package index. Change it to use an internal mirror."]</InfoIcon>
+                            </End>
+                        </RadzenFormField>
+                    </RadzenColumn>
+                    <RadzenColumn Size="12">
+                        <RadzenFormField Text="@L["CISA KEV catalog URL"]" AllowFloatingLabel="false" class="rz-w-100">
+                            <ChildContent>
+                                <RadzenTextBox Name="Model.ApiSettings.Cve.KevUrl" @bind-Value="@Model.ApiSettings.Cve.KevUrl" />
+                            </ChildContent>
+                            <End>
+                                <InfoIcon>@L["Change it to use an internal mirror."]</InfoIcon>
+                            </End>
                         </RadzenFormField>
                     </RadzenColumn>
                 </RadzenRow>

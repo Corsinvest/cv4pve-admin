@@ -27,7 +27,7 @@ Automated health checks and infrastructure diagnostics for Proxmox VE, built on 
     { icon: 'mdi:alert-circle', title: "Issue Detection", text: "Detects misconfigurations, hardware problems, end-of-life software, snapshot/backup hygiene and resource pressure across **cluster, nodes, storage, QEMU VMs and LXC containers**." },
     { icon: 'mdi:tune-variant', title: "Tunable Thresholds", text: "Per-context thresholds (CPU, Memory, Network, Health Score, PSI pressure) editable from the settings UI, with separate values for Node, Qemu and Lxc, and a usage threshold for Storage. Optional checks for S.M.A.R.T. disk attributes (temperature, SSD wearout), ZFS pool detail and LVM-thin metadata.", href: '#settings' },
     { icon: 'mdi:camera-burst', title: "Snapshot & Backup Hygiene", text: "Per-VM checks for snapshot count and age, backup recency (RPO violation) and stale backup files that waste storage. Each check can be turned off, and its thresholds can be changed." },
-    { icon: 'mdi:shield-bug', title: "CVE Tracking", text: "Optional NVD lookup for Proxmox VE specific CVEs via CPE filter. Filter by minimum CVSS v3 score (default 7.0 = HIGH + CRITICAL only)." },
+    { icon: 'mdi:shield-bug', title: "CVE Tracking", text: "Which pending update fixes which CVE, from the Debian Security Tracker, with the CVEs already exploited (CISA KEV) marked Critical. Optional NVD lookup for the CVEs of Proxmox VE itself." },
     { icon: 'mdi:block-helper', title: "Ignored Issues", text: "Hide known or accepted issues from the active result. They still appear in a dedicated section at the bottom of the report, so they stay traceable.", href: '#ignored-issues' },
     featureParallelScan,
     featureExportPdfExcel,
@@ -100,6 +100,7 @@ The settings of the module (9 groups, from the general options to the thresholds
 |--------|---------|
 | **Status** | The **Info**, **Warning** and **Critical** issues of the last scan of each cluster, with their total and the date of the last scan |
 | **Check** | Critical issues of the last scan of each cluster, grouped by resource, with a link to the scan |
+| **CVE** | The CVE findings (Warning and Critical) of the last scan of each cluster, grouped by node, with a link to the scan. "CVE check disabled" when no cluster has a CVE check on |
 
 **Check** covers the clusters where **Enable scheduling** is on, and those where a scan was started by hand. It shows "Module not configured!" only when no cluster has the schedule on and no scan was ever made.
 
@@ -111,7 +112,7 @@ Assign these to a role under [Security](../../configuration/admin-area/security/
 |------------|--------|
 | **Diagnostic** | Open the module and its **Overview** page |
 | **Scans**, **Ignored Issues** | Open the page with that name (one permission per page) |
-| **Status**, **Check** | Use the dashboard widget with that name (one permission per widget) |
+| **Status**, **Check**, **CVE** | Use the dashboard widget with that name (one permission per widget) |
 | **Scan: Scan** | Use the **Scan** button |
 | **Scan: Export** | **Download** the report of a scan |
 | **Scan: Delete** | Delete a scan |

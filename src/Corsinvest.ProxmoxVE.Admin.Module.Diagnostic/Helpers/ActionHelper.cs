@@ -3,17 +3,32 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 using System.Net.Mime;
+using System.Text.Json;
 using Corsinvest.ProxmoxVE.Admin.Core.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Core.Notifier;
 using Corsinvest.ProxmoxVE.Admin.Core.TaskTracking;
 using Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Services;
 using Corsinvest.ProxmoxVE.Diagnostic.Api;
 using Microsoft.AspNetCore.WebUtilities;
+using DiagnosticApiSettings = Corsinvest.ProxmoxVE.Diagnostic.Api.Settings;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Helpers;
 
 internal class ActionHelper : BaseActionHelper<Module, Settings, DataChangedNotification>
 {
+    // A copy, so the saved settings never get the cache folder: one folder in the data path for every cluster.
+    private static DiagnosticApiSettings GetEngineSettings(DiagnosticApiSettings settings)
+    {
+        var copy = JsonSerializer.Deserialize<DiagnosticApiSettings>(JsonSerializer.Serialize(settings, DiagnosticApiSettings.JsonOptions),
+                                                                     DiagnosticApiSettings.JsonOptions)!;
+        if (string.IsNullOrWhiteSpace(copy.Cve.CacheDirectory))
+        {
+            copy.Cve.CacheDirectory = Path.Combine(ApplicationHelper.ModulesPath, "diagnostic", "cve");
+        }
+
+        return copy;
+    }
+
     public static async Task ScanAsync(IServiceScope scope, string clusterName)
     {
         var logger = scope.GetLoggerFactory().CreateLogger<ActionHelper>();
@@ -47,7 +62,7 @@ internal class ActionHelper : BaseActionHelper<Module, Settings, DataChangedNoti
 
                 var client = await scope.GetClusterClient(clusterName).GetPveClientAsync();
                 var analyzeStart = DateTime.UtcNow;
-                var details = (await new DiagnosticEngine(client, settings.ApiSettings, httpClientFactory.CreateClient())
+                var details = (await new DiagnosticEngine(client, GetEngineSettings(settings.ApiSettings), httpClientFactory.CreateClient())
                                         .AnalyzeAsync(ignoreRules))
                                         .Select(a => new JobDetail
                                         {
