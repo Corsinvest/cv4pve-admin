@@ -7,7 +7,7 @@
 @switch (ChartType)
 {
     case RrdChartType.Cpu:
-        <RadzenChart AllowZoom="true" AllowPan="true">
+        <RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged" SyncGroup="@SyncGroup">
             <RadzenChartTooltipOptions Shared="true" />
             <RadzenAreaSeries Smooth="true"
                               Data="@Data"
@@ -18,6 +18,20 @@
                 <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
             </RadzenAreaSeries>
 
+            <ChartLegend TItem="NodeRrdData" Data="@Data" Counters="@([new(L["CPU"], "%", "P1", a => a.CpuUsagePercentage)])" />
+            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
+            <RadzenValueAxis FormatString="@FormatHelper.DataFormatPercentage">
+                <RadzenGridLines Visible="true" />
+                <RadzenAxisTitle Text="@L["%"]" />
+            </RadzenValueAxis>
+        </RadzenChart>
+        break;
+
+    case RrdChartType.IoDelay:
+        <RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged" SyncGroup="@SyncGroup">
+            <RadzenChartTooltipOptions Shared="true" />
             <RadzenAreaSeries Smooth="true"
                               Data="@Data"
                               ValueProperty="@nameof(NodeRrdData.IoWait)"
@@ -27,19 +41,19 @@
                 <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
             </RadzenAreaSeries>
 
-            <RadzenLegend Position="LegendPosition.Top" />
-            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10" />
+            <ChartLegend TItem="NodeRrdData" Data="@Data" Counters="@([new(L["IO delay"], "%", "P2", a => a.IoWait)])" />
+            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
             <RadzenValueAxis FormatString="@FormatHelper.DataFormatPercentage">
                 <RadzenGridLines Visible="true" />
                 <RadzenAxisTitle Text="@L["%"]" />
             </RadzenValueAxis>
         </RadzenChart>
-
-        <LegendCounter Data="@Data" Counters="@([new("CPU", "%", "P1", a => a.CpuUsagePercentage), new("IO delay", "%", "P1", a => a.IoWait)])" />
         break;
 
     case RrdChartType.Memory:
-        <RadzenChart AllowZoom="true" AllowPan="true">
+        <RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged" SyncGroup="@SyncGroup">
             <RadzenChartTooltipOptions Shared="true" />
             <RadzenAreaSeries Smooth="true"
                               Data="@Data"
@@ -59,20 +73,19 @@
                 <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
             </RadzenAreaSeries>
 
-            <RadzenLegend Position="LegendPosition.Top" />
-            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10" />
+            <ChartLegend TItem="NodeRrdData" Data="@Data" Counters="@([new (L["Usage"], "Bytes", string.Empty, a => a.MemoryUsage) { Formatter = FormatHelper.FromBytes }, new (L["Usage"], "%", "P1", a => a.MemoryUsagePercentage)])" />
+            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
             <RadzenValueAxis Formatter="@(value => FormatHelper.FromBytes((double)value))">
                 <RadzenGridLines Visible="true" />
                 <RadzenAxisTitle Text="@L["Bytes"]" />
             </RadzenValueAxis>
         </RadzenChart>
-
-        <LegendCounter Data="@Data" Counters="@([new (L["Usage"], "Bytes", string.Empty, a => a.MemoryUsage) { Formatter = FormatHelper.FromBytes },
-                                                 new (L["Usage"], "%", "P1", a => a.MemoryUsagePercentage)])" />
         break;
 
     case RrdChartType.Network:
-        <RadzenChart AllowZoom="true" AllowPan="true">
+        <RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged" SyncGroup="@SyncGroup">
             <RadzenChartTooltipOptions Shared="true" />
             <RadzenAreaSeries Smooth="true"
                               Data="@Data"
@@ -92,20 +105,19 @@
                 <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
             </RadzenAreaSeries>
 
-            <RadzenLegend Position="LegendPosition.Top" />
-            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10" />
+            <ChartLegend TItem="NodeRrdData" Data="@Data" Counters="@([new (L["Net in"], "Bytes", string.Empty, a => a.NetIn) { Formatter = FormatHelper.FromBytes }, new (L["Net out"], "Bytes", string.Empty, a => a.NetOut) { Formatter = FormatHelper.FromBytes }])" />
+            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
             <RadzenValueAxis Formatter="@(value => FormatHelper.FromBytes((double)value))">
                 <RadzenGridLines Visible="true" />
                 <RadzenAxisTitle Text="@L["Bytes"]" />
             </RadzenValueAxis>
         </RadzenChart>
-
-        <LegendCounter Data="@Data" Counters="@([new (L["In"], "Bytes", string.Empty, a => a.NetIn) { Formatter = FormatHelper.FromBytes },
-                                                 new (L["Out"], "Bytes", string.Empty, a => a.NetOut) { Formatter = FormatHelper.FromBytes }])" />
         break;
 
     case RrdChartType.ServerLoad:
-        <RadzenChart AllowZoom="true" AllowPan="true">
+        <RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged" SyncGroup="@SyncGroup">
             <RadzenChartTooltipOptions Shared="true" />
             <RadzenAreaSeries Smooth="true"
                               Data="@Data"
@@ -116,19 +128,19 @@
                 <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
             </RadzenAreaSeries>
 
-            <RadzenLegend Position="LegendPosition.Top" />
-            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10" />
+            <ChartLegend TItem="NodeRrdData" Data="@Data" Counters="@([new (L["Server Load"], string.Empty, "0.00", a => a.Loadavg)])" />
+            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
             <RadzenValueAxis FormatString="{0:#.00}">
                 <RadzenGridLines Visible="true" />
                 <RadzenAxisTitle Text="@L["Load average"]" />
             </RadzenValueAxis>
         </RadzenChart>
-
-        <LegendCounter Data="@Data" Counters="@([new (L["Usage"], string.Empty, "0.0", a => a.Loadavg)])" />
         break;
 
     case RrdChartType.Swap:
-        <RadzenChart AllowZoom="true" AllowPan="true">
+        <RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged" SyncGroup="@SyncGroup">
             <RadzenChartTooltipOptions Shared="true" />
             <RadzenAreaSeries Smooth="true"
                               Data="@Data"
@@ -148,15 +160,15 @@
                 <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
             </RadzenAreaSeries>
 
-            <RadzenLegend Position="LegendPosition.Top" />
-            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10" />
+            <ChartLegend TItem="NodeRrdData" Data="@Data" Counters="@([new (L["Swap Usage"], "Bytes", string.Empty, a => a.SwapUsage) { Formatter = FormatHelper.FromBytes }])" />
+            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
             <RadzenValueAxis Formatter="@(value => FormatHelper.FromBytes((double)value))">
                 <RadzenGridLines Visible="true" />
                 <RadzenAxisTitle Text="@L["Bytes"]" />
             </RadzenValueAxis>
         </RadzenChart>
-
-        <LegendCounter Data="@Data" Counters="@([new (L["Usage"], "Bytes", string.Empty, a => a.SwapUsage) { Formatter = FormatHelper.FromBytes }])" />
         break;
 
     default: break;
@@ -164,6 +176,11 @@
 
 @code
 {
+    [Parameter] public string? SyncGroup { get; set; }
+    [Parameter] public double ViewStart { get; set; }
+    [Parameter] public EventCallback<double> ViewStartChanged { get; set; }
+    [Parameter] public double ViewEnd { get; set; } = 1;
+    [Parameter] public EventCallback<double> ViewEndChanged { get; set; }
     [Parameter] public IEnumerable<NodeRrdData> Data { get; set; } = default!;
     [Parameter] public RrdChartType ChartType { get; set; } = default!;
 }

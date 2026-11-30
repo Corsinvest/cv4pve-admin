@@ -4,20 +4,27 @@
 *@
 @inherits AdminComponentBase
 
-<RadzenStack Orientation="Orientation.Vertical">
-    <RadzenRow>
-        <RadzenColumn Size="6">
-            <RrdTimeFrameSelector @bind-Value="@RrdDataTimeFrame" @bind-Value:after="@RefreshDataAsync" />
+<RadzenStack Orientation="Orientation.Vertical" Gap="10px">
+    <RadzenRow AlignItems="AlignItems.End">
+        <RadzenColumn Size="5">
+            <RrdTimeFrameSelector @bind-Value="@RrdDataTimeFrame" @bind-Value:after="@TimeFrameChangedAsync" />
         </RadzenColumn>
 
-        <RadzenColumn Size="6">
+        <RadzenColumn Size="5">
             <RrdConsolidationSelector @bind-Value="@RrdDataConsolidation" @bind-Value:after="@RefreshDataAsync" />
         </RadzenColumn>
-    </RadzenRow>
 
-    <RadzenRow>
-        <RadzenColumn Size="12">
-            <Chart Data="@Items" />
+        <RadzenColumn Size="2">
+            <RadzenButton Icon="zoom_out_map"
+                          Text="@L["Reset zoom"]"
+                          ButtonStyle="ButtonStyle.Light"
+                          Size="ButtonSize.Small"
+                          Disabled="@(ViewStart == 0 && ViewEnd == 1)"
+                          Click="@ResetZoom" />
         </RadzenColumn>
     </RadzenRow>
+
+    <div class="cv4pve-card" style="height: auto;">
+        <Chart Data="@Items" @bind-ViewStart="@ViewStart" @bind-ViewEnd="@ViewEnd" />
+    </div>
 </RadzenStack>

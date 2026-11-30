@@ -4,7 +4,7 @@
 *@
 @inherits AdminComponentBase
 
-<RadzenChart AllowZoom="true" AllowPan="true">
+<RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged">
     <RadzenChartTooltipOptions Shared="true" />
     <RadzenAreaSeries Smooth="true"
                       Data="@Data"
@@ -24,18 +24,21 @@
         <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
     </RadzenAreaSeries>
 
-    <RadzenLegend Position="LegendPosition.Top" />
-    <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10" />
+    <ChartLegend TItem="NodeStorageRrdData" Data="@Data" Counters="@([new (L["Usage"], "Bytes", string.Empty, a => a.Used) { Formatter = FormatHelper.FromBytes }, new (L["Usage"], "%","P1", a =>  FormatHelper.CalculatePercentage((ulong)a.Used, (ulong)a.Size))])" />
+    <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+        <RadzenAxisCrosshair Visible="true" />
+    </RadzenCategoryAxis>
     <RadzenValueAxis Formatter="@(value => FormatHelper.FromBytes((double)value))">
         <RadzenGridLines Visible="true" />
         <RadzenAxisTitle Text="@L["Bytes"]" />
     </RadzenValueAxis>
 </RadzenChart>
 
-<LegendCounter Data="@Data" Counters="@([new ("Usage", "Bytes", string.Empty, a => a.Used) { Formatter = FormatHelper.FromBytes },
-                                         new ("Usage", "%","P1", a =>  FormatHelper.CalculatePercentage((ulong)a.Used, (ulong)a.Size))])" />
-
 @code
 {
     [Parameter] public IEnumerable<NodeStorageRrdData> Data { get; set; } = default!;
+    [Parameter] public double ViewStart { get; set; }
+    [Parameter] public EventCallback<double> ViewStartChanged { get; set; }
+    [Parameter] public double ViewEnd { get; set; } = 1;
+    [Parameter] public EventCallback<double> ViewEndChanged { get; set; }
 }
