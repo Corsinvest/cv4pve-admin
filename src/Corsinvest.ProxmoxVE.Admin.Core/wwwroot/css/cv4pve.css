@@ -484,6 +484,129 @@
 }
 
 /* ========================================
+   Resource cards (Resources, card view)
+   ======================================== */
+
+.cv4pve-card.cv4pve-resource-card {
+    height: auto;
+    padding: 0.6rem 0.75rem;
+}
+
+.cv4pve-resource-card-title {
+    font-weight: 600;
+    color: var(--rz-text-title-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cv4pve-resource-card-bar {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 3rem;
+    align-items: center;
+    gap: 6px;
+}
+
+.cv4pve-resource-card-value {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--rz-text-title-color);
+}
+
+.cv4pve-resource-card-chip {
+    flex-shrink: 0;
+    padding: 0 0.4rem;
+    border-radius: 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--rz-text-secondary-color);
+    background: var(--rz-base-200);
+    font-variant-numeric: tabular-nums;
+}
+
+.cv4pve-resource-card-caption {
+    grid-column: 2 / 4;
+    margin-top: -4px;
+    font-size: 0.7rem;
+    color: var(--rz-text-secondary-color);
+}
+
+.cv4pve-resource-card-tags {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    mask-image: linear-gradient(to right, black 85%, transparent);
+}
+
+.cv4pve-resource-card > .cv4pve-widget-state {
+    height: 100%;
+}
+
+.cv4pve-resource-card > .cv4pve-widget-state > .rzi:last-child {
+    margin-top: auto;
+}
+
+.cv4pve-resource-card-rings {
+    display: flex;
+    justify-content: space-around;
+}
+
+.cv4pve-resource-card-ring {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.cv4pve-ring.cv4pve-ring-sm {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+
+.cv4pve-ring.cv4pve-ring-sm .cv4pve-ring-value {
+    font-size: 0.8rem;
+}
+
+.cv4pve-resource-card-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--rz-text-secondary-color);
+}
+
+/* ========================================
+   Performance charts (node, guest, storage)
+   ======================================== */
+
+.cv4pve-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
+    gap: 10px;
+}
+
+.cv4pve-chart-legend-item {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.cv4pve-chart-legend-name {
+    font-weight: 600;
+    color: var(--rz-text-title-color);
+    margin-right: 0.35rem;
+}
+
+.cv4pve-chart-legend-stats {
+    font-size: 0.72rem;
+    color: var(--rz-text-secondary-color);
+}
+
+/* ========================================
    Page whose last block fills the height left (cluster page)
    ======================================== */
 
