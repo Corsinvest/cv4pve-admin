@@ -11,132 +11,91 @@
 }
 else
 {
-    <RadzenRow>
-        <RadzenColumn Size="6">
-            <RadzenTable Style="border:none;">
-                @RenderRow("schedule", "Uptime", FormatHelper.UptimeInfo(Status.Uptime))
+    <RadzenStack Orientation="Orientation.Vertical" Gap="10px" class="rz-w-100">
+        <div class="cv4pve-summary-kpis">
+            <div class="cv4pve-card">
+                <div class="cv4pve-kpi cv4pve-widget-state @StatusState" style="justify-content: center;">
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Status"]</span>
+                    <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+                        <span class="cv4pve-kpi-badge @StatusState"><RadzenIcon Icon="@StatusIcon" /></span>
+                        <span class="cv4pve-kpi-value" style="font-size: 1.4rem;">@L[Vm.Status]</span>
+                        <span style="margin-left: auto;">
+                            <HealthScore Score="@Vm.HealthScoreHost" ResourceType="ClusterResourceType.Vm" Resource="@Vm" DisplayMode="HealthScoreDisplayMode.Gauge" />
+                        </span>
+                    </div>
+                </div>
+            </div>
 
-                <RadzenTableRow>
-                    <RadzenTableCell Style="border:none;" colspan="2">
-                        @RenderTitleWithSparkline(PveAdminUIHelper.Icons.Cpu, "CPU", Status.CpuInfo, nameof(HistoryPoint.Cpu))
-                        @RenderProgress(Status.CpuUsagePercentage * 100)
-                    </RadzenTableCell>
-                </RadzenTableRow>
+            <div class="cv4pve-card">
+                <div class="cv4pve-kpi" style="justify-content: center;">
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Uptime"]</span>
+                    <span class="cv4pve-kpi-value" style="font-size: 1.4rem;">@FormatHelper.UptimeInfo(Status.Uptime)</span>
+                    <span class="cv4pve-kpi-caption">@L["Bootdisk"]: @FormatHelper.FromBytes(Status.DiskSize)</span>
+                </div>
+            </div>
+        </div>
 
-                @if (Vm.VmType == VmType.Lxc && Status != null)
+        <div class="cv4pve-card" style="height: auto;">
+            <div class="cv4pve-usage-rings">
+                @RenderRing("CPU", Status.CpuUsagePercentage * 100, Status.CpuInfo, nameof(HistoryPoint.Cpu))
+                @RenderRing("Memory Usage", Status.MemoryUsagePercentage * 100, Status.MemoryInfo, nameof(HistoryPoint.Ram))
+                @if (Status is VmLxcStatusCurrent lxc)
                 {
-                    <RadzenTableRow>
-                        <RadzenTableCell Style="border:none;" colspan="2">
-                            @RenderTitle("swap_horiz", "SWAP", FormatHelper.UsageInfo(((VmLxcStatusCurrent)Status).SwapUsage, ((VmLxcStatusCurrent)Status).SwapSize))
-                            @RenderProgress(((VmLxcStatusCurrent)Status).SwapUsagePercentage * 100)
-                        </RadzenTableCell>
-                    </RadzenTableRow>
+                    @RenderRing("SWAP", lxc.SwapUsagePercentage * 100, FormatHelper.UsageInfo(lxc.SwapUsage, lxc.SwapSize), null)
                 }
-
-                @if (Status != null)
-                {
-                    <RadzenTableRow>
-                        <RadzenTableCell Style="border:none;" colspan="2">
-                            @RenderTitle(PveAdminUIHelper.Icons.Storage, "Bootdisk", FormatHelper.FromBytes(Status.DiskSize))
-                        </RadzenTableCell>
-                    </RadzenTableRow>
-                }
-            </RadzenTable>
-        </RadzenColumn>
-
-        <RadzenColumn Size="6">
-            <RadzenTable Style="border:none;">
-                <RadzenTableRow>
-                    <RadzenTableCell Style="border:none;">
-                        <RadzenStack Orientation="Orientation.Horizontal">
-                            <div style="width: 5px;">
-                                <Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common.IconStatusResource Status="@Vm.Status" Type="@Vm.Type" />
-                            </div>
-                            <RadzenText TextStyle="TextStyle.Body2"><strong>@L["Status"]</strong></RadzenText>
-                        </RadzenStack>
-                    </RadzenTableCell>
-
-                    <RadzenTableCell Style="border:none; text-align: end;">
-                        <RadzenStack Orientation="Orientation.Horizontal" Gap="4px" JustifyContent="JustifyContent.End" AlignItems="AlignItems.Center">
-                            <RadzenBadge BadgeStyle="@PveAdminUIHelper.ToBadgeStyle(PveAdminUIHelper.GetResourcesColorStatus(Vm.Status, false))"
-                                         Text="@L[Vm.Status]"
-                                         Style="height: max-content;" />
-                            <HealthScore Score="@Vm.HealthScoreHost" ResourceType="ClusterResourceType.Vm" DisplayMode="HealthScoreDisplayMode.Gauge" />
-                        </RadzenStack>
-                    </RadzenTableCell>
-                </RadzenTableRow>
-
-                <RadzenTableRow>
-                    <RadzenTableCell Style="border:none;" colspan="2">
-                        @RenderTitleWithSparkline(PveAdminUIHelper.Icons.Memory, "Memory Usage", Status.MemoryInfo, nameof(HistoryPoint.Ram))
-                        @RenderProgress(Status.MemoryUsagePercentage * 100)
-                    </RadzenTableCell>
-                </RadzenTableRow>
-            </RadzenTable>
-        </RadzenColumn>
-    </RadzenRow>
-
-
+            </div>
+        </div>
+    </RadzenStack>
 }
 
 @code
 {
-    private RenderFragment RenderRow(string icon, string title, string value) => __builder =>
-    {
-        <RadzenTableRow>
-            <RadzenTableCell Style="border:none;">
-                <RadzenStack Orientation="Orientation.Horizontal" Gap="5px">
-                    <RadzenIcon Icon="@icon" />
-                    <RadzenText TextStyle="TextStyle.Body2"><strong>@L[title]</strong></RadzenText>
-                </RadzenStack>
-            </RadzenTableCell>
+    private string StatusState
+        => Vm.Status == PveConstants.StatusVmRunning
+            ? "ok"
+            : Vm.Status == PveConstants.StatusVmStopped
+                ? "neutral"
+                : "warn";
 
-            <RadzenTableCell Style="border:none; text-align: end;">
-                <RadzenText TextStyle="TextStyle.Body2" Text="@value" />
-            </RadzenTableCell>
-        </RadzenTableRow>
-    };
+    private string StatusIcon
+        => StatusState switch
+        {
+            "ok" => "play_circle",
+            "neutral" => "stop_circle",
+            _ => "pause_circle"
+        };
 
-    private RenderFragment RenderTitle(string icon, string title, string value) => __builder =>
-    {
-        <RadzenStack Orientation="Orientation.Horizontal" Gap="5px">
-            @if (!string.IsNullOrEmpty(icon))
-            {
-                <RadzenIcon Icon="@icon" />
-            }
-            <RadzenText TextStyle="TextStyle.Body2" class="rz-w-100"><strong>@L[title]</strong></RadzenText>
-            <RadzenText TextStyle="TextStyle.Body2" Text="@value" />
-        </RadzenStack>
-    };
+    private static string Percent(double value)
+        => Math.Clamp(value, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    private RenderFragment RenderProgress(double value) => __builder =>
+    private RenderFragment RenderRing(string title, double usage, string info, string? valueProperty) => __builder =>
     {
-        <RadzenProgressBar Value="@value"
-                           ShowValue="false"
-                           class="rz-w-100"
-                           Style="height: 10px; margin-top: 4px;"
-                           ProgressBarStyle="@PveAdminUIHelper.ToProgressBarStyle(PveAdminUIHelper.GetColorRange(value))" />
-    };
-
-    private RenderFragment RenderTitleWithSparkline(string icon, string title, string value, string valueProperty) => __builder =>
-    {
-        <RadzenStack Orientation="Orientation.Horizontal" Gap="5px" AlignItems="AlignItems.Center">
-            @if (!string.IsNullOrEmpty(icon))
-            {
-                <RadzenIcon Icon="@icon" />
-            }
-            <RadzenText TextStyle="TextStyle.Body2"><strong>@L[title]</strong></RadzenText>
-            <RadzenSparkline style="display:inline-block; width:100px; height:20px;">
-                <RadzenLineSeries Smooth="true" Data="@History" CategoryProperty="X" ValueProperty="@valueProperty">
-                    <TooltipTemplate>
-                        <div><strong>@L[title]</strong></div>
-                        <div>@(context.GetType().GetProperty(valueProperty)!.GetValue(context)) %</div>
-                    </TooltipTemplate>
-                </RadzenLineSeries>
-                <RadzenCategoryAxis Visible="false" Padding="-20" />
-            </RadzenSparkline>
-            <span style="flex:1;" />
-            <RadzenText TextStyle="TextStyle.Body2" Text="@value" />
-        </RadzenStack>
+        <div class="cv4pve-usage-ring-item">
+            <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+                <div class="cv4pve-ring" style="@($"--cv4pve-ring-value: {Percent(usage)}; --cv4pve-ring-color: {PveAdminUIHelper.GetColorRange(usage)};")">
+                    <span class="cv4pve-ring-value">@Math.Round(usage)%</span>
+                </div>
+                <div style="display: flex; flex-direction: column; min-width: 0; flex: 1;">
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@L[title]</span>
+                    <span class="cv4pve-kpi-caption" style="white-space: normal;">@info</span>
+                    @if (valueProperty != null)
+                    {
+                        <RadzenSparkline Style="width: 100%; height: 2rem;">
+                            <RadzenAreaSeries Smooth="true" Data="@History" CategoryProperty="X" ValueProperty="@valueProperty">
+                                <ChildContent>
+                                    <RadzenMarkers Visible="false" />
+                                </ChildContent>
+                                <TooltipTemplate>
+                                    <div><strong>@L[title]</strong></div>
+                                    <div>@(context.GetType().GetProperty(valueProperty)!.GetValue(context)) %</div>
+                                </TooltipTemplate>
+                            </RadzenAreaSeries>
+                            <RadzenCategoryAxis Visible="false" />
+                            <RadzenValueAxis Visible="false" />
+                        </RadzenSparkline>
+                    }
+                </div>
+            </div>
+        </div>
     };
 }

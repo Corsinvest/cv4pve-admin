@@ -1,0 +1,38 @@
+@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+@typeparam TItem
+
+<RadzenLegend Position="LegendPosition.Top">
+    <ItemTemplate Context="item">
+        <div class="cv4pve-chart-legend-item">
+            @{ var counters = Counters.Where(a => a.Name == item.Text).ToArray(); }
+            <span>
+                <span class="cv4pve-chart-legend-name">@item.Text</span>
+                @if (counters.Length > 0)
+                {
+                    <strong>@Values(counters, LegendCounter<TItem>.TypeValue.Latest)</strong>
+                }
+            </span>
+            @if (counters.Length > 0)
+            {
+                <span class="cv4pve-chart-legend-stats">
+                    @L["Min"] @Values(counters, LegendCounter<TItem>.TypeValue.Min)
+                    · @L["Avg"] @Values(counters, LegendCounter<TItem>.TypeValue.Average)
+                    · @L["Max"] @Values(counters, LegendCounter<TItem>.TypeValue.Max)
+                </span>
+            }
+        </div>
+    </ItemTemplate>
+</RadzenLegend>
+
+@code
+{
+    [Parameter] public IEnumerable<TItem> Data { get; set; } = [];
+    [Parameter] public IEnumerable<LegendCounter<TItem>.LegendCounterItem> Counters { get; set; } = [];
+
+    private string Values(IEnumerable<LegendCounter<TItem>.LegendCounterItem> counters, LegendCounter<TItem>.TypeValue type)
+        => string.Join(" / ", counters.Select(a => LegendCounter<TItem>.GetValue(Data, a, type)));
+}

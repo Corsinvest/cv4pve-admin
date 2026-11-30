@@ -272,11 +272,11 @@
                             HeaderTooltip="@L["Health Score"]"
                             Pickable="IsPickable(nameof(ClusterResourceItem.HealthScore))"
                             TextAlign="TextAlign.Center"
-                            Width="100px">
+                            Width="130px">
                 <Template>
-                    @if (context.HealthScore > 0)
+                    @if (context.HealthScore.HasValue)
                     {
-                        <Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common.HealthScore Score="@context.HealthScore" ResourceType="@context.ResourceType" />
+                        <Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common.HealthScore Score="@context.HealthScore" ResourceType="@context.ResourceType" Resource="@context" />
                     }
                 </Template>
             </ResourceColumn>

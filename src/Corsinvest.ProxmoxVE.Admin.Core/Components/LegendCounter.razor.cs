@@ -12,7 +12,7 @@ public partial class LegendCounter<TItem>
     [Parameter] public bool ShowUnit { get; set; }
     [Parameter] public IEnumerable<LegendCounterItem> Counters { get; set; } = [];
 
-    private enum TypeValue
+    public enum TypeValue
     {
         Latest,
         Average,
@@ -20,16 +20,18 @@ public partial class LegendCounter<TItem>
         Max
     }
 
-    private string GetValue(LegendCounterItem item, TypeValue type)
+    private string GetValue(LegendCounterItem item, TypeValue type) => GetValue(Data, item, type);
+
+    public static string GetValue(IEnumerable<TItem> data, LegendCounterItem item, TypeValue type)
     {
         var compiledSelector = item.Selector.Compile();
 
         var value = type switch
         {
-            TypeValue.Latest => Data.Select(compiledSelector).FirstOrDefault(),
-            TypeValue.Average => Data.Select(compiledSelector).DefaultIfEmpty(0).Average(),
-            TypeValue.Min => Data.Select(compiledSelector).DefaultIfEmpty(0).Min(),
-            TypeValue.Max => Data.Select(compiledSelector).DefaultIfEmpty(0).Max(),
+            TypeValue.Latest => data.Select(compiledSelector).LastOrDefault(),
+            TypeValue.Average => data.Select(compiledSelector).DefaultIfEmpty(0).Average(),
+            TypeValue.Min => data.Select(compiledSelector).DefaultIfEmpty(0).Min(),
+            TypeValue.Max => data.Select(compiledSelector).DefaultIfEmpty(0).Max(),
             _ => 0
         };
 

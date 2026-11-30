@@ -1,4 +1,4 @@
-/*
+﻿/*
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
@@ -20,7 +20,22 @@ public partial class Charts(IAdminService adminService) : IRefreshableData, INod
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private bool _disposed;
 
+    private double ViewStart { get; set; }
+    private double ViewEnd { get; set; } = 1;
+
     protected override Task OnInitializedAsync() => RefreshDataAsync();
+
+    private void ResetZoom()
+    {
+        ViewStart = 0;
+        ViewEnd = 1;
+    }
+
+    private Task TimeFrameChangedAsync()
+    {
+        ResetZoom();
+        return RefreshDataAsync();
+    }
 
     public async Task RefreshDataAsync()
     {

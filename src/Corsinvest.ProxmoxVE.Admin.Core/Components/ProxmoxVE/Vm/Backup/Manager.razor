@@ -92,7 +92,7 @@
                         IconTrue="security"
                         Width="80px">
             <HeaderTemplate>
-                <RadzenIcon Icon="security" />
+                <RadzenIcon Icon="security" title="@L["Protected"]" />
             </HeaderTemplate>
         </BoolIconColumn>
 
@@ -125,13 +125,13 @@
 
         <BoolIconColumn Property="@nameof(NodeStorageContent.Verified)" Title="@L["Verified"]" IconFalse="" Width="80px">
             <HeaderTemplate>
-                <RadzenIcon Icon="verified" />
+                <RadzenIcon Icon="verified" title="@L["Verified"]" />
             </HeaderTemplate>
         </BoolIconColumn>
 
         <BoolIconColumn Property="@nameof(NodeStorageContent.Encrypted)" Title="@L["Encrypted"]" IconFalse="" Width="80px">
             <HeaderTemplate>
-                <RadzenIcon Icon="encrypted" />
+                <RadzenIcon Icon="encrypted" title="@L["Encrypted"]" />
             </HeaderTemplate>
         </BoolIconColumn>
     </Columns>

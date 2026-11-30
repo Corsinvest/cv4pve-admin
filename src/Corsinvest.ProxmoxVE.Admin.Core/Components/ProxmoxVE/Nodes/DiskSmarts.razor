@@ -8,27 +8,50 @@
 {
     @if (Data.Attributes != null && Data.Attributes.Any())
     {
-        <RadzenDataGrid Data="@Data.Attributes"
-                        AllowFiltering="true"
-                        AllowColumnResize="true"
-                        AllowAlternatingRows="false"
-                        AllowSorting="true"
-                        Style="@Style"
-                        IsLoading="IsLoading"
-                        AllowColumnPicking="true"
-                        FilterPopupRenderMode="PopupRenderMode.OnDemand"
-                        FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive">
-            <Columns>
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Id)" Title="@L["Id"]" />
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Name)" Title="@L["Name"]" />
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Value)" Title="@L["Value"]" />
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Threshold)" Title="@L["Threshold"]" />
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Worst)" Title="@L["Worst"]" />
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Flags)" Title="@L["Flags"]" />
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Fail)" Title="@L["Fail"]" />
-                <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Raw)" Title="@L["Raw"]" />
-            </Columns>
-        </RadzenDataGrid>
+        <RadzenStack Orientation="Orientation.Vertical" Gap="10px" class="rz-w-100" style="white-space: normal;">
+            @if (Kpis.Any())
+            {
+                <div class="cv4pve-summary-kpis">
+                    @foreach (var kpi in Kpis)
+                    {
+                        <div class="cv4pve-card" style="height: 6.5rem;">
+                            <div class="cv4pve-kpi cv4pve-widget-state @kpi.State" style="justify-content: center; gap: 0.25rem;">
+                                <span class="cv4pve-kpi-section-title" style="margin: 0;">@kpi.Title</span>
+                                <span class="cv4pve-kpi-value" style="font-size: 1.4rem;">@kpi.Value</span>
+                                @if (!string.IsNullOrEmpty(kpi.Caption))
+                                {
+                                    <span class="cv4pve-kpi-caption">@kpi.Caption</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <RadzenDataGrid Data="@Data.Attributes"
+                            AllowFiltering="true"
+                            AllowColumnResize="true"
+                            AllowAlternatingRows="false"
+                            AllowSorting="true"
+                            Density="Density.Compact"
+                            Style="@Style"
+                            IsLoading="IsLoading"
+                            AllowColumnPicking="true"
+                            RowRender="RowRender"
+                            FilterPopupRenderMode="PopupRenderMode.OnDemand"
+                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive">
+                <Columns>
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Id)" Title="@L["Id"]" Width="70px" />
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Name)" Title="@L["Name"]" MinWidth="240px" />
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Value)" Title="@L["Value"]" Width="125px" TextAlign="TextAlign.Right" />
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Worst)" Title="@L["Worst"]" Width="125px" TextAlign="TextAlign.Right" />
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Threshold)" Title="@L["Threshold"]" Width="140px" TextAlign="TextAlign.Right" />
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Raw)" Title="@L["Raw"]" MinWidth="140px" />
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Fail)" Title="@L["Fail"]" Width="80px" />
+                    <RadzenDataGridColumn Property="@nameof(NodeDiskSmart.NodeDiskSmartAttribute.Flags)" Title="@L["Flags"]" Visible="false" />
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenStack>
     }
     else
     {

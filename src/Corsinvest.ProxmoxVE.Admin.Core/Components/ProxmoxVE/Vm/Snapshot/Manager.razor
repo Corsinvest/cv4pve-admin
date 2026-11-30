@@ -52,6 +52,14 @@
 							  Click="RollbackAsync"
 							  Disabled="!CanRollback || !SelectionIsActionable"
 							  ButtonStyle="ButtonStyle.Danger" />
+
+				<RadzenButton Variant="Variant.Text"
+							  Size="ButtonSize.Small"
+							  Icon="@(FlatView ? "account_tree" : "list")"
+							  Text="@(FlatView ? L["Tree"] : L["List"])"
+							  title="@(FlatView ? L["Show the snapshots as a tree"] : L["Show the snapshots as a list sorted by date"])"
+							  ButtonStyle="ButtonStyle.Base"
+							  Click="ToggleViewAsync" />
 			</ChildContent>			
 		</CrudToolbar>
 	</HeaderTemplate>
@@ -68,11 +76,15 @@
 	</EmptyTemplate>
 
 	<Columns>
-		<RadzenDataGridColumn Property="@nameof(Data.Name)" Sortable="true" Title="@L["Name"]">
+		<RadzenDataGridColumn Property="@nameof(Data.Name)" Sortable="true" Title="@L["Name"]" MinWidth="320px">
 			<Template>
 				@if (context.IsOrphan)
 				{
 					<span>@context.Name</span>
+				}
+				else if (context.Name == "current")
+				{
+					<span style="font-style: italic; color: var(--rz-text-secondary-color);">@context.Name</span>
 				}
 				else
 				{

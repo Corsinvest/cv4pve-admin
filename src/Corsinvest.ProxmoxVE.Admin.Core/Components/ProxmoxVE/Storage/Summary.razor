@@ -5,67 +5,78 @@
 @using Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common
 @inherits AdminComponentBase
 
-<RadzenRow>
-    <RadzenColumn Size="10">
-        <RadzenTable Style="border:none;">
-            @* @RenderRow(string.Empty, "Enabled", Storage. ? "Yes" : "Mo") *@
-            @RenderRow(string.Empty, "Active", Storage.IsAvailable ? "Yes" : "Mo")
-            @RenderRow(string.Empty, "Content", Storage.Content)
-            @RenderRow(string.Empty, "Type", Storage.PluginType)
+<RadzenStack Orientation="Orientation.Vertical" Gap="10px" class="rz-w-100" style="white-space: normal;">
+    <div class="cv4pve-summary-kpis">
+        <div class="cv4pve-card">
+            <div class="cv4pve-kpi cv4pve-widget-state @(Storage.IsAvailable ? "ok" : "ko")" style="justify-content: center;">
+                <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Status"]</span>
+                <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+                    <span class="cv4pve-kpi-badge @(Storage.IsAvailable ? "ok" : "ko")"><RadzenIcon Icon="@(Storage.IsAvailable ? "check_circle" : "cancel")" /></span>
+                    <span class="cv4pve-kpi-value" style="font-size: 1.4rem;">@L[Storage.IsAvailable ? "Active" : "Not active"]</span>
+                    <span style="margin-left: auto;">
+                        <HealthScore Score="@Storage.HealthScoreStorage" ResourceType="ClusterResourceType.Storage" Resource="@Storage" DisplayMode="HealthScoreDisplayMode.Gauge" />
+                    </span>
+                </div>
+            </div>
+        </div>
 
-            <RadzenTableRow>
-                <RadzenTableCell Style="border:none;" colspan="2">
-                    @RenderTitle(string.Empty, "Usage", FormatHelper.UsageInfo(Storage.DiskUsage, Storage.DiskSize))
-                    @RenderProgress(Storage.DiskUsagePercentage * 100)
-                </RadzenTableCell>
-            </RadzenTableRow>
-        </RadzenTable>
-    </RadzenColumn>
+        <div class="cv4pve-card">
+            <div class="cv4pve-kpi" style="justify-content: center;">
+                <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Type"]</span>
+                <span class="cv4pve-kpi-value" style="font-size: 1.4rem;">@Storage.PluginType</span>
+                <span class="cv4pve-kpi-caption">@(Convert.ToBoolean(Storage.Shared) ? L["Shared"] : L["Local to the node"])</span>
+            </div>
+        </div>
 
-    <RadzenColumn Size="2" Style="display:flex; justify-content:center; align-items:center;">
-        <HealthScore Score="@Storage.HealthScoreStorage" ResourceType="ClusterResourceType.Storage" DisplayMode="HealthScoreDisplayMode.Gauge" />
-    </RadzenColumn>
-</RadzenRow>
+        <div class="cv4pve-card">
+            <div class="cv4pve-kpi" style="justify-content: center;">
+                <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Content"]</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                    @foreach (var content in (Storage.Content ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        <RadzenBadge BadgeStyle="BadgeStyle.Light" Variant="Variant.Flat" Text="@content" />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cv4pve-card" style="height: auto;">
+        <div class="cv4pve-usage-rings">
+            <div class="cv4pve-usage-ring-item">
+                <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+                    <div class="cv4pve-ring" style="@($"--cv4pve-ring-value: {Percent(Usage)}; --cv4pve-ring-color: {PveAdminUIHelper.GetColorRange(Usage)};")">
+                        <span class="cv4pve-ring-value">@($"{Math.Round(Usage)}%")</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; min-width: 0;">
+                        <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Usage"]</span>
+                        <span class="cv4pve-kpi-caption">@FormatHelper.UsageInfo(Storage.DiskUsage, Storage.DiskSize)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cv4pve-kpi-stats">
+                <div class="cv4pve-kpi-stat">
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Used"]</span>
+                    <span>@FormatHelper.FromBytes(Storage.DiskUsage)</span>
+                </div>
+                <div class="cv4pve-kpi-stat">
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Free"]</span>
+                    <span>@FormatHelper.FromBytes(Math.Max(0, Storage.DiskSize - Storage.DiskUsage))</span>
+                </div>
+                <div class="cv4pve-kpi-stat">
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@L["Total"]</span>
+                    <span>@FormatHelper.FromBytes(Storage.DiskSize)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</RadzenStack>
 
 @code
 {
-    private RenderFragment RenderRow(string icon, string title, string value) => __builder =>
-    {
-        <RadzenTableRow>
-            <RadzenTableCell Style="border:none;">
-                <RadzenStack Orientation="Orientation.Horizontal" Gap="5px">
-                    @if (!string.IsNullOrEmpty(icon))
-                    {
-                        <RadzenIcon Icon="@icon" />
-                    }
-                    <RadzenText TextStyle="TextStyle.Body2"><strong>@L[title]</strong></RadzenText>
-                </RadzenStack>
-            </RadzenTableCell>
+    private double Usage => Storage.DiskUsagePercentage * 100;
 
-            <RadzenTableCell Style="border:none; text-align: end;">
-                <RadzenText TextStyle="TextStyle.Body2" Text="@value" />
-            </RadzenTableCell>
-        </RadzenTableRow>
-    };
-
-    private RenderFragment RenderTitle(string icon, string title, string value) => __builder =>
-    {
-        <RadzenStack Orientation="Orientation.Horizontal" Gap="5px">
-            @if (!string.IsNullOrEmpty(icon))
-            {
-                <RadzenIcon Icon="@icon" />
-            }
-            <RadzenText TextStyle="TextStyle.Body2" class="rz-w-100"><strong>@L[title]</strong></RadzenText>
-            <RadzenText TextStyle="TextStyle.Body2" Text="@value" />
-        </RadzenStack>
-    };
-
-    private RenderFragment RenderProgress(double value) => __builder =>
-    {
-        <RadzenProgressBar Value="@value"
-                           ShowValue="false"
-                           class="rz-w-100"
-                           Style="height: 10px;"
-                           ProgressBarStyle="@PveAdminUIHelper.ToProgressBarStyle(PveAdminUIHelper.GetColorRange(value))" />
-    };
+    private static string Percent(double value)
+        => Math.Clamp(value, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

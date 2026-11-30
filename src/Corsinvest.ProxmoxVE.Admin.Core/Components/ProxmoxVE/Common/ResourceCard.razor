@@ -5,19 +5,20 @@
 *@
 @inherits AdminComponentBase
 
-<RadzenCard class="rz-p-3" Style="@(_expanded ? "width:100%;" : "width:260px; flex-shrink:0;")">
-    <RadzenStack Orientation="Orientation.Vertical" Gap="6px">
+<div class="cv4pve-card cv4pve-resource-card" style="@(_expanded ? "width:100%;" : $"width:{CardWidth}; flex-shrink:0;")">
+    <div class="cv4pve-widget-state @State" style="display:flex; flex-direction:column; gap:6px;">
 
         @* Header: icon + name | os icon + health score *@
-        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="4px">
-            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="4px" Style="min-width:0; flex:1;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+            <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
                 <IconStatusResource Status="@Resource.Status" Type="@Resource.Type" Locked="@Resource.IsLocked" />
-                <RadzenText TextStyle="TextStyle.Subtitle2"
-                            Text="@Resource.Description"
-                            title="@Resource.Description"
-                            Style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" />
-            </RadzenStack>
-            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="4px" Style="flex-shrink:0;">
+                <span class="cv4pve-resource-card-title" title="@TitleTooltip">@Title</span>
+                @if (Resource.ResourceType == ClusterResourceType.Vm)
+                {
+                    <span class="cv4pve-resource-card-chip">@(Resource.VmType == VmType.Lxc ? "CT" : "VM") @Resource.VmId</span>
+                }
+            </div>
+            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
                 @if (ShowOsInfo && Resource.ResourceType == ClusterResourceType.Vm && Resource.OsType.HasValue)
                 {
                     <IconVmOs OsType="Resource.OsType">
@@ -27,60 +28,70 @@
                                 <div><b>@L["HostName"]:</b> @Resource.HostName</div>
                             }
                             <div><b>@L["Os Version"]:</b> @Resource.OsVersion</div>
-
-                            @* @if (!string.IsNullOrEmpty(Resource.IpAddresses)) { <div><b>@L["IP"]:</b> @Resource.IpAddresses</div> } *@
                         </TooltipContent>
                     </IconVmOs>
                 }
 
-                @if (Resource.HealthScore > 0)
+                @if (Resource.HealthScore.HasValue)
                 {
-                    <HealthScore Score="@Resource.HealthScore" ResourceType="@Resource.ResourceType" />
+                    <HealthScore Score="@Resource.HealthScore" ResourceType="@Resource.ResourceType" Resource="@Resource" />
                 }
-            </RadzenStack>
-        </RadzenStack>
+            </div>
+        </div>
 
-        @* Node: CPU + RAM *@
         @if (Resource.ResourceType == ClusterResourceType.Node)
         {
-            @BarFragment("CPU", Resource.CpuUsagePercentage, Resource.CpuInfo)
-            @BarFragment("RAM", Resource.MemoryUsagePercentage, Resource.MemoryInfo)
-            @BarFragment("Disk", Resource.DiskUsagePercentage, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize))
-            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween">
-                <RadzenText TextStyle="TextStyle.Caption" Text="@L["Uptime"]" />
-                <RadzenText TextStyle="TextStyle.Caption" Text="@FormatHelper.UptimeInfo(Resource.Uptime)" />
-            </RadzenStack>
+            <div class="cv4pve-resource-card-rings">
+                @RingFragment("CPU", Resource.CpuUsagePercentage, Resource.CpuInfo)
+                @RingFragment("RAM", Resource.MemoryUsagePercentage, Resource.MemoryInfo)
+                @RingFragment("Disk", Resource.DiskUsagePercentage, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize))
+            </div>
+            @FooterFragment($"{Resource.CpuSize} CPU · {FormatHelper.FromBytes(Resource.MemorySize)} RAM", ShortUptime, FormatHelper.UptimeInfo(Resource.Uptime))
         }
-
-        @* VM / LXC: CPU + RAM + Disk *@
         else if (Resource.ResourceType == ClusterResourceType.Vm)
         {
-            @BarFragment("CPU", Resource.CpuUsagePercentage, Resource.CpuInfo)
-            @BarFragment("RAM", Resource.MemoryUsagePercentage, Resource.MemoryInfo)
-            @BarFragment("Disk", Resource.DiskUsagePercentage, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize))
-            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween">
-                <RadzenText TextStyle="TextStyle.Caption" Text="@Resource.Node" />
-                <RadzenText TextStyle="TextStyle.Caption" Text="@FormatHelper.UptimeInfo(Resource.Uptime)" />
-            </RadzenStack>
+            var running = Resource.IsRunning;
+            @BarFragment("CPU", running ? Resource.CpuUsagePercentage : null, Resource.CpuInfo, $"{Resource.CpuSize} CPU")
+            @BarFragment("RAM",
+                         running ? Resource.MemoryUsagePercentage : null,
+                         Resource.MemoryInfo,
+                         running ? $"{FormatHelper.FromBytes(Resource.MemoryUsage)} / {FormatHelper.FromBytes(Resource.MemorySize)}" : FormatHelper.FromBytes(Resource.MemorySize))
+            @BarFragment("Disk",
+                         running && Resource.DiskUsage > 0 ? Resource.DiskUsagePercentage : null,
+                         FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize),
+                         running && Resource.DiskUsage > 0 ? $"{FormatHelper.FromBytes(Resource.DiskUsage)} / {FormatHelper.FromBytes(Resource.DiskSize)}" : FormatHelper.FromBytes(Resource.DiskSize))
+            @if (running)
+            {
+                @FooterFragment(Resource.Node, ShortUptime, FormatHelper.UptimeInfo(Resource.Uptime))
+            }
+            else
+            {
+                @FooterFragment(Resource.Node, L[Resource.Status], null)
+            }
         }
-
-        @* Storage *@
         else if (Resource.ResourceType == ClusterResourceType.Storage)
         {
-            @BarFragment("Disk", Resource.DiskUsagePercentage, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize))
-            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween">
-                <RadzenText TextStyle="TextStyle.Caption" Text="@Resource.Node" />
-                <RadzenText TextStyle="TextStyle.Caption" Text="@Resource.Storage" />
-            </RadzenStack>
+            @BarFragment("Disk", Resource.DiskUsagePercentage, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize), $"{FormatHelper.FromBytes(Resource.DiskUsage)} / {FormatHelper.FromBytes(Resource.DiskSize)}")
+            @FooterFragment(Resource.Node, Resource.Content?.Replace(",", ", ") ?? string.Empty, Resource.Content)
+        }
+
+        @if (Badges.Any())
+        {
+            <div class="cv4pve-resource-card-tags">
+                @foreach (var (text, style) in Badges)
+                {
+                    <RadzenBadge BadgeStyle="@style" Variant="Variant.Flat" Text="@text" />
+                }
+            </div>
         }
 
         @* Tags *@
-        @if (!string.IsNullOrEmpty(Resource.Tags))
-        {
-            <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+        <div class="cv4pve-resource-card-tags" style="min-height: 1.4rem;" title="@Resource.Tags?.Replace(";", ", ")">
+            @if (!string.IsNullOrEmpty(Resource.Tags))
+            {
                 @((MarkupString)PveAdminUIHelper.GetTagsStyle(Resource.Tags, TagStyleColorMap).JoinAsString(" "))
-            </div>
-        }
+            }
+        </div>
 
         @* Expand button *@
         @if (Template != null)
@@ -89,12 +100,6 @@
                         style="cursor:pointer; color:var(--rz-text-secondary-color);"
                         @onclick="@(() => _expanded = !_expanded)" />
 
-            @* <div style="display:flex; justify-content:center; border-top:var(--rz-border-normal); padding-top:4px; margin-top:2px;">
-                <RadzenIcon Icon="@(_expanded ? "expand_less" : "expand_more")"
-                            style="cursor:pointer; color:var(--rz-text-secondary-color);"
-                            @onclick="@(() => _expanded = !_expanded)" />
-            </div> *@
-
             @if (_expanded)
             {
                 <div style="border-top:var(--rz-border-normal); padding-top:6px; margin-top:2px;">
@@ -102,9 +107,8 @@
                 </div>
             }
         }
-
-    </RadzenStack>
-</RadzenCard>
+    </div>
+</div>
 
 @code
 {
@@ -115,17 +119,101 @@
 
     private bool _expanded;
 
-    private RenderFragment BarFragment(string label, double pct, string info) => __builder =>
+    private string CardWidth => Resource.ResourceType == ClusterResourceType.Node ? "320px" : "260px";
+
+    private string State
     {
-        var pctRounded = Math.Round(pct * 100, 1);
-        <div style="display:grid; grid-template-columns:32px 1fr 36px; align-items:center; gap:4px; margin-bottom:2px;"
-             title="@($"{label}: {info}")">
-            <span style="font-size:0.7rem; color:var(--rz-text-secondary-color);">@label</span>
+        get
+        {
+            if (Resource.IsLocked) { return "warn"; }
+
+            var status = Resource.Status;
+            if (status == PveConstants.StatusOnline || status == PveConstants.StatusVmRunning || status == PveConstants.StatusAvailable) { return "ok"; }
+            if (status == PveConstants.StatusOffline) { return "ko"; }
+            if (status == PveConstants.StatusVmPaused) { return "warn"; }
+            return "neutral";
+        }
+    }
+
+    private string Title
+        => Resource.ResourceType switch
+        {
+            ClusterResourceType.Vm => string.IsNullOrEmpty(Resource.Name) ? Resource.Description : Resource.Name,
+            ClusterResourceType.Node => Resource.Node,
+            ClusterResourceType.Storage => Resource.Storage,
+            _ => Resource.Description
+        };
+
+    private string TitleTooltip
+        => string.IsNullOrWhiteSpace(Resource.IpAddresses)
+            ? Resource.Description
+            : $"{Resource.Description} - {Resource.IpAddresses}";
+
+    private string ShortUptime
+    {
+        get
+        {
+            var uptime = TimeSpan.FromSeconds(Resource.Uptime);
+            return uptime.TotalDays >= 1
+                    ? $"{(int)uptime.TotalDays} d"
+                    : uptime.TotalHours >= 1
+                        ? $"{(int)uptime.TotalHours} h"
+                        : $"{(int)uptime.TotalMinutes} m";
+        }
+    }
+
+    private IEnumerable<(string Text, BadgeStyle Style)> Badges
+    {
+        get
+        {
+            if (!string.IsNullOrEmpty(Resource.Lock)) { yield return (L["Locked: {0}", Resource.Lock], BadgeStyle.Warning); }
+            if (Resource.IsTemplate) { yield return (L["Template"], BadgeStyle.Info); }
+            if (!string.IsNullOrEmpty(Resource.HaState)) { yield return ($"HA {Resource.HaState}", BadgeStyle.Secondary); }
+            if (Resource.ResourceType == ClusterResourceType.Storage)
+            {
+                if (!string.IsNullOrEmpty(Resource.PluginType)) { yield return (Resource.PluginType, BadgeStyle.Light); }
+                if (Convert.ToBoolean(Resource.Shared)) { yield return (L["Shared"], BadgeStyle.Info); }
+            }
+        }
+    }
+
+    private static string Percent(double value)
+        => Math.Clamp(value, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private RenderFragment RingFragment(string label, double pct, string info) => __builder =>
+    {
+        var value = Math.Round(pct * 100, 1);
+        <div class="cv4pve-resource-card-ring" title="@($"{label}: {info}")">
+            <div class="cv4pve-ring cv4pve-ring-sm" style="@($"--cv4pve-ring-value: {Percent(value)}; --cv4pve-ring-color: {PveAdminUIHelper.GetColorRange(value)};")">
+                <span class="cv4pve-ring-value">@($"{Math.Round(value)}%")</span>
+            </div>
+            <span class="cv4pve-kpi-section-title" style="margin: 0;">@label</span>
+        </div>
+    };
+
+    private static RenderFragment FooterFragment(string left, string right, string? rightTooltip) => __builder =>
+    {
+        <div class="cv4pve-resource-card-footer">
+            <span>@left</span>
+            <span title="@rightTooltip" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@right</span>
+        </div>
+    };
+
+    private RenderFragment BarFragment(string label, double? pct, string info, string? caption = null) => __builder =>
+    {
+        var pctRounded = Math.Round((pct ?? 0) * 100, 1);
+        <div class="cv4pve-resource-card-bar" title="@($"{label}: {info}")">
+            <span class="cv4pve-kpi-section-title" style="margin: 0;">@label</span>
             <RadzenProgressBar ProgressBarStyle="@PveAdminUIHelper.ToProgressBarStyle(PveAdminUIHelper.GetColorRange(pctRounded))"
                                Value="@pctRounded"
                                ShowValue="false"
-                               Style="height:6px; width:100%;" />
-            <span style="font-size:0.7rem; color:var(--rz-text-secondary-color); text-align:right;">@($"{pctRounded}%")</span>
+                               Style="height:8px; width:100%;" />
+            <span class="cv4pve-resource-card-value">@(pct.HasValue ? $"{pctRounded}%" : "-")</span>
+            @if (!string.IsNullOrEmpty(caption))
+            {
+                <span></span>
+                <span class="cv4pve-resource-card-caption">@caption</span>
+            }
         </div>
     };
 }

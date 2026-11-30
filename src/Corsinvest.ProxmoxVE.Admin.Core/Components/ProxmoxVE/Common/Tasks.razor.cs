@@ -1,4 +1,4 @@
-/*
+﻿/*
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
@@ -59,6 +59,13 @@ public partial class Tasks(DialogService dialogService,
     {
         if (_validColumnClick) { await ShowEditorAsync(item); }
     }
+
+    private static BadgeStyle StatusStyle(NodeTask item)
+        => string.IsNullOrEmpty(item.Status)
+            ? BadgeStyle.Info
+            : item.StatusOk
+                ? BadgeStyle.Success
+                : BadgeStyle.Danger;
 
     private static void RowRender(RowRenderEventArgs<NodeTask> args)
     {

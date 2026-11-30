@@ -107,7 +107,7 @@
     </div>
 
     <div class="rz-data-grid-data" tabindex="-1" style="@Style; overflow-anchor:none; padding:8px;">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;">
             @foreach (var item in DataFilteredItems.Where(a => (CardResourceTypeFilter == null || a.ResourceType == CardResourceTypeFilter)
                                                                 && (CardStatusFilter == null || a.Status == CardStatusFilter)
                                                                 && (CardVmTypeFilter == null || a.Type == CardVmTypeFilter)

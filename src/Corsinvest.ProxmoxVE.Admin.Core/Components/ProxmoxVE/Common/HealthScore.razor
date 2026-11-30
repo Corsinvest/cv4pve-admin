@@ -37,31 +37,66 @@
     [EditorRequired, Parameter] public double? Score { get; set; }
     [Parameter] public ClusterResourceType ResourceType { get; set; } = ClusterResourceType.All;
     [Parameter] public HealthScoreDisplayMode DisplayMode { get; set; } = HealthScoreDisplayMode.Badge;
+    [Parameter] public IClusterResourceBase? Resource { get; set; }
 
     private ElementReference _ref;
+
+    private IEnumerable<(string Label, double Value)> Usages
+    {
+        get
+        {
+            if (Resource is null) { yield break; }
+
+            var type = Resource.ResourceType;
+            if ((type == ClusterResourceType.Node || type == ClusterResourceType.Vm) && Resource is ICpu cpu && Resource is IMemory memory)
+            {
+                yield return ("CPU", cpu.CpuUsagePercentage * 100);
+                yield return ("RAM", memory.MemoryUsagePercentage * 100);
+            }
+
+            if (Resource is IDisk disk
+                && disk.DiskSize > 0
+                && (type == ClusterResourceType.Node
+                    || type == ClusterResourceType.Storage
+                    || (type == ClusterResourceType.Vm && disk.DiskUsage > 0)))
+            {
+                yield return ("Disk", (double)disk.DiskUsage / disk.DiskSize * 100);
+            }
+        }
+    }
 
     private void ShowTooltip(MouseEventArgs args)
     {
         var (statusLabel, statusDetail) = !Score.HasValue
                             ? ("", (string)L["No data available"])
-                            : (ResourceType == ClusterResourceType.Vm && Score.Value == 0)
-                                ? ("", (string)L["VM stopped — score not available"])
-                                : Score.Value switch
-                                {
-                                    >= 80 => ((string)L["Good"], (string)L["resources within normal range"]),
-                                    >= 60 => ((string)L["Warning"], (string)L["some resources under pressure"]),
-                                    > 0 => ((string)L["Critical"], (string)L["high resource usage detected"]),
-                                    _ => ("", (string)L["No data available"])
-                                };
+                            : Score.Value switch
+                            {
+                                >= 80 => ((string)L["Good"], (string)L["resources within normal range"]),
+                                >= 60 => ((string)L["Warning"], (string)L["some resources under pressure"]),
+                                _ => ((string)L["Critical"], (string)L["high resource usage detected"])
+                            };
+
+        var usages = Score.HasValue ? Usages.ToList() : [];
 
         TooltipService.Open(_ref, _ =>
         @<div>
-            @if (!string.IsNullOrEmpty(statusLabel))
+            <div>
+                @if (!string.IsNullOrEmpty(statusLabel))
+                {
+                    <b>@statusLabel</b><span>: </span>
+                }
+                @statusDetail
+            </div>
+            @if (usages.Count > 0)
             {
-                <b>@statusLabel</b>
-                <span> — </span>
+                <div style="display: grid; grid-template-columns: auto auto; column-gap: 12px; margin-top: 4px;">
+                    @foreach (var (label, value) in usages)
+                    {
+                        <span>@label</span>
+                        <b style="text-align: right;">@($"{value:F1}%")</b>
+                    }
+                </div>
             }
-            @statusDetail
         </div>);
     }
 }

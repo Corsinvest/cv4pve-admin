@@ -4,32 +4,41 @@
 *@
 @inherits AdminComponentBase
 
-<RadzenStack Orientation="Orientation.Vertical">
-    <RadzenRow>
-        <RadzenColumn Size="6">
-            <RrdTimeFrameSelector @bind-Value="@RrdDataTimeFrame" @bind-Value:after="@RefreshDataAsync" />
+<RadzenStack Orientation="Orientation.Vertical" Gap="10px">
+    <RadzenRow AlignItems="AlignItems.End">
+        <RadzenColumn Size="5">
+            <RrdTimeFrameSelector @bind-Value="@RrdDataTimeFrame" @bind-Value:after="@TimeFrameChangedAsync" />
         </RadzenColumn>
 
-        <RadzenColumn Size="6">
+        <RadzenColumn Size="5">
             <RrdConsolidationSelector @bind-Value="@RrdDataConsolidation" @bind-Value:after="@RefreshDataAsync" />
         </RadzenColumn>
-    </RadzenRow>
 
-    <RadzenRow>
-        <RadzenColumn Size="6">
-            <Chart Data="@Items" ChartType="RrdChartType.Cpu" />
-        </RadzenColumn>
-
-        <RadzenColumn Size="6">
-            <Chart Data="@Items" ChartType="RrdChartType.Memory" />
-        </RadzenColumn>
-
-        <RadzenColumn Size="6">
-            <Chart Data="@Items" ChartType="RrdChartType.DiskIO" />
-        </RadzenColumn>
-
-        <RadzenColumn Size="6">
-            <Chart Data="@Items" ChartType="RrdChartType.Network" />
+        <RadzenColumn Size="2">
+            <RadzenButton Icon="zoom_out_map"
+                          Text="@L["Reset zoom"]"
+                          ButtonStyle="ButtonStyle.Light"
+                          Size="ButtonSize.Small"
+                          Disabled="@(ViewStart == 0 && ViewEnd == 1)"
+                          Click="@ResetZoom" />
         </RadzenColumn>
     </RadzenRow>
+
+    <div class="cv4pve-chart-grid">
+        <div class="cv4pve-card" style="height: auto;">
+            <Chart Data="@Items" ChartType="RrdChartType.Cpu" @bind-ViewStart="@ViewStart" @bind-ViewEnd="@ViewEnd" SyncGroup="@SyncGroup" />
+        </div>
+
+        <div class="cv4pve-card" style="height: auto;">
+            <Chart Data="@Items" ChartType="RrdChartType.Memory" @bind-ViewStart="@ViewStart" @bind-ViewEnd="@ViewEnd" SyncGroup="@SyncGroup" />
+        </div>
+
+        <div class="cv4pve-card" style="height: auto;">
+            <Chart Data="@Items" ChartType="RrdChartType.DiskIO" @bind-ViewStart="@ViewStart" @bind-ViewEnd="@ViewEnd" SyncGroup="@SyncGroup" />
+        </div>
+
+        <div class="cv4pve-card" style="height: auto;">
+            <Chart Data="@Items" ChartType="RrdChartType.Network" @bind-ViewStart="@ViewStart" @bind-ViewEnd="@ViewEnd" SyncGroup="@SyncGroup" />
+        </div>
+    </div>
 </RadzenStack>
