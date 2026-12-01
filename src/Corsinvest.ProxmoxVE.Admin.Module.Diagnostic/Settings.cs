@@ -12,7 +12,17 @@ public class Settings : JobScheduleBase, IModuleSettings, INotifierConfiguration
 {
     public Settings() => CronExpression = "0 6 * * *";
     [Required] public string ClusterName { get; set; } = default!;
-    public DiagnosticApiSettings ApiSettings { get; set; } = new();
+    public DiagnosticApiSettings ApiSettings { get; set; } = WithAdminDefaults(DiagnosticApiSettings.Standard());
+
+    /// <summary>
+    /// Defaults of the application on top of a profile of the library: the Debian Security Tracker check is on,
+    /// because the server downloads its data once a day for every cluster.
+    /// </summary>
+    internal static DiagnosticApiSettings WithAdminDefaults(DiagnosticApiSettings settings)
+    {
+        settings.Cve.DebianTrackerEnabled = true;
+        return settings;
+    }
 
     public int Keep { get; set; } = 30;
 

@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Community Edition
+
+#### Added
+
+- **Diagnostics, CVE of the Debian packages**: each scan checks the pending updates of every node against the Debian Security Tracker. It reports which update fixes which CVE (Critical when one of them is already exploited, from the CISA catalog) and which CVEs Debian has not fixed yet. On for a new cluster, and with the *Standard* and *Full* profiles; a cluster configured before keeps its settings and can turn it on in *Settings*, *CVE*. The data (about 100 MB) is downloaded once a day and shared by every cluster; internal mirrors can be set. Reading the pending updates needs the `Sys.Modify` privilege on the nodes.
+- **Diagnostics, CVE widget**: the number of CVE findings of the last scan, by node, on the module *Overview* and on the Dashboard.
+
+#### Changed
+
+- **Diagnostics**: the "important updates" finding now says it counts the updates of core system packages: it never meant security updates.
+
+### Enterprise Edition
+
+#### Added
+
+- **Diagnostics, CVE tab**: a scan has a new *CVE* tab with its known vulnerabilities by node and package: the version of the pending update, how many CVEs it fixes, a *KEV* badge for the CVEs already exploited and a link to each CVE. Counters above the grid show the packages to update and the CVEs they fix.
+
 ## [2.5.0] - 2026-11-24
 
 This release brings a **new look** for the module overviews, the widgets, the Dashboard and the cluster page, a daily chart above the main lists and a new AutoSnap timeline. It also closes two security gaps (AI Server queries and forwarded headers in the Docker image) and, in the Enterprise Edition, makes the Workflow module work in the Docker installation.

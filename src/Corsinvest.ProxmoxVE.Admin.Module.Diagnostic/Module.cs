@@ -65,6 +65,14 @@ public class Module : ModuleBase
                 RenderInfo = new(typeof(Components.Widgets.Check)),
                 Width = 3,
                 Height = 5
+            },
+            new(this,"Cve")
+            {
+                ClusterWide = true,
+                Description = "Diagnostic CVE",
+                RenderInfo = new(typeof(Components.Widgets.Cve)),
+                Width = 3,
+                Height = 5
             }
         ];
 
@@ -102,6 +110,13 @@ public class Module : ModuleBase
     /// to return the real grouped grid.
     /// </summary>
     public virtual Type ComplianceViewType => typeof(Components.ComplianceView);
+
+    /// <summary>
+    /// Component used to render the CVE tab inside scan details.
+    /// CE returns a stub that shows a "Get Enterprise" gate. EE overrides this
+    /// to return the grid by node and package.
+    /// </summary>
+    public virtual Type CveViewType => typeof(Components.CveView);
 
     protected override void ConfigureServices(IServiceCollection services, IConfiguration configuration)
         => AddSettings<Settings, Components.RenderSettings>(services)

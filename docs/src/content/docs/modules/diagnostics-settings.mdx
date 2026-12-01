@@ -54,8 +54,8 @@ The **Fast**, **Standard** and **Full** buttons at the top of the settings load 
 | Profile | What it does |
 |---------|--------------|
 | **Fast** | Skips the slowest reads (backup content, snapshots, LVM-thin metadata) for a quick scan of large clusters |
-| **Standard** | The defaults |
-| **Full** | Turns on every optional check (S.M.A.R.T. details, ZFS pool details, NVD CVE lookup, OK results) for audits |
+| **Standard** | The defaults, with the Debian Security Tracker checks on |
+| **Full** | Turns on every optional check (S.M.A.R.T. details, ZFS pool details, NVD CVE lookup, Debian Security Tracker checks, OK results) for audits |
 
 ## API
 
@@ -130,3 +130,12 @@ Each of the three contexts (Node, Qemu, Lxc) has its own **RRD Data** and **Thre
 |---------|---------|---------|
 | **NVD checks for Proxmox VE specific CVE** | off | Lookup NVD for Proxmox VE specific CVEs (CPE filter) |
 | **Min CVSS score** | 7.0 | Report only CVEs at or above this score (0 = report all) |
+| **Debian Security Tracker checks on the pending updates** | on for a new cluster | For each Debian package with a pending update: the CVEs the update fixes (Warning, Critical when one is already exploited) and the CVEs Debian has not fixed yet (Info, Warning when one is already exploited) |
+| **Mark the CVE already exploited (CISA KEV)** | on | Use the CISA Known Exploited Vulnerabilities catalog to raise the severity of the CVEs already exploited |
+| **Debian Security Tracker URL**, **Debian archive URL**, **CISA KEV catalog URL** | Debian and CISA sites | Where the data is downloaded from: change them to use an internal mirror |
+
+The Debian checks download about 100 MB once a day (the tracker data, the package index of the Debian release of the nodes and the CISA catalog), kept in the data folder of cv4pve-admin and shared by every cluster. If a download fails the previous copy is used; with no copy the scan reports that the CVE data could not be loaded and the other checks run as usual.
+
+They look only at the packages with a pending update, because Proxmox VE does not list every installed package through its API, and they skip the packages built by Proxmox (kernel, QEMU, LXC, Ceph, ZFS), the backports and the packages of other repositories. Reading the pending updates needs the `Sys.Modify` privilege on `/nodes` for the user or token of the cluster.
+
+A cluster configured before this version keeps its settings: turn the Debian checks on here, or apply the **Standard** or **Full** profile.
