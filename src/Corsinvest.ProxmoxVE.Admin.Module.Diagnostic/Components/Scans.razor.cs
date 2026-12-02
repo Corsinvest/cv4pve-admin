@@ -105,7 +105,12 @@ public partial class Scans(IBrowserService browserService,
 
     private async Task DeleteAsync()
     {
-        if (!await HasPermissionAsync(ClusterName, Module.Permissions.Scan.Delete) || !ClusterRead) { return; }
+        if (!await HasPermissionAsync(ClusterName, Module.Permissions.Scan.Delete)) { return; }
+        if (!ClusterRead)
+        {
+            notificationService.Warning(L["Deleting a scan requires the Read permission on the whole cluster"]);
+            return;
+        }
 
         if (await dialogService.ConfirmAsync(L["Are you sure?"], L["Delete selected row"], true))
         {

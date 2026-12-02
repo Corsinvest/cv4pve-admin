@@ -1785,5 +1785,6 @@
   "Known exploited": "",
   "CVE list": "",
   "and {0} more": "",
-  "The server is using HTTP: the config will include --insecure to disable SSL validation. Do not use in production.": ""
+  "The server is using HTTP: the config will include --insecure to disable SSL validation. Do not use in production.": "",
+  "Deleting a scan requires the Read permission on the whole cluster": ""
 }
