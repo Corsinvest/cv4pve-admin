@@ -1784,5 +1784,6 @@
   "Package": "",
   "Known exploited": "",
   "CVE list": "",
-  "and {0} more": ""
+  "and {0} more": "",
+  "The server is using HTTP: the config will include --insecure to disable SSL validation. Do not use in production.": ""
 }
