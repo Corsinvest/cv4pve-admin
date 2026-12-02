@@ -140,7 +140,7 @@ Without the setting, or with `"*"`, the headers are accepted from any address. T
 - **Default:** (none, headers accepted from any address)
 - **Environment variables:** `TrustedProxies__0=172.16.0.0/12`, `TrustedProxies__1=192.168.0.10`
 
-When the proxy is not in the list, the application sees plain HTTP behind an HTTPS proxy. The sign-in with an external provider then fails, because the provider receives an `http` callback address, and the audit shows the address of the proxy for every user.
+When the proxy is not in the list, the application sees plain HTTP behind an HTTPS proxy. The sign-in with an external provider then fails, because the provider receives an `http` callback address, and the audit shows the address of the proxy for every user. The authentication cookie also loses its secure flag: it is marked secure only when the application sees the request as HTTPS.
 
 ## Serilog Configuration
 

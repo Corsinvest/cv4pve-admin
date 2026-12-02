@@ -6,6 +6,7 @@ using System.Net.Mime;
 using Corsinvest.ProxmoxVE.Admin.Core.Components.DataGrid;
 using Corsinvest.ProxmoxVE.Admin.Module.NodeProtect.Models;
 using Corsinvest.ProxmoxVE.Admin.Module.NodeProtect.Persistence;
+using Radzen.Blazor;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.NodeProtect.Folder.Components;
 
@@ -21,6 +22,7 @@ public partial class Render(IDbContextFactory<ModuleDbContext> dbContextFactory,
 {
     [CascadingParameter(Name = nameof(ClusterName))] public string ClusterName { get; set; } = default!;
 
+    private RadzenDataGrid<Data> DataGridRef { get; set; } = default!;
     private IEnumerable<Data> Items { get; set; } = default!;
     private Settings Settings { get; set; } = new();
     private IList<Data> SelectedItems { get; set; } = [];

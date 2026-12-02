@@ -5,7 +5,8 @@
 @inherits AdminComponentBase
 
 <SshRequiredGate ClusterName="@ClusterName">
-    <RadzenDataGrid TItem="Data"
+    <RadzenDataGrid @ref="@DataGridRef"
+                    TItem="Data"
                     Data="@Items"
                     AllowFiltering="true"
                     AllowColumnResize="true"
@@ -23,7 +24,9 @@
                     GroupRowCollapse="Groups.OnCollapse"
                     @bind-Value="@SelectedItems">
         <HeaderTemplate>
-            <CrudToolbar OnRefresh="RefreshDataAsync">
+            <CrudToolbar OnRefresh="RefreshDataAsync"
+                         OnExport="@(() => DataGridRef.ExportToExcelAllAsync($"node-protect-folder-{ClusterName}", L["Folder backups"]))"
+                         Permissions="Module.Permissions.FolderBackup.Data">
                 <TemplateBefore>
                     <PermissionView PermissionKey="@(ClusterRead ? Module.Permissions.FolderBackup.Backup.Key : string.Empty)" Path="*">
                         <RadzenButton Variant="Variant.Text"

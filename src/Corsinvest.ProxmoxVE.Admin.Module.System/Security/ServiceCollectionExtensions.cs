@@ -252,5 +252,14 @@ public static class ServiceCollectionExtensions
         {
             logger.LogInformation("Realigned {Rows} builtin role permission(s) to Propagated=true", propagatedRows);
         }
+
+        // System Report: a report cannot be edited, the Edit permission it used to create commanded nothing
+        const string removedReportEdit = "SystemReport.Report.Data.Edit";
+        var removedRows = await db.RolePermissions.Where(a => a.PermissionKey == removedReportEdit).ExecuteDeleteAsync()
+                          + await db.UserPermissions.Where(a => a.PermissionKey == removedReportEdit).ExecuteDeleteAsync();
+        if (removedRows > 0)
+        {
+            logger.LogInformation("Removed {Rows} assignment(s) of the unused permission {Key}", removedRows, removedReportEdit);
+        }
     }
 }
