@@ -87,7 +87,7 @@ public partial class Replication(IAdminService adminService,
 
     private static void RowRender(RowRenderEventArgs<Data> args)
     {
-        if (!string.IsNullOrEmpty(args.Data!.Error)) { args.SetRowStyleError(); }
+        if (!string.IsNullOrEmpty(args.Data!.Error) || args.Data.FailCount > 0) { args.SetRowStyleError(); }
     }
 
     private async Task LogAsync()

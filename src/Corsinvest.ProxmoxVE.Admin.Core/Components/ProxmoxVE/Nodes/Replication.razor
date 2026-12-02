@@ -51,7 +51,7 @@
                 }
                 else
                 {
-                    @($"{context.Rate} Mb/s")
+                    @($"{context.Rate} MB/s")
                 }
             </Template>
         </RadzenDataGridColumn>
@@ -74,6 +74,9 @@
             </Template>
         </RadzenDataGridColumn>
 
+        <RadzenDataGridColumn Property="@nameof(Data.FailCount)" Title="@L["Fail"]" Width="90px" />
+        <RadzenDataGridColumn Property="@nameof(Data.Error)" Title="@L["Error"]" />
+
         <RadzenDataGridColumn Property="@nameof(Data.Comment)" Title="@L["Comment"]" />
 
         <RadzenDataGridColumn Property="@nameof(Data.Id)"
@@ -84,7 +87,6 @@
 
         <RadzenDataGridColumn Property="@nameof(Data.Type)" Title="@L["Type"]" Visible="false" />
         <RadzenDataGridColumn Property="@nameof(Data.VmType)" Title="@L["Vm Type"]" Visible="false" />
-        <RadzenDataGridColumn Property="@nameof(Data.FailCount)" Title="@L["Fail"]" Visible="false" />
 
         <RadzenDataGridColumn Property="@nameof(Data.LastTry)" Title="@L["Last Try"]" Visible="false">
             <Template>
