@@ -171,7 +171,7 @@ public partial class Jobs(IDbContextFactory<ModuleDbContext> dbContextFactory,
         var previousVmIds = item.VmIds;
         if (await dialogService.OpenSideEditAsync<JobDialog>(isNew
                                                                 ? L["New"]
-                                                                : L["Edit {0}", item.Id],
+                                                                : L["Edit {0}", item.Label],
                                                              isNew
                                                                 ? EditDialogMode.Create
                                                                 : EditDialogMode.Edit,

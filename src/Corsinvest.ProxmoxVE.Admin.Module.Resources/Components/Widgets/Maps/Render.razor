@@ -10,7 +10,7 @@
     <OpenStreetMap @ref="@RefMap"
                    class="rz-w-100 rz-h-100"
                    FullScreenControl="true"
-                   OnLayerAdded="OnLayerAdded">
+                   OnRenderComplete="OnRenderCompleteAsync">
         <Features>
             @foreach (var item in Items)
             {

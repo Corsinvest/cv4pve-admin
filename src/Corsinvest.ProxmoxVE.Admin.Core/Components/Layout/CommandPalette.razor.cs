@@ -164,9 +164,9 @@ public partial class CommandPalette(IEnumerable<ISearchProvider> searchProviders
     private string Placeholder
         => L["Search ({0} > to filter)", ValidProviders.SelectMany(p => p.Filters)
                                                             .Take(3)
-                                                            .Select(f => f.Prefix.TrimEnd(':'))
+                                                            .Select(f => f.Prefix)
                                                             .ToList()
-                                                            .JoinAsString("")];
+                                                            .JoinAsString(" ")];
 
     public async Task Open()
     {

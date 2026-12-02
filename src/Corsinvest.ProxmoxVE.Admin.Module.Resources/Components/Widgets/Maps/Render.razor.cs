@@ -65,7 +65,29 @@ public partial class Render(IAdminService adminService,
         Initalized = true;
     }
 
-    private async Task OnLayerAdded(Layer _) => await RefMap.CenterToCurrentGeoLocation();
+    private bool _centered;
+
+    // Once, on the clusters that have a position; the browser location only when none has one
+    private async Task OnRenderCompleteAsync()
+    {
+        if (_centered) { return; }
+        _centered = true;
+
+        var located = Items.Where(a => a.Coordinate.Latitude != 0 || a.Coordinate.Longitude != 0).ToList();
+        if (located.Count == 0)
+        {
+            await RefMap.CenterToCurrentGeoLocation();
+        }
+        else if (located.Count == 1)
+        {
+            await RefMap.SetCenter(located[0].Coordinate);
+            await RefMap.SetZoom(8);
+        }
+        else
+        {
+            await RefMap.SetZoomToExtent(ExtentType.Markers, [60, 60, 60, 60]);
+        }
+    }
 
     private Task OnMarkerClickAsync(string clusterName)
         => DialogService.OpenAsync<ClusterDetailDialog>(L["Cluster {0}", clusterName],
