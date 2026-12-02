@@ -48,6 +48,8 @@ public class Module : ModuleBase
         Roles =
         [
             new(Permissions.Report.Data.Permissions
+                                       .CombineWith(Permissions.Report.Create)
+                                       .CombineWith(Permissions.Report.Delete)
                                        .CombineWith(Permissions.Report.Download))
         ];
 
@@ -62,7 +64,9 @@ public class Module : ModuleBase
 
         public static class Report
         {
-            public static PermissionsCrud Data { get; } = new(BaseName, nameof(Report), nameof(Data)) { WithRead = false };
+            public static PermissionsRead Data { get; } = new(BaseName, nameof(Report), nameof(Data)) { WithRead = false };
+            public static Permission Create { get; } = new(Data.Prefix, nameof(Create), "Create");
+            public static Permission Delete { get; } = new(Data.Prefix, nameof(Delete), "Delete");
             public static Permission Download { get; } = new(Data.Prefix, nameof(Download), "Download");
         }
     }

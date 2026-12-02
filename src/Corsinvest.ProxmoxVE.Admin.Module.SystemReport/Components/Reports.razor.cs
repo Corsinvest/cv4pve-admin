@@ -103,7 +103,7 @@ public partial class Reports(IBrowserService browserService,
 
     private async Task DeleteAsync()
     {
-        if (!await HasPermissionAsync(ClusterName, Module.Permissions.Report.Data.Delete)) { return; }
+        if (!await HasPermissionAsync(ClusterName, Module.Permissions.Report.Delete)) { return; }
 
         if (await dialogService.ConfirmAsync(L["Are you sure?"], L["Delete selected row"], true))
         {
@@ -149,7 +149,7 @@ public partial class Reports(IBrowserService browserService,
 
     private async Task AddAsync()
     {
-        if (!await HasPermissionAsync(ClusterName, Module.Permissions.Report.Data.Create)) { return; }
+        if (!await HasPermissionAsync(ClusterName, Module.Permissions.Report.Create)) { return; }
 
         var item = new JobResult
         {

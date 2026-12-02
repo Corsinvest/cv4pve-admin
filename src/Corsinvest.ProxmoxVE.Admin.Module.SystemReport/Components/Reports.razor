@@ -27,7 +27,10 @@
                      OnDelete="DeleteAsync"
                      OnRefresh="RefreshDataAsync"
                      DeleteDisabled="!SelectedItems.Any()"
-                     Permissions="Module.Permissions.Report.Data">
+                     OnExport="@(() => DataGridRef.ExportToExcelAllAsync($"system-reports-{ClusterName}", L["System Reports"]))"
+                     Permissions="Module.Permissions.Report.Data"
+                     PermissionCreate="Module.Permissions.Report.Create"
+                     PermissionDelete="Module.Permissions.Report.Delete">
             <TemplateAfter>
                 <PermissionView PermissionKey="@Module.Permissions.Report.Download.Key" Path="*">
                     <RadzenButton Variant="Variant.Text"
@@ -43,7 +46,7 @@
     </HeaderTemplate>
 
     <EmptyTemplate>
-        <PermissionView PermissionKey="@Module.Permissions.Report.Data.Create.Key" Path="*">
+        <PermissionView PermissionKey="@Module.Permissions.Report.Create.Key" Path="*">
             <EmptyExecuteAction Text="@L["Execute your first report"]"
                                 Click="AddAsync"
                                 Icon="play_arrow"

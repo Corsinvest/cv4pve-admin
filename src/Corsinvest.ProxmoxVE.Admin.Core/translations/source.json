@@ -1787,5 +1787,15 @@
   "and {0} more": "",
   "The server is using HTTP: the config will include --insecure to disable SSL validation. Do not use in production.": "",
   "Deleting a scan requires the Read permission on the whole cluster": "",
-  "The account {0} already exists, with no roles. Add it to this tenant?": ""
+  "The account {0} already exists, with no roles. Add it to this tenant?": "",
+  "SSH Warning": "",
+  "System Reports": "",
+  "Folder backups": "",
+  "Git commits": "",
+  "Compact JSON tabular (about 10-35% fewer tokens than JsonNormal)": "",
+  "Standard JSON array of objects": "",
+  "Token-Oriented Object Notation (about 20-40% fewer tokens than JsonNormal)": "",
+  "CSV with header row (about 20-45% fewer tokens than JsonNormal, best for tabular data)": "",
+  "Enterprise Modules": "",
+  "Modules available only in the Enterprise Edition.": ""
 }
