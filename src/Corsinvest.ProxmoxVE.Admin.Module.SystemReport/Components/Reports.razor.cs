@@ -154,6 +154,7 @@ public partial class Reports(IBrowserService browserService,
         var item = new JobResult
         {
             ClusterName = ClusterName,
+            Start = DateTime.UtcNow,
             Logs = string.Empty,
         };
 
