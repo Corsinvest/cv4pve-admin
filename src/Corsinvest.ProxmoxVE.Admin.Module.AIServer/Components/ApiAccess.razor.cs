@@ -32,10 +32,14 @@ public partial class ApiAccess(IModuleService moduleService,
     {
         var settings = settingsService.GetForModule<Module, Settings>(ApplicationHelper.AllClusterName);
         McpEnabled = settings.Enabled;
-        StateHasChanged();
     }
 
-    private void SettingsUpdated(object? sender, EventArgs e) => LoadSettings();
+    private void SettingsUpdated(object? sender, EventArgs e)
+        => _ = InvokeAsync(() =>
+        {
+            LoadSettings();
+            StateHasChanged();
+        });
 
     public void Dispose()
     {

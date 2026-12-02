@@ -176,7 +176,7 @@ List CT templates available on a node storage
 
 ### ListBackupJobs
 
-List cluster backup jobs with schedule, storage, compression and VM list. With `vmid`, a job for all guests (no VM list) is not returned
+List cluster backup jobs with schedule, storage, compression and VM list. With `vmid`, only the jobs that back up that guest: the ones that list it, a job for a pool it belongs to, and a job for all guests (of its node, when the job has one).
 
 - **Parameters:** `cluster_name`, `vmid` (optional)
 

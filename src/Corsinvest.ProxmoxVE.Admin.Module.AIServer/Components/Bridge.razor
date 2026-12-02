@@ -9,7 +9,7 @@
         @L["cv4pve-mcp-bridge is a lightweight bridge that connects stdio-only AI clients (e.g. Claude Desktop) to the cv4pve-admin MCP endpoint via HTTP."]
     </RadzenText>
 
-    @* ── Downloads ── *@
+    @* Downloads *@
     <RadzenFieldset>
         <RadzenStack Gap="0.5rem">
             <RadzenText TextStyle="TextStyle.Body2">
@@ -48,7 +48,7 @@
         </RadzenStack>
     </RadzenFieldset>
 
-    @* ── Claude Desktop Config ── *@
+    @* Claude Desktop Config *@
     <RadzenFieldset Text="@L["Claude Desktop Configuration"]">
         <RadzenStack Gap="0.75rem">
             <RadzenText TextStyle="TextStyle.Body2">
@@ -80,7 +80,7 @@
             @if (Insecure)
             {
                 <RadzenAlert AlertStyle="AlertStyle.Warning" AllowClose="false">
-                    @L["The server is using HTTP — the config will include --insecure to disable SSL validation. Do not use in production."]
+                    @L["The server is using HTTP: the config will include --insecure to disable SSL validation. Do not use in production."]
                 </RadzenAlert>
             }
 
