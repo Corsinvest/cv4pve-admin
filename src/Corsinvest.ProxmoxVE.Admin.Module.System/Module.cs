@@ -235,6 +235,7 @@ public class Module : ModuleBase
     private static async Task SetupAsync(IServiceScope scope, bool abandonStaleTasks)
     {
         await scope.MigrateDbAsync<ModuleDbContext>();
+        scope.SetBackgroundJobsDashboardTitle();
         await scope.InitializeSecurityAsync();
         if (abandonStaleTasks) { await scope.AbandonStaleTasksAsync(); }
         scope.InitializeTaskCleanupJob();

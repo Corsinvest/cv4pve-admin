@@ -51,10 +51,23 @@ internal static class ServiceCollectionExtensions
         return services;
     }
 
+    // The title is read per request: it is set from the settings once the database is migrated,
+    // because on a new database the settings table does not exist yet when the routes are mapped
+    private static readonly DashboardOptions _dashboardOptions = new()
+    {
+        DarkModeEnabled = true,
+        AppPath = null,
+        DashboardTitle = $"{new AppSettings().AppName} Jobs",
+        DisplayStorageConnectionString = false,
+        Authorization = [new HangfireDashboardAuthorizationFilter()]
+    };
+
+    public static void SetBackgroundJobsDashboardTitle(this IServiceScope scope)
+        => _dashboardOptions.DashboardTitle = $"{scope.GetSettingsService().GetAppSettings().AppName} Jobs";
+
     public static void MapBackgroundJobsAdmin(this WebApplication app)
     {
         using var scope = app.Services.CreateScope();
-        var appSettings = scope.GetRequiredService<ISettingsService>().GetAppSettings();
 
         // Fallback: if AddHangfire lambda was bypassed (e.g. Elsa starts its
         // own Hangfire server before our config runs), our filters never get
@@ -71,14 +84,6 @@ internal static class ServiceCollectionExtensions
             logger.LogInformation("UserContextJobFilter already registered via AddHangfire lambda");
         }
 
-        app.MapHangfireDashboard(BackgroundJobsDashboardUrl,
-                                 new DashboardOptions
-                                 {
-                                     DarkModeEnabled = true,
-                                     AppPath = null,
-                                     DashboardTitle = $"{appSettings.AppName} Jobs",
-                                     DisplayStorageConnectionString = false,
-                                     Authorization = [new HangfireDashboardAuthorizationFilter()]
-                                 });
+        app.MapHangfireDashboard(BackgroundJobsDashboardUrl, _dashboardOptions);
     }
 }

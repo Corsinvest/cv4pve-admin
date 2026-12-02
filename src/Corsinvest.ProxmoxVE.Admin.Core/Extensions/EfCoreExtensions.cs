@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
 namespace Corsinvest.ProxmoxVE.Admin.Core.Extensions;
@@ -28,6 +30,13 @@ public static class EfCoreExtensions
         {
             var configuration = scope.GetRequiredService<IConfiguration>();
             var connectionString = configuration.GetConnectionString("DefaultConnection")!;
+
+            // The collations go in before the first migration, so the database must exist already
+            await using (var context = await scope.GetDbContextAsync<TContext>())
+            {
+                var creator = context.GetService<IRelationalDatabaseCreator>();
+                if (!await creator.ExistsAsync()) { await creator.CreateAsync(); }
+            }
 
             try
             {
