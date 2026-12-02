@@ -27,6 +27,7 @@
         <CrudToolbar OnDelete="DeleteAsync"
                      DeleteDisabled="!SelectedItems.Any()"
                      OnRefresh="RefreshDataAsync"
+                     OnExport="@(() => DataGridRef.ExportToExcelAllAsync($"diagnostic-ignored-issues-{ClusterName}", L["Ignored Issues"]))"
                      Permissions="Module.Permissions.IgnoredIssue.Data" />
     </HeaderTemplate>
 

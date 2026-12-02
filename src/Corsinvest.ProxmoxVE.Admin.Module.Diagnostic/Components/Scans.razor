@@ -22,7 +22,7 @@
                 @bind-Value="@SelectedItems">
     <HeaderTemplate>
         <CrudToolbar OnDelete="DeleteAsync"
-                     DeleteDisabled="!SelectedItems.Any()"
+                     DeleteDisabled="!SelectedItems.Any() || !ClusterRead"
                      OnRefresh="RefreshDataAsync"
                      Permissions="Module.Permissions.Scan.Data"
                      PermissionDelete="Module.Permissions.Scan.Delete">
