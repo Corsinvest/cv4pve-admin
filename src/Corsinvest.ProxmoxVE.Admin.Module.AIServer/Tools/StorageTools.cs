@@ -225,6 +225,18 @@ internal static class StorageTools
         var resources = await aiServerService.HasAsync(cluster_name, await clusterClient.CachedData.GetResourcesAsync(false));
         var visibleVmIds = resources.Where(a => a.ResourceType == ClusterResourceType.Vm).Select(a => (int)a.VmId).ToHashSet();
         var visibleNodes = resources.Where(a => a.ResourceType == ClusterResourceType.Node).Select(a => a.Node).ToHashSet();
+        var vm = vmid == null
+                    ? null
+                    : resources.FirstOrDefault(a => a.ResourceType == ClusterResourceType.Vm && a.VmId == vmid.Value);
+
+        // A job with no list of guests covers its pool, or every guest (of its node, when it has one).
+        bool CoversVm(ClusterBackup job, List<int> all)
+            => vm != null
+                && (all.Count > 0
+                        ? all.Contains(vmid!.Value)
+                        : !string.IsNullOrEmpty(job.Pool)
+                            ? job.Pool == vm.Pool
+                            : string.IsNullOrEmpty(job.Node) || job.Node == vm.Node);
 
         var client = await clusterClient.GetPveClientAsync();
         var results = (await client.Cluster.Backup.GetAsync())
@@ -242,6 +254,7 @@ internal static class StorageTools
                                         : string.IsNullOrEmpty(a.job.Node)
                                             ? visibleNodes.Count > 0
                                             : visibleNodes.Contains(a.job.Node))
+                        .Where(a => vmid == null || CoversVm(a.job, a.all))
                         .Select(a => new
                         {
                             id = a.job.Id,
@@ -253,7 +266,6 @@ internal static class StorageTools
                             compress = a.job.Compress,
                             mode = a.job.Mode
                         })
-                        .Where(a => vmid == null || a.vmids.Contains(vmid.Value))
                         .ToList();
 
         return JsonSerializer.Serialize(new { backup_jobs = results });

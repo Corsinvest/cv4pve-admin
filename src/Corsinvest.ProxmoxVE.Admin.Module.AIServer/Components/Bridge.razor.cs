@@ -31,7 +31,7 @@ public partial class Bridge(NavigationManager navigationManager,
     protected override void OnInitialized()
     {
         var baseUri = new Uri(navigationManager.BaseUri);
-        McpUrl = $"{baseUri.GetLeftPart(UriPartial.Authority)}/mcp";
+        McpUrl = $"{navigationManager.BaseUri.TrimEnd('/')}/mcp";
         Insecure = baseUri.Scheme == "http";
     }
 
