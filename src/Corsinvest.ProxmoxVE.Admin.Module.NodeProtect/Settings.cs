@@ -17,6 +17,7 @@ public class Settings : JobScheduleBase, IModuleSettings
     [Display(Name = "Directory or file")]
     public string PathsToBackup { get; set; } = @"
 /etc/.
+/etc/pve/.
 /var/lib/pve-cluster/.
 /var/lib/ceph/.
 /var/spool/cron/crontabs
