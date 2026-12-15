@@ -5,7 +5,7 @@
 @inherits AdminComponentBase
 
 <ResourcesView @ref="ResourcesExRef"
-             OnDataLoaded="OnDataLoadedAsync"
+             OnDataLoaded="OnDataLoaded"
              FilterExpression="@((a, _) => a.ResourceType == ClusterResourceType.Vm)"
              ClusterNames="@([ClusterName])"
              PropertyIconStatus="ResourcesViewPropertyIconStatus.Status"
