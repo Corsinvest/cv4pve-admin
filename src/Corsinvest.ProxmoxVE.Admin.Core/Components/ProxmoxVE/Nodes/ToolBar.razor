@@ -4,60 +4,57 @@
 *@
 @inherits AdminComponentBase
 
-@if (CanChangeStatus && Node.IsOnline)
-{
-    <RadzenSplitButton Text="@L[OnlyIcon ? string.Empty : "Shutdown"]"
-                       Icon="power_settings_new"
-                       ButtonStyle="ButtonStyle.Danger"
-                       Click="OnClickPower"
-                       Variant="Variant.Text"
-                       Size="ButtonSize.ExtraSmall"
-                       Style="--rz-icon-fill: 1;">
-        <ChildContent>
-            <RadzenSplitButtonItem Text="@L["Reboot"]" Style="--rz-icon-fill: 1;" Icon="replay" Value="reboot" />
-        </ChildContent>
-    </RadzenSplitButton>
-}
+<RadzenButtonGroup Variant="Variant.Text" Size="ButtonSize.ExtraSmall" aria-label="@L["Commands"]">
+    @if (CanChangeStatus && Node.IsOnline)
+    {
+        <RadzenSplitButton Text="@L[OnlyIcon ? string.Empty : "Shutdown"]"
+                           Icon="power_settings_new"
+                           ButtonStyle="ButtonStyle.Danger"
+                           Click="OnClickPower"
+                           Style="--rz-icon-fill: 1;">
+            <ChildContent>
+                <RadzenSplitButtonItem Text="@L["Reboot"]" Style="--rz-icon-fill: 1;" Icon="replay" Value="reboot" />
+            </ChildContent>
+        </RadzenSplitButton>
+    }
 
-@if (CanConsole)
-{
-    <RadzenSplitButton Text="@L[OnlyIcon ? string.Empty : "Console"]"
-                       Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(DefaultWebConsoleType)"
-                       Click="OnClickOpenConsole"
-                       Variant="Variant.Text"
-                       Size="ButtonSize.ExtraSmall"
-                       Disabled="!IsPam"
-                       title="@L["Open console" + (IsPam ? "" : " (Require PAM realm user)")]">
-        <ChildContent>
-            <RadzenSplitButtonItem Text="@L["NoVnc"]"
-                                   Value="@WebConsoleType.NoVnc.ToString()"
-                                   Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(WebConsoleType.NoVnc)"
-                                   Disabled="!IsPam"
-                                   title="@L["Open NoVnc console"]" />
+    @if (CanConsole)
+    {
+        <RadzenSplitButton Text="@L[OnlyIcon ? string.Empty : "Console"]"
+                           Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(DefaultWebConsoleType)"
+                           Click="OnClickOpenConsole"
+                           Disabled="!IsPam"
+                           title="@L["Open console" + (IsPam ? "" : " (Require PAM realm user)")]">
+            <ChildContent>
+                <RadzenSplitButtonItem Text="@L["NoVnc"]"
+                                       Value="@WebConsoleType.NoVnc.ToString()"
+                                       Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(WebConsoleType.NoVnc)"
+                                       Disabled="!IsPam"
+                                       title="@L["Open NoVnc console"]" />
 
-            <RadzenSplitButtonItem Text="@L["Xterm.js"]"
-                                   Value="@WebConsoleType.XtermJs.ToString()"
-                                   Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(WebConsoleType.XtermJs)"
-                                   Disabled="!IsPam"
-                                   title="@L["Open Xterm console"]" />
+                <RadzenSplitButtonItem Text="@L["Xterm.js"]"
+                                       Value="@WebConsoleType.XtermJs.ToString()"
+                                       Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(WebConsoleType.XtermJs)"
+                                       Disabled="!IsPam"
+                                       title="@L["Open Xterm console"]" />
 
-            <RadzenSplitButtonItem Text="@L["Spice"]"
-                                   Value="@WebConsoleType.Spice.ToString()"
-                                   Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(WebConsoleType.Spice)"
-                                   Visible="SpiceEnabled"
-                                   title="@L["Open Spice console"]" />
-        </ChildContent>
-    </RadzenSplitButton>
-}
+                <RadzenSplitButtonItem Text="@L["Spice"]"
+                                       Value="@WebConsoleType.Spice.ToString()"
+                                       Icon="@PveAdminUIHelper.Icons.GetWebConsoleType(WebConsoleType.Spice)"
+                                       Visible="SpiceEnabled"
+                                       title="@L["Open Spice console"]" />
+            </ChildContent>
+        </RadzenSplitButton>
+    }
 
-@if (AllowedUtilities.Any(a => a.IsVIsible(Node)))
-{
-    <RadzenButton Variant="Variant.Text"
-                  Size="ButtonSize.ExtraSmall"
-                  ButtonStyle="ButtonStyle.Warning"
-                  Icon="more_vert"
-                  Click="ShowMoreMenu" />
-}
+    @if (AllowedUtilities.Any(a => a.IsVIsible(Node)))
+    {
+        <RadzenButton title="@L["More"]"
+                      ButtonStyle="ButtonStyle.Warning"
+                      Icon="more_vert"
+                      Click="ShowMoreMenu" />
+    }
+</RadzenButtonGroup>
 
 @code
 {

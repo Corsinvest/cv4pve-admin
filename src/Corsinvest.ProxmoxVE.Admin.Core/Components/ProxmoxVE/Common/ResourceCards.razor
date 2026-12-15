@@ -30,47 +30,45 @@
                     <div style="flex:1;"></div>
                     @if (ResourceTypes.Count > 1 || VmTypes.Count > 1 || StatusTypes.Count > 1)
                     {
-                        <div style="display:flex; align-items:center; gap:3px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                             @if (ResourceTypes.Count > 1)
                             {
-                                @foreach (var rt in ResourceTypes)
-                                {
-                                    <RadzenToggleButton Value="@(CardResourceTypeFilter == rt)"
-                                                        ValueChanged="@(_ => { CardResourceTypeFilter = CardResourceTypeFilter == rt ? null : rt; })"
-                                                        Icon="@PveAdminUIHelper.Icons.GetResourceType(rt)"
-                                                        title="@($"{L["Type"]}: {rt}")"
-                                                        Size="ButtonSize.Small"
-                                                        ButtonStyle="ButtonStyle.Light" />
-                                }
+                                <RadzenButtonGroup Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" aria-label="@L["Type"]">
+                                    @foreach (var rt in ResourceTypes)
+                                    {
+                                        <RadzenToggleButton Value="@(CardResourceTypeFilter == rt)"
+                                                            ValueChanged="@(_ => { CardResourceTypeFilter = CardResourceTypeFilter == rt ? null : rt; })"
+                                                            Icon="@PveAdminUIHelper.Icons.GetResourceType(rt)"
+                                                            title="@($"{L["Type"]}: {rt}")" />
+                                    }
+                                </RadzenButtonGroup>
                             }
 
                             @if (VmTypes.Count > 1)
                             {
-                                <span style="width:1px; height:16px; background:var(--rz-base-200); margin:0 4px;"></span>
-                                @foreach (var vt in VmTypes)
-                                {
-                                    <RadzenToggleButton Value="@(CardVmTypeFilter == vt)"
-                                                        ValueChanged="@(_ => { CardVmTypeFilter = CardVmTypeFilter == vt ? null : vt; })"
-                                                        Icon="@PveAdminUIHelper.Icons.GetResourceType(vt)"
-                                                        title="@($"{L["Type"]}: {vt}")"
-                                                        Size="ButtonSize.Small"
-                                                        ButtonStyle="ButtonStyle.Light" />
-                                }
+                                <RadzenButtonGroup Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" aria-label="@L["Type"]">
+                                    @foreach (var vt in VmTypes)
+                                    {
+                                        <RadzenToggleButton Value="@(CardVmTypeFilter == vt)"
+                                                            ValueChanged="@(_ => { CardVmTypeFilter = CardVmTypeFilter == vt ? null : vt; })"
+                                                            Icon="@PveAdminUIHelper.Icons.GetResourceType(vt)"
+                                                            title="@($"{L["Type"]}: {vt}")" />
+                                    }
+                                </RadzenButtonGroup>
                             }
 
                             @if (StatusTypes.Count > 1)
                             {
-                                <span style="width:1px; height:16px; background:var(--rz-base-200); margin:0 4px;"></span>
-                                @foreach (var st in StatusTypes)
-                                {
-                                    <RadzenToggleButton Value="@(CardStatusFilter == st)"
-                                                        ValueChanged="@(_ => { CardStatusFilter = CardStatusFilter == st ? null : st; })"
-                                                        Icon="@PveAdminUIHelper.Icons.GetResourceStatus(st, false, true)"
-                                                        Style="--rz-icon-fill: 1;"
-                                                        title="@($"{L["Status"]}: {st}")"
-                                                        Size="ButtonSize.Small"
-                                                        ButtonStyle="ButtonStyle.Light" />
-                                }
+                                <RadzenButtonGroup Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" aria-label="@L["Status"]">
+                                    @foreach (var st in StatusTypes)
+                                    {
+                                        <RadzenToggleButton Value="@(CardStatusFilter == st)"
+                                                            ValueChanged="@(_ => { CardStatusFilter = CardStatusFilter == st ? null : st; })"
+                                                            Icon="@PveAdminUIHelper.Icons.GetResourceStatus(st, false, true)"
+                                                            Style="--rz-icon-fill: 1;"
+                                                            title="@($"{L["Status"]}: {st}")" />
+                                    }
+                                </RadzenButtonGroup>
                             }
                         </div>
                     }
