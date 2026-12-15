@@ -44,9 +44,10 @@ Why an MCP server when the PVE API is already there?
 
 ## Sections
 
-- **Overview**: introduction to the module
+- **Overview**: introduction to the module and its dashboard widgets (see [Widgets](#widgets))
 - **API Access**: lists the tokens that can call the MCP tools (name, active flag, creation and expiry date). A token that is not active or has expired is shown in red, and an expired date is followed by `(Expired)`; a token without expiry shows `Never`. Select one to **Regenerate** its key or to see its **Effective Permissions**. The page shows a warning when the MCP server is disabled, and an alert when a call with an invalid key is rejected
 - **Bridge**: download the `cv4pve-mcp-bridge` binary for your platform (Windows x64, Linux x64 and ARM64, macOS Intel and Apple Silicon). The page also provides a ready-to-use `claude_desktop_config.json` for stdio-only clients (Claude Desktop)
+- **Activity** <Tag kind="ee" />: the audit log of the MCP activity (tool calls and failed authentications), with the same grid, details, chart and export as the **Audit Logs** page of the Admin Area (see [Auditing](#auditing))
 
 ## Connecting AI Clients
 
@@ -189,7 +190,7 @@ The same filter applies to the lists that are about guests without being lists o
 | Role | Content |
 |------|---------|
 | **AI Server Tools** | Every tool permission except `DownloadIso` and `DeleteIso`. In the Enterprise edition <Tag kind="ee" /> also `GetQuerySchema` and `ExecuteQuery` |
-| **Admin for module AI Server** | The pages, the settings and the tools of the **AI Server Tools** role |
+| **Admin for module AI Server** | The pages, the settings, the widgets and the tools of the **AI Server Tools** role |
 
 `DownloadIso` and `DeleteIso` are in no role, so no token has them until they are given. In the Enterprise Edition <Tag kind="ee" /> they are given to a token one by one, in the **Permissions** tab of the token under **Admin Area → Security → App Tokens**.
 
@@ -200,6 +201,8 @@ Page and settings permissions:
 | **AI Server** | `AIServer.Link` | Access to the module and to its **Overview** page |
 | **API Access** | `AIServer.Link.api+access` | **API Access** page |
 | **Bridge** | `AIServer.Link.bridge` | **Bridge** page |
+| **Activity** <Tag kind="ee" /> | `AIServer.Link.activity` | **Activity** page |
+| **Status**, **Errors**, **Daily Calls**, **Top Tools**, **Duration**, **Tokens** <Tag kind="ee" /> | `AIServer.Widget.<widget name>` (for example `AIServer.Widget.Top Tools`) | The dashboard widget with that name (one permission per widget) |
 | **Edit Settings** | `AIServer.EditOptions` | The settings button of the module |
 
 The **AI Server** token is created at the first start. At every start cv4pve-admin assigns it the **AI Server Tools** role and the cluster **Admin** role again. Roles and permissions are managed in [Admin Area → Security](../../configuration/admin-area/security/) <Tag kind="ee" />.
@@ -208,7 +211,37 @@ The **AI Server** token is created at the first start. At every start cv4pve-adm
 
 ## Auditing
 
-Every request to the MCP endpoint is written to the audit log with the name of the token, the tool called and its arguments. A request with an invalid key is logged as a failed authentication, with a short fingerprint of the key, and raises the alert on the **API Access** page. The requests refused with `429` are not logged and raise no alert.
+Every tool call is written to the audit log once the tool has run, with the action `MCP.Tool.<tool name>` (for example `MCP.Tool.list_vms`) and the name of the token as user. The details have one item per line:
+
+```
+Token: AI Server
+Arguments: cluster_name=prod, node=pve01
+Duration: 412 ms
+Error: Permission denied
+```
+
+- **Arguments**: the arguments of the call. The values of the arguments with a sensitive name, such as a password or a key, are masked. `none` when the call has no arguments
+- **Duration**: the time the tool took to answer, in milliseconds
+- **Error**: only when the call failed, with a short message. A call fails when the tool reports an error, when it refuses the call (`Permission denied`) or when it stops with an exception
+
+The protocol requests that are not tool calls, such as the connection of the client or the list of the tools, are not logged.
+
+A request with an invalid key is logged as a failed authentication (`MCP.Auth`), with a short fingerprint of the key, and raises the alert on the **API Access** page. The requests refused with `429` are not logged and raise no alert.
+
+The audit log is kept in the database in the Enterprise Edition <Tag kind="ee" />, where it is shown on the **Activity** page and in **Admin Area → Security → Audit Logs**. In the Community Edition the same lines go to the application log only.
+
+## Widgets
+
+The widgets <Tag kind="ee" /> read the audit log of the MCP activity. In the Community Edition they show the Enterprise subscription notice.
+
+| Widget | Content |
+|--------|---------|
+| **Status** | Whether the MCP server is enabled, the time of the last tool call and the failed authentications of the last 24 hours |
+| **Errors** | The failed tool calls of the last 24 hours, grouped by tool, with how many of them were refused for lack of permission. Each tool links to the **Activity** page. "Not configured" while the MCP server is disabled |
+| **Daily Calls** | Successful and failed tool calls per day, last 30 days |
+| **Top Tools** | The 10 most called tools of the last 30 days, with the number and the percentage of their errors |
+| **Duration** | Average and maximum duration of the 10 slowest tools, over the last 30 days. When there are more than 5000 calls in the period, it counts the 5000 most recent ones |
+| **Tokens** | The tool calls of the last 30 days for each token, with their errors |
 
 ## Settings
 

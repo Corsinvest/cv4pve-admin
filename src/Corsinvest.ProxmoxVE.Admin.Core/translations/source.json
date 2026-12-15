@@ -1797,5 +1797,18 @@
   "Token-Oriented Object Notation (about 20-40% fewer tokens than JsonNormal)": "",
   "CSV with header row (about 20-45% fewer tokens than JsonNormal, best for tabular data)": "",
   "Enterprise Modules": "",
-  "Modules available only in the Enterprise Edition.": ""
+  "Modules available only in the Enterprise Edition.": "",
+  "Activity": "",
+  "Daily Calls": "",
+  "Top Tools": "",
+  "Tool": "",
+  "Calls / Errors": "",
+  "Average / Max": "",
+  "Last 24 hours": "",
+  "MCP server": "",
+  "Last call": "",
+  "Failed authentications (24h)": "",
+  "MCP server disabled": "",
+  "No tool calls in the last {0} days.": "",
+  "Last 24 hours, {0} denied": ""
 }
