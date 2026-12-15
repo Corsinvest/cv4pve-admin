@@ -579,6 +579,30 @@
       "boxes": [".rz-data-row:has-text('AI Server')", "button:has-text('Regenerate')"]
     },
     {
+      "id": "ai-server-activity",
+      "edition": "ee",
+      "file": "modules/ai-server-activity.png",
+      "url": "/module/*/ai-server/activity",
+      "actions": [
+        { "waitFor": ".rz-data-row:has-text('MCP.Tool')" },
+        { "wait": 1500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-data-grid", ".rz-data-row >> nth=7"]
+    },
+    {
+      "id": "ai-server-widgets",
+      "edition": "ee",
+      "file": "modules/ai-server-widgets.png",
+      "url": "/module/*/ai-server",
+      "actions": [
+        { "waitFor": ".rz-tile-layout" },
+        { "wait": 3000 }
+      ],
+      "padding": 8,
+      "clip": [".rz-tile-layout"]
+    },
+    {
       "id": "autosnap-webhook",
       "edition": "ee",
       "file": "modules/autosnap-webhook.png",
