@@ -4,7 +4,6 @@
  */
 using Corsinvest.ProxmoxVE.Admin.Core.Security.Auth;
 using Microsoft.AspNetCore.Components.Routing;
-using Toolbelt.Blazor.HotKeys2;
 using Wangkanai.Detection.Services;
 
 namespace Corsinvest.ProxmoxVE.Admin.Core.Components.Layout;
@@ -20,8 +19,6 @@ public partial class HelpMenu(ISettingsService settingsService,
                               IModuleService moduleService,
                               NotificationService notificationService) : IDisposable
 {
-    [Parameter] public HotKeysContext HotKeysContext { get; set; } = default!;
-
     private AppSettings AppSettings { get; set; } = default!;
     private ReleaseInfo? NewRelease { get; set; }
     private bool IsUpdating { get; set; }
@@ -115,11 +112,7 @@ public partial class HelpMenu(ISettingsService settingsService,
 
     private Task ShowKeyboardShortcutsAsync()
         => dialogService.OpenAsync<KeyboardShortcutsDialog>(L["Keyboard Shortcuts"],
-                                                            new Dictionary<string, object?>
-                                                            {
-                                                            { nameof(KeyboardShortcutsDialog.HotKeysContext), HotKeysContext }
-                                                            },
-                                                            new DialogOptions
+                                                            options: new DialogOptions
                                                             {
                                                                 Width = "400px",
                                                                 CloseDialogOnOverlayClick = true,

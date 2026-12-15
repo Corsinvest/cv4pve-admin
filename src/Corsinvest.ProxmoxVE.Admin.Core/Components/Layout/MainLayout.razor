@@ -9,6 +9,8 @@
 
 <CommandPalette @ref="CommandPaletteRef" ClusterName="@ClusterName" />
 
+<RadzenShortcut Keys="Mod+K" Description="@L["Open Command Palette"]" Action="OpenCommandPalette" />
+
 @foreach (var componentType in AdditionalLayoutComponents)
 {
     <DynamicComponent Type="@componentType" />
@@ -30,7 +32,7 @@
                         <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
                             <RadzenIcon Icon="search" class="rz-color-primary" />
                             <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary" Style="flex: 1;" Text="@L["Search..."]" />
-                            <RadzenBadge Text="Ctrl+K" Shade="Shade.Lighter" BadgeStyle="BadgeStyle.Base" Style="font-size: 0.65rem;" />
+                            <RadzenShortcutLabel Keys="Mod+K" Size="ButtonSize.ExtraSmall" />
                         </RadzenStack>
                     </RadzenCard>
                 </RadzenColumn>
@@ -84,7 +86,7 @@
 
                         <ActiveTasksMenu />
 
-                        <HelpMenu HotKeysContext="@HotKeysContext" />
+                        <HelpMenu />
 
                         @if (IsUserVerified)
                         {

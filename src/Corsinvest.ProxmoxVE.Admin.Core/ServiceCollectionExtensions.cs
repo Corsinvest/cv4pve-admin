@@ -23,7 +23,6 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using PdfSharp.Fonts;
-using Toolbelt.Blazor.Extensions.DependencyInjection;
 
 namespace Corsinvest.ProxmoxVE.Admin.Core;
 
@@ -40,7 +39,6 @@ public static class ServiceCollectionExtensions
                 .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(ApplicationHelper.DataPath, "data-protection-keys")))
                 .SetApplicationName("cv4pve-admin");
         services.AddBlazorDownloadFile();
-        services.AddHotKeys2();
 
         services.AddDatabaseDeveloperPageExceptionFilter();
 
