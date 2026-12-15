@@ -60,7 +60,7 @@ public class Module : ModuleBase
             },
             new(this,"Activity")
             {
-                Render = new(GetActivityType()),
+                Render = new(typeof(Core.Components.SubscriptionRequired)),
                 Icon = "history"
             }
         ];
@@ -147,8 +147,6 @@ public class Module : ModuleBase
 
         await appTokenService.SyncRolesAsync(token.Id, [RoleName, ClusterPermissions.RoleAdmin.Key]);
     }
-
-    protected virtual Type GetActivityType() => typeof(Core.Components.SubscriptionRequired);
 
     protected virtual IEnumerable<Type> GetTools()
         => [typeof(Tools.ClusterTools),
