@@ -122,7 +122,24 @@ public class Module : ModuleBase
     protected override async Task RunAsync(IServiceScope scope)
     {
         await scope.MigrateDbAsync<ModuleDbContext>();
+        await AddPveConfigPathAsync(scope);
         InitializeJob(scope);
+    }
+
+    // /etc/pve is a separate mount (pmxcfs): with "tar --one-file-system" the path /etc/. leaves it out
+    private async Task AddPveConfigPathAsync(IServiceScope scope)
+    {
+        var settingsService = scope.GetSettingsService();
+        foreach (var clusterName in settingsService.GetEnabledClustersSettings().Select(a => a.Name))
+        {
+            var settings = settingsService.GetForModule<Module, Settings>(clusterName);
+            var paths = settings.PathsToBackup.SplitLines().ToList();
+            if (!paths.Contains("/etc/.") || paths.Any(a => a.StartsWith("/etc/pve"))) { continue; }
+
+            paths.Insert(paths.IndexOf("/etc/.") + 1, "/etc/pve/.");
+            settings.PathsToBackup = string.Join('\n', paths);
+            await settingsService.SetAsync(this, clusterName, settings);
+        }
     }
 
     private void InitializeJob(IServiceScope scope)
