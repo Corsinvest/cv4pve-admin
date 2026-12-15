@@ -1810,5 +1810,6 @@
   "Failed authentications (24h)": "",
   "MCP server disabled": "",
   "No tool calls in the last {0} days.": "",
-  "Last 24 hours, {0} denied": ""
+  "Last 24 hours, {0} denied": "",
+  "Show grid": ""
 }

@@ -5,12 +5,14 @@
 @inherits AdminComponentBase
 
 <RadzenStack Orientation="Orientation.Vertical" class="rz-w-100" Style="height: 100%;">
-    <RadzenStack Orientation="Orientation.Horizontal" Style="align-items: baseline !important; margin-right: 0.5em;" class="rz-panel">
-        @if (InEditing)
-        {
-            <RadzenFormField Text="@L["Name"]" AllowFloatingLabel="false">
-                <RadzenTextBox @bind-Value="@CurrentDashboard.Name" Style="width: 200px;" />
-            </RadzenFormField>
+    @if (InEditing)
+    {
+        <RadzenToolbar @key="@("edit")" aria-label="@L["Dashboard"]">
+            <RadzenTextBox @bind-Value="@CurrentDashboard.Name"
+                           InputSize="InputSize.Small"
+                           Placeholder="@L["Name"]"
+                           aria-label="@L["Name"]"
+                           Style="width: 200px;" />
 
             <RadzenButton Size="ButtonSize.Small"
                           Text="@L["Save"]"
@@ -25,57 +27,75 @@
                           Icon="close"
                           Click="EndEditAsync" />
 
-            <RadzenFormField Text="@L["Refresh interval (sec.)"]" AllowFloatingLabel="false">
-                <RadzenNumeric @bind-Value="@CurrentDashboard.RefreshInterval" Min="0" Step="10" />
-            </RadzenFormField>
+            <RadzenToolbarSeparator />
+
+            <RadzenLabel Text="@L["Refresh interval (sec.)"]" Component="RefreshInterval" class="rz-mx-2" />
+            <RadzenNumeric @bind-Value="@CurrentDashboard.RefreshInterval"
+                           Name="RefreshInterval"
+                           InputSize="InputSize.Small"
+                           Min="0"
+                           Step="10"
+                           Style="width: 6rem;" />
 
             <SwitchField @bind-Value="@CurrentDashboard.AllowClustersSelect"
                          Label="@L["Allow clusters select"]"
                          Name="@nameof(CurrentDashboard.AllowClustersSelect)" />
+
+            <RadzenToolbarSeparator />
 
             <RadzenButton Size="ButtonSize.Small"
                           Text="@L["Add widget"]"
                           Icon="widgets"
                           Click="ShowAddWidgetMenu" />
 
-            <RadzenButton Size="ButtonSize.Small"
-                          Icon="@(ShowGrid ? "grid_off" : "grid_on")"
-                          Click="@(() => ShowGrid = !ShowGrid)"
-                          ButtonStyle="ButtonStyle.Light" />
-
-        }
-        else
-        {
+            <RadzenToggleButton @bind-Value="@ShowGrid"
+                                Size="ButtonSize.Small"
+                                Icon="grid_on"
+                                ToggleIcon="grid_off"
+                                ButtonStyle="ButtonStyle.Light"
+                                title="@L["Show grid"]"
+                                AriaLabel="@L["Show grid"]" />
+        </RadzenToolbar>
+    }
+    else
+    {
+        <RadzenToolbar @key="@("view")" aria-label="@L["Dashboard"]">
             <RadzenButton Variant="Variant.Text"
-                          Size="ButtonSize.ExtraSmall"
-                          Style="float:right;"
+                          ButtonStyle="ButtonStyle.Base"
+                          Size="ButtonSize.Small"
                           Icon="more_vert"
+                          title="@L["More"]"
+                          aria-label="@L["More"]"
                           Click="ShowManageMenu" />
 
-            <RadzenFormField Text="@L["Dashboards"]" Style="min-width: 200px;" AllowFloatingLabel="false">
-                <RadzenDropDown @bind-Value="@SelectedItem"
-                                @bind-Value:after="@LoadAsync"
-                                Data="@Items"
-                                TextProperty="@nameof(Data.Name)"
-                                AllowFiltering="true" />
-            </RadzenFormField>
+            <RadzenDropDown @bind-Value="@SelectedItem"
+                            @bind-Value:after="@LoadAsync"
+                            Data="@Items"
+                            TextProperty="@nameof(Data.Name)"
+                            AllowFiltering="true"
+                            InputSize="InputSize.Small"
+                            Placeholder="@L["Dashboards"]"
+                            aria-label="@L["Dashboards"]"
+                            Style="min-width: 200px;" />
 
             @if (CurrentDashboard.AllowClustersSelect)
             {
-                <RadzenFormField Text="@L["Clusters"]" Style="min-width: 200px;" AllowFloatingLabel="false">
-                    <RadzenDropDown @bind-Value="@SelectedClusterNames"
-                                    @bind-Value:after="@SetClusterNames"
-                                    Data="@ClustersSettings"
-                                    TextProperty="@nameof(ClusterSettings.FullDisplayName)"
-                                    ValueProperty="@nameof(ClusterSettings.Name)"
-                                    Multiple="true"
-                                    Chips="true"
-                                    AllowClear="true"
-                                    AllowFiltering="true" />
-                </RadzenFormField>
+                <RadzenDropDown @bind-Value="@SelectedClusterNames"
+                                @bind-Value:after="@SetClusterNames"
+                                Data="@ClustersSettings"
+                                TextProperty="@nameof(ClusterSettings.FullDisplayName)"
+                                ValueProperty="@nameof(ClusterSettings.Name)"
+                                Multiple="true"
+                                Chips="true"
+                                AllowClear="true"
+                                AllowFiltering="true"
+                                InputSize="InputSize.Small"
+                                Placeholder="@L["Clusters"]"
+                                aria-label="@L["Clusters"]"
+                                Style="min-width: 200px;" />
             }
-        }
-    </RadzenStack>
+        </RadzenToolbar>
+    }
 
     <div style="overflow: auto; width: 100%; flex: 1; min-height: 0;">
         <RadzenTileLayout Columns="GridCols"
@@ -137,15 +157,15 @@
     private void ShowManageMenu(MouseEventArgs args) => contextMenuService.Open(args, ds =>
     @<RadzenMenu Click="@(() => ds.Close())">
         <RadzenMenuItem Text="@L["Refresh"]" Icon="refresh" Disabled="CurrentDashboard == null" Click="RefreshAllWidgetsAsync" />
-        <hr />
+        <RadzenDivider Gap="4px" />
         <RadzenMenuItem Text="@L["New"]" Icon="add" Click="NewAsync" />
         <RadzenMenuItem Text="@L["Upload"]" Icon="upload" Click="UploadAsync" />
         <RadzenMenuItem Text="@L["Clone"]" Icon="file_copy" Disabled="CurrentDashboard == null" Click="CloneAsync" />
         <RadzenMenuItem Text="@L["Create default dashboard"]" Icon="dashboard" Click="CreateDefaultDashboardAsync" />
-        <hr />
+        <RadzenDivider Gap="4px" />
         <RadzenMenuItem Text="@L["Edit"]" Icon="edit" Disabled="CurrentDashboard == null" Click="StartEditAsync" />
         <RadzenMenuItem Text="@L["Delete"]" Icon="delete" Disabled="CurrentDashboard == null" Click="DeleteAsync" IconColor="@Colors.Danger" />
-        <hr />
+        <RadzenDivider Gap="4px" />
         <RadzenMenuItem Text="@L["Export"]" Icon="download" Disabled="CurrentDashboard == null" Click="ExportAsync" />
     </RadzenMenu>);
 

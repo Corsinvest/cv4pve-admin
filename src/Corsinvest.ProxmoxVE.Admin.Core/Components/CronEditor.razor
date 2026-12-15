@@ -34,7 +34,7 @@
     <SchedulerEditor CronExpression="@Expression"
                      CronExpressionChanged="@(async (string value) => { Expression = value; await UpdateAsync(); })" />
 
-    <hr />
+    <RadzenDivider Gap="0.5rem" />
 
     <RadzenText TextStyle="TextStyle.Subtitle2"><strong>@L["Schedule:"]</strong> @Descriptor </RadzenText>
     <RadzenText TextStyle="TextStyle.Subtitle2"><strong>@L["Next occurrence:"]</strong> @NextOccurrence</RadzenText>
