@@ -16,7 +16,7 @@
         <RadzenBadge Text="@L["{0} tasks", Tasks.Count]" BadgeStyle="BadgeStyle.Light" />
     </RadzenStack>
 
-    <hr style="margin: 0 0 4px 0;" />
+    <RadzenDivider />
 
     @if (Tasks.Count == 0)
     {
@@ -37,7 +37,7 @@
         </RadzenListBox>
     }
 
-    <hr style="margin: 4px 0 0 0;" />
+    <RadzenDivider />
 
     <RadzenStack Style="padding: 6px 12px 4px 12px;" @onclick="ViewAll">
         <RadzenLink Text="@L["View all tasks"]" Style="font-size: 0.85rem;" />
