@@ -38,7 +38,6 @@ This project incorporates components from the following third-party projects. On
 | **System.CommandLine** | MIT | [System.CommandLine](https://github.com/dotnet/command-line-api) |
 | **System.Linq.Dynamic.Core** | Apache-2.0 | [Dynamic LINQ](https://github.com/zzzprojects/System.Linq.Dynamic.Core) |
 | **System.Security.Cryptography.Pkcs** | MIT | [.NET Runtime](https://github.com/dotnet/runtime) |
-| **Toolbelt.Blazor.HotKeys2** | MPL-2.0 | [HotKeys2](https://github.com/jsakamoto/Toolbelt.Blazor.HotKeys2) |
 | **ToonEncoder** | MIT | [ToonEncoder](https://github.com/Cysharp/ToonEncoder) |
 | **Wangkanai.Detection** | Apache-2.0 | [Detection](https://github.com/wangkanai/wangkanai) |
 | **ZiggyCreatures.FusionCache** | MIT | [FusionCache](https://github.com/ZiggyCreatures/FusionCache) |

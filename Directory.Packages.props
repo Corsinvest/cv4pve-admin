@@ -9,7 +9,6 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.1" />
     <PackageVersion Include="SSH.NET" Version="2026.0.1" />
-    <PackageVersion Include="Toolbelt.Blazor.HotKeys2" Version="6.2.1" />
     <!-- 33.1.0: last release that writes any type by reflection.
          DO NOT upgrade to v34+: every record type needs [CsvRecord] and the source generator, the AI Server tools write many types. -->
     <PackageVersion Include="CsvHelper" Version="[33.1.0]" />

@@ -6,11 +6,10 @@ using Corsinvest.ProxmoxVE.Admin.Core.Security.Auth.Permissions;
 using Corsinvest.ProxmoxVE.Admin.Core.Security.Identity;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Identity;
-using Toolbelt.Blazor.HotKeys2;
 
 namespace Corsinvest.ProxmoxVE.Admin.Core.Components.Layout;
 
-public partial class MainLayout : IDisposable, IAsyncDisposable
+public partial class MainLayout : IDisposable
 {
     [Inject] private IModuleService ModuleService { get; set; } = default!;
     [Inject] private IPermissionService PermissionService { get; set; } = default!;
@@ -21,7 +20,6 @@ public partial class MainLayout : IDisposable, IAsyncDisposable
     [Inject] private UserManager<ApplicationUser> UserManager { get; set; } = default!;
     [Inject] private NotificationService NotificationService { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
-    [Inject] private HotKeys HotKeys { get; set; } = default!;
     [Inject] private NavigationTrackerService NavigationTrackerService { get; set; } = default!;
 
     private bool SidebarExpanded { get; set; } = true;
@@ -36,7 +34,6 @@ public partial class MainLayout : IDisposable, IAsyncDisposable
     protected virtual Type[] AdditionalLayoutComponents => [];
     private AppSettings AppSettings { get; set; } = default!;
     private CommandPalette? CommandPaletteRef { get; set; }
-    private HotKeysContext? HotKeysContext { get; set; }
 
     protected override void OnParametersSet() => ErrorBoundaryRef?.Recover();
 
@@ -51,9 +48,6 @@ public partial class MainLayout : IDisposable, IAsyncDisposable
         }
 
         IsUserVerified = true;
-
-        HotKeysContext = HotKeys.CreateContext()
-            .Add(ModCode.Ctrl, Code.K, OpenCommandPalette, new HotKeyOptions { Description = "Open Command Palette" });
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -176,13 +170,7 @@ public partial class MainLayout : IDisposable, IAsyncDisposable
     {
         _disposed = true;
         NavigationManager.LocationChanged -= OnLocationChanged;
-        GC.SuppressFinalize(this);
-    }
-
-    public async ValueTask DisposeAsync()
-    {
         NavigationTrackerService.Dispose();
-        Dispose();
-        if (HotKeysContext != null) { await HotKeysContext.DisposeAsync(); }
+        GC.SuppressFinalize(this);
     }
 }
