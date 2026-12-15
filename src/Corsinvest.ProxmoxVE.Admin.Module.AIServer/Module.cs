@@ -6,9 +6,9 @@ using System.Diagnostics;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using Corsinvest.ProxmoxVE.Admin.Core.Security;
 using Corsinvest.ProxmoxVE.Admin.Core.Security.Identity;
+using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -57,6 +57,11 @@ public class Module : ModuleBase
             {
                 Render = new(typeof(Components.Bridge)),
                 Icon = "cable"
+            },
+            new(this,"Activity")
+            {
+                Render = new(typeof(Core.Components.SubscriptionRequired)),
+                Icon = "history"
             }
         ];
 
@@ -65,6 +70,16 @@ public class Module : ModuleBase
             Icon = "hub",
             Render = NavBar.ToList()[0].Render
         };
+
+        Widgets =
+        [
+            .. ModuleWidget.EnterprisePlaceholder(this, "Status", "MCP server status, last call and failed authentications", 3, 5, false),
+            .. ModuleWidget.EnterprisePlaceholder(this, "Errors", "Failed and denied tool calls (last 24 hours)", 3, 5, false),
+            .. ModuleWidget.EnterprisePlaceholder(this, "Daily Calls", "Successful/Failed tool calls per day (last 30 days)", 6, 5, false),
+            .. ModuleWidget.EnterprisePlaceholder(this, "Top Tools", "Most called tools with their errors (last 30 days)", 4, 5, false),
+            .. ModuleWidget.EnterprisePlaceholder(this, "Duration", "Average and maximum duration per tool (last 30 days)", 4, 5, false),
+            .. ModuleWidget.EnterprisePlaceholder(this, "Tokens", "Tool calls per token (last 30 days)", 4, 5, false)
+        ];
 
         Roles =
         [
@@ -114,6 +129,7 @@ public class Module : ModuleBase
 
         services.AddMcpServer()
                 .WithHttpTransport()
+                .WithRequestFilters(a => a.AddCallToolFilter(ActivityHelper.AuditToolCall))
                 .WithTools(GetTools());
     }
 
@@ -180,7 +196,7 @@ public class Module : ModuleBase
                    }
 
                    var tokenFingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(apiKey!)))[..12];
-                   await auditService.LogAsync("MCP.Auth",
+                   await auditService.LogAsync(ActivityHelper.AuthAction,
                                                false,
                                                $"{validation.Describe()} (fingerprint: {tokenFingerprint})");
 
@@ -196,66 +212,20 @@ public class Module : ModuleBase
                    new Claim(ClaimTypes.Name, token.Name)
                ], "AppToken"));
 
+#if DEBUG
                httpContext.Request.EnableBuffering();
-               using var reader = new StreamReader(httpContext.Request.Body,
+               using (var reader = new StreamReader(httpContext.Request.Body,
                                                    Encoding.UTF8,
                                                    detectEncodingFromByteOrderMarks: false,
-                                                   leaveOpen: true);
-               var body = await reader.ReadToEndAsync();
-               httpContext.Request.Body.Position = 0;
-
-#if DEBUG
-               Debug.WriteLine("=============================");
-               Debug.WriteLine(body);
+                                                   leaveOpen: true))
+               {
+                   var body = await reader.ReadToEndAsync();
+                   httpContext.Request.Body.Position = 0;
+                   Debug.WriteLine("=============================");
+                   Debug.WriteLine(body);
+               }
 #endif
-
-               var auditDetails = BuildMcpAuditDetails(body);
-               await auditService.LogAsync("MCP.Request",
-                                           true,
-                                           $"Token: {token.Name}\n" +
-                                           $"{httpContext.Request.Method} {httpContext.Request.Path}\n" +
-                                           auditDetails);
 
                return await next(context);
            });
-
-    private static string BuildMcpAuditDetails(string body)
-    {
-        if (string.IsNullOrWhiteSpace(body)) { return "empty body"; }
-
-        try
-        {
-            using var doc = JsonDocument.Parse(body);
-            var root = doc.RootElement;
-
-            var method = root.TryGetProperty("method", out var m) ? m.GetString() ?? "?" : "?";
-            var id = root.TryGetProperty("id", out var idEl) ? idEl.ToString() : "?";
-
-            if (root.TryGetProperty("params", out var paramsEl) && paramsEl.ValueKind == JsonValueKind.Object)
-            {
-                var toolName = paramsEl.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : null;
-
-                if (paramsEl.TryGetProperty("arguments", out var argsEl) && argsEl.ValueKind == JsonValueKind.Object)
-                {
-                    var pairs = argsEl.EnumerateObject()
-                                      .Select(p => KeyValuePair.Create<string, string?>(p.Name, p.Value.ToString()));
-                    var argsFormatted = SensitiveDataHelper.FormatPairs(pairs);
-
-                    return toolName != null
-                        ? $"method={method} id={id} tool={toolName} args=[{argsFormatted}]"
-                        : $"method={method} id={id} args=[{argsFormatted}]";
-                }
-
-                return toolName != null
-                        ? $"method={method} id={id} tool={toolName}"
-                        : $"method={method} id={id}";
-            }
-
-            return $"method={method} id={id}";
-        }
-        catch (JsonException)
-        {
-            return "invalid JSON body";
-        }
-    }
 }

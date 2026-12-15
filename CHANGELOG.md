@@ -16,12 +16,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 #### Changed
 
 - **Diagnostics**: the "important updates" finding now says it counts the updates of core system packages: it never meant security updates.
+- **AI Server, audit log**: one entry for each tool call, written once the tool has run, with the token, the arguments (sensitive values masked), the duration and the error when the call fails. The protocol requests that are not tool calls are no longer logged.
 
 ### Enterprise Edition
 
 #### Added
 
 - **Diagnostics, CVE tab**: a scan has a new *CVE* tab with its known vulnerabilities by node and package: the version of the pending update, how many CVEs it fixes, a *KEV* badge for the CVEs already exploited and a link to each CVE. Counters above the grid show the packages to update and the CVEs they fix.
+- **AI Server, Activity page and widgets**: the new *Activity* page shows the audit log of the MCP activity, with the same grid, details, chart and export as *Audit Logs*. Six widgets on the module *Overview* and on the Dashboard: *Status*, *Errors*, *Daily Calls*, *Top Tools*, *Duration* and *Tokens*.
 
 ## [2.5.0] - 2026-11-24
 

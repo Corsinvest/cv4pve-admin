@@ -8,7 +8,7 @@ public abstract partial class WidgetDailyStatusBase<TNotification>(EventNotifica
     : IModuleWidget<object>, IDisposable
     where TNotification : IEventNotification
 {
-    protected const int DaysRange = 14;
+    protected virtual int DaysRange => 14;
 
     public record StatusEntry(DateTime Start, bool Status);
     public record DayPoint(string DayLabel, int Success, int Failed);

@@ -6,7 +6,9 @@ using Corsinvest.ProxmoxVE.Admin.Core.Security.Auth;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.System.Security.Services;
 
-public class AuditService(ILogger<AuditService> logger, ICurrentUserService currentUserService) : IAuditService
+public class AuditService(ILogger<AuditService> logger,
+                          ICurrentUserService currentUserService,
+                          IDbContextFactory<ModuleDbContext> dbContextFactory) : IAuditService
 {
     public Type Render { get; } = typeof(Core.Components.SubscriptionRequired);
 
@@ -23,5 +25,11 @@ public class AuditService(ILogger<AuditService> logger, ICurrentUserService curr
         }
 
         return Task.CompletedTask;
+    }
+
+    public async Task<TResult> QueryAsync<TResult>(Func<IQueryable<AuditLog>, Task<TResult>> query)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync();
+        return await query(db.AuditLogs.AsNoTracking());
     }
 }
