@@ -15,16 +15,16 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.AIServer.Helpers;
 /// </summary>
 public static class ActivityHelper
 {
-    public const string ActionPrefix = "MCP.";
-    public const string ToolActionPrefix = "MCP.Tool.";
-    public const string AuthAction = "MCP.Auth";
+    public static string ActionPrefix { get; } = "MCP.";
+    public static string ToolActionPrefix { get; } = "MCP.Tool.";
+    public static string AuthAction { get; } = "MCP.Auth";
 
     private const string TokenKey = "Token";
     private const string ArgumentsKey = "Arguments";
     private const string DurationKey = "Duration";
     private const string ErrorKey = "Error";
 
-    public const string PermissionDeniedDetail = ErrorKey + ": Permission denied";
+    public static string PermissionDeniedDetail { get; } = ErrorKey + ": Permission denied";
     private const int MaxErrorLength = 200;
 
     public static string GetToolName(string action)
@@ -34,40 +34,40 @@ public static class ActivityHelper
         => async (context, cancellationToken) =>
         {
             var stopwatch = Stopwatch.StartNew();
-            string? error = null;
+            CallToolResult result;
             try
             {
-                var result = await next(context, cancellationToken);
-                error = GetError(result);
-                return result;
+                result = await next(context, cancellationToken);
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                await LogToolCallAsync(context, stopwatch.ElapsedMilliseconds, ex.Message);
                 throw;
             }
-            finally
-            {
-                stopwatch.Stop();
 
-                using var scope = (context.Services ?? context.Server.Services!).GetRequiredService<IServiceScopeFactory>().CreateScope();
-                var token = context.User?.Identity?.Name ?? scope.GetRequiredService<ICurrentUserService>().UserName;
-
-                var details = new List<string>
-                {
-                    $"{TokenKey}: {token}",
-                    $"{ArgumentsKey}: {FormatArguments(context.Params?.Arguments)}",
-                    $"{DurationKey}: {stopwatch.ElapsedMilliseconds} ms"
-                };
-                if (error != null) { details.Add($"{ErrorKey}: {Shorten(error)}"); }
-
-                await scope.GetRequiredService<IAuditService>().LogAsync(ToolActionPrefix + context.Params?.Name,
-                                                                         error == null,
-                                                                         string.Join('\n', details));
-
-                scope.GetRequiredService<EventNotificationService>().Publish(new DataChangedNotification());
-            }
+            await LogToolCallAsync(context, stopwatch.ElapsedMilliseconds, GetError(result));
+            return result;
         };
+
+    private static async Task LogToolCallAsync(RequestContext<CallToolRequestParams> context, long elapsedMilliseconds, string? error)
+    {
+        using var scope = (context.Services ?? context.Server.Services!).GetRequiredService<IServiceScopeFactory>().CreateScope();
+        var token = context.User?.Identity?.Name ?? scope.GetRequiredService<ICurrentUserService>().UserName;
+
+        var details = new List<string>
+        {
+            $"{TokenKey}: {token}",
+            $"{ArgumentsKey}: {FormatArguments(context.Params?.Arguments)}",
+            $"{DurationKey}: {elapsedMilliseconds} ms"
+        };
+        if (error != null) { details.Add($"{ErrorKey}: {Shorten(error)}"); }
+
+        await scope.GetRequiredService<IAuditService>().LogAsync(ToolActionPrefix + context.Params?.Name,
+                                                                 error == null,
+                                                                 string.Join('\n', details));
+
+        scope.GetRequiredService<EventNotificationService>().Publish(new DataChangedNotification());
+    }
 
     private static string FormatArguments(IEnumerable<KeyValuePair<string, JsonElement>>? arguments)
         => arguments?.Any() == true
