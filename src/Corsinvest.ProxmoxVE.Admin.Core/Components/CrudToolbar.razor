@@ -4,13 +4,14 @@
 *@
 @inherits AdminComponentBase
 
-<RadzenStack Orientation="Orientation.Horizontal" Gap="3px" Style="@Style" @attributes="AdditionalAttributes">
+<RadzenToolbar Variant="Variant.Text" Style="@Style" @attributes="AdditionalAttributes">
     @if (AllowMoreMenu)
     {
         <RadzenButton Variant="Variant.Text"
                       Size="ButtonSize.Small"
-                      Style="float:right;"
                       Icon="more_vert"
+                      title="@L["More"]"
+                      aria-label="@L["More"]"
                       Click="ShowMoreMenu" />
     }
 
@@ -71,7 +72,7 @@
     {
         @TemplateAfter
     }
-</RadzenStack>
+</RadzenToolbar>
 
 @code
 {
