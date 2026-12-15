@@ -8,7 +8,9 @@
 <div style="position:relative; display:inline-flex; align-items:center; @Style">
     <RadzenTextBox Value="@Text"
                    ValueChanged="OnValueChanged"
-                   Placeholder="@L["Search"]"
+                   Placeholder="@L["Search..."]"
+                   aria-label="@L["Search"]"
+                   InputSize="InputSize.Small"
                    Immediate="true"
                    Style="width:100%; padding-right:28px;" />
     <span style="position:absolute; right:6px; top:50%; transform:translateY(-50%); display:flex; align-items:center; color:var(--rz-text-secondary-color);">
