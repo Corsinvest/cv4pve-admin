@@ -1812,5 +1812,6 @@
   "No tool calls in the last {0} days.": "",
   "Last 24 hours, {0} denied": "",
   "Show grid": "",
-  "Open Command Palette": ""
+  "Open Command Palette": "",
+  "Memory Cleanup": ""
 }

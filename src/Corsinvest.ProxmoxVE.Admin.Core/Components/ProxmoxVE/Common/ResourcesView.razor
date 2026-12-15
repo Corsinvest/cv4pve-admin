@@ -449,18 +449,11 @@ else if (ViewType == ResourcesViewType.Card)
 {
     private RenderFragment ViewTypeSelectorFragment => __builder =>
     {
-        <RadzenToggleButton Value="@(ViewType == ResourcesViewType.List)"
-                            ValueChanged="@(_ => SetViewTypeAsync(ResourcesViewType.List))"
-                            Icon="list"
-                            title="@L["List"]"
-                            Size="ButtonSize.Small"
-                            ButtonStyle="ButtonStyle.Light" />
-
-        <RadzenToggleButton Value="@(ViewType == ResourcesViewType.Card)"
-                            ValueChanged="@(_ => SetViewTypeAsync(ResourcesViewType.Card))"
-                            Icon="grid_view"
-                            title="@L["Card"]"
-                            Size="ButtonSize.Small"
-                            ButtonStyle="ButtonStyle.Light" />
+        <RadzenSelectBar TValue="ResourcesViewType" Value="@ViewType" ValueChanged="@SetViewTypeAsync" Size="ButtonSize.Small">
+            <Items>
+                <RadzenSelectBarItem Icon="list" Value="@ResourcesViewType.List" AriaLabel="@L["List"]" title="@L["List"]" />
+                <RadzenSelectBarItem Icon="grid_view" Value="@ResourcesViewType.Card" AriaLabel="@L["Card"]" title="@L["Card"]" />
+            </Items>
+        </RadzenSelectBar>
     };
 }
