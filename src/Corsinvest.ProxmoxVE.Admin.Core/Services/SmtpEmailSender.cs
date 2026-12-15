@@ -31,7 +31,7 @@ public sealed class SmtpEmailSender(ILogger<SmtpEmailSender> logger) : IEmailSen
                 await client.AuthenticateAsync(config.Username, config.Password);
             }
 
-            await client.SendAsync(message);
+            await client.SendAsync(new MailKit.SendRequest(message));
 
             logger.LogDebug("Disconnecting from SMTP server");
             await client.DisconnectAsync(true);

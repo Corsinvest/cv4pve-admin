@@ -28,6 +28,7 @@
     <PackageReference Include="ZiggyCreatures.FusionCache" />
     <PackageReference Include="System.Linq.Dynamic.Core" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference Include="Microsoft.Extensions.Validation" NoWarn="NU1510" />
     <PackageReference Include="System.CommandLine" />
     <PackageReference Include="MailKit" />
     <PackageReference Include="Wangkanai.Detection" />

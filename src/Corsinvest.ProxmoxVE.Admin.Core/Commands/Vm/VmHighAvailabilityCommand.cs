@@ -39,12 +39,13 @@ public class VmHighAvailabilityCommandHandler(IServiceProvider serviceProvider) 
     {
         var vm = await GetVmAsync(command.ClusterName, command.VmId);
         var client = await GetPveClientAsync(command.ClusterName);
-        var sid = $"{(vm.VmType == VmType.Qemu ? "vm" : "ct")}:{vm.VmId}";
+        var resourceType = vm.VmType == VmType.Qemu ? "vm" : "ct";
+        var sid = $"{resourceType}:{vm.VmId}";
         var group = string.IsNullOrWhiteSpace(command.Group) ? null : command.Group;
+        var isPve9 = ((command.Action == VmHighAvailabilityAction.Add && group != null) || command.Action == VmHighAvailabilityAction.Migrate)
+                        && await PveAdminHelper.GetNodeMajorVersionAsync(client, vm.Node) >= 9;
 
-        if (command.Action == VmHighAvailabilityAction.Add
-            && group != null
-            && await PveAdminHelper.GetNodeMajorVersionAsync(client, vm.Node) >= 9)
+        if (command.Action == VmHighAvailabilityAction.Add && group != null && isPve9)
         {
             throw new InvalidOperationException("HA groups are replaced by HA rules in Proxmox VE 9: leave the group empty");
         }
@@ -57,7 +58,8 @@ public class VmHighAvailabilityCommandHandler(IServiceProvider serviceProvider) 
                                                                                      max_restart: command.MaxRestart,
                                                                                      state: command.State),
             VmHighAvailabilityAction.Remove => await client.Cluster.Ha.Resources[sid].Delete(),
-            VmHighAvailabilityAction.Migrate => await client.Cluster.Ha.Resources[sid].Migrate.Migrate(GetTargetNode(command)),
+            VmHighAvailabilityAction.Migrate => await client.Cluster.Ha.Resources[sid].Migrate.Migrate(resource_type: isPve9 ? resourceType : null!,
+                                                                                                     node: GetTargetNode(command)),
             VmHighAvailabilityAction.Relocate => await client.Cluster.Ha.Resources[sid].Relocate.Relocate(GetTargetNode(command)),
             _ => throw new InvalidEnumArgumentException(),
         };
