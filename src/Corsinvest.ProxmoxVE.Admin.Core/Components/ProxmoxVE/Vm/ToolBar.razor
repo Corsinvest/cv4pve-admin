@@ -4,7 +4,7 @@
 *@
 @inherits AdminComponentBase
 
-<RadzenButtonGroup Variant="Variant.Text" Size="ButtonSize.ExtraSmall" aria-label="@L["Commands"]">
+<RadzenButtonGroup Variant="Variant.Text" Size="ButtonSize.ExtraSmall" Style="@($"--rz-button-group-gap: {(OnlyIcon ? 4 : 10)}px;")" aria-label="@L["Commands"]">
     @if (CanChangeStatus)
     {
         @if (Vm.IsPaused)
