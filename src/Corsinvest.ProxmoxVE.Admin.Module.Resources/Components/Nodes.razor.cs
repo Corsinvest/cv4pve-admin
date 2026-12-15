@@ -13,14 +13,30 @@ public partial class Nodes : IClusterName
     private DataGridSettings DataGridSettings { get; set; } = new();
 
     private bool _expanded;
-    private async Task OnDataLoadedAsync()
+    private bool _expandPending;
+    private string? _lastNode;
+
+    protected override void OnParametersSet()
     {
-        if (_expanded) { return; }
-        if (!string.IsNullOrEmpty(Node))
-        {
-            _expanded = true;
-            await ResourcesExRef!.ExpandRowsAsync(ResourcesExRef.GetItems().Where(a => a.Node == Node));
-        }
+        if (Node == _lastNode) { return; }
+        _lastNode = Node;
+        _expanded = false;
+        _expandPending = ResourcesExRef != null && !string.IsNullOrEmpty(Node);
+    }
+
+    private void OnDataLoaded()
+    {
+        if (_expanded || string.IsNullOrEmpty(Node)) { return; }
+        _expandPending = true;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_expandPending || ResourcesExRef == null) { return; }
+        _expandPending = false;
+        _expanded = true;
+        await ResourcesExRef.ExpandRowsAsync(ResourcesExRef.GetItems().Where(a => a.Node == Node));
     }
 
     protected override void OnInitialized()

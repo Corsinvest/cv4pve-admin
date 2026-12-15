@@ -14,14 +14,30 @@ public partial class Guests : IClusterName
     private DataGridSettings DataGridSettings { get; set; } = new();
 
     private bool _expanded;
-    private async Task OnDataLoadedAsync()
+    private bool _expandPending;
+    private int? _lastVmId;
+
+    protected override void OnParametersSet()
     {
-        if (_expanded) { return; }
-        if (VmId != null)
-        {
-            _expanded = true;
-            await ResourcesExRef!.ExpandRowsAsync(ResourcesExRef.GetItems().Where(a => a.VmId == VmId));
-        }
+        if (VmId == _lastVmId) { return; }
+        _lastVmId = VmId;
+        _expanded = false;
+        _expandPending = ResourcesExRef != null && VmId != null;
+    }
+
+    private void OnDataLoaded()
+    {
+        if (_expanded || VmId == null) { return; }
+        _expandPending = true;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_expandPending || ResourcesExRef == null) { return; }
+        _expandPending = false;
+        _expanded = true;
+        await ResourcesExRef.ExpandRowsAsync(ResourcesExRef.GetItems().Where(a => a.VmId == VmId));
     }
 
     protected override void OnInitialized()

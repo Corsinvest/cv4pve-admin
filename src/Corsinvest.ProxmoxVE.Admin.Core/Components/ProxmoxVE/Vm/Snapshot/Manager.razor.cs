@@ -37,6 +37,7 @@ public partial class Manager(IAdminService adminService,
     private bool _validColumnClick;
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private bool _disposed;
+    private bool _expandPending;
 
     private class Data : VmSnapshot
     {
@@ -129,8 +130,21 @@ public partial class Manager(IAdminService adminService,
 
     private async Task ExpandTreeAsync()
     {
+        if (DataGridRef is null)
+        {
+            _expandPending = true;
+            return;
+        }
+
         if (!FlatView) { await DataGridRef.ExpandRows(AllItems); }
         await InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_expandPending || DataGridRef is null) { return; }
+        _expandPending = false;
+        await ExpandTreeAsync();
     }
 
     private async Task ToggleViewAsync()
