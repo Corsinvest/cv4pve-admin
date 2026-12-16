@@ -7,39 +7,35 @@
 
 @using Corsinvest.ProxmoxVE.Admin.Core.Components.TaskTracking
 
-<RadzenPanel style="min-width: 340px; max-width: 420px; padding: 8px 0;">
+<RadzenCard class="rz-p-0" Style="min-width: 340px; max-width: 420px;">
     <RadzenStack Orientation="Orientation.Horizontal"
                  AlignItems="AlignItems.Center"
                  JustifyContent="JustifyContent.SpaceBetween"
-                 Style="padding: 4px 12px 8px 12px;">
-        <RadzenText TextStyle="TextStyle.Body2" Style="font-weight: bold;" Text="@L["Active Tasks"]" />
+                 class="rz-px-3 rz-py-2 rz-border-bottom rz-border-color-base-300">
+        <RadzenText TextStyle="TextStyle.Body2" class="rz-m-0" Style="font-weight: bold;" Text="@L["Active Tasks"]" />
         <RadzenBadge Text="@L["{0} tasks", Tasks.Count]" BadgeStyle="BadgeStyle.Light" />
     </RadzenStack>
 
-    <RadzenDivider />
-
     @if (Tasks.Count == 0)
     {
-        <RadzenStack AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" Style="padding: 16px 0;">
+        <RadzenStack AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center" class="rz-py-4">
             <RadzenImage Path="images/misc/empty-box.png" Style="height:40px; opacity:0.5;" />
             <RadzenText Text="@L["no tasks found"]" TextStyle="TextStyle.Caption" class="rz-text-secondary-color" />
         </RadzenStack>
     }
     else
     {
-        <RadzenListBox TValue="string"
-                       Data="@Tasks"
-                       Style="max-height: 320px; width: 100%; border: none;"
-                       ValueProperty="Id">
-            <Template Context="task">
-                <TaskItemRow Item="task" OnAfterAction="OnAfterAction" />
-            </Template>
-        </RadzenListBox>
+        <RadzenStack Gap="0" Style="max-height: 320px; overflow: auto;" role="list" aria-label="@L["Active Tasks"]">
+            @foreach (var task in Tasks)
+            {
+                <div @key="task.Id" role="listitem" class="rz-px-3 rz-py-2 rz-border-bottom rz-border-color-base-200">
+                    <TaskItemRow Item="task" OnAfterAction="OnAfterAction" />
+                </div>
+            }
+        </RadzenStack>
     }
 
-    <RadzenDivider />
-
-    <RadzenStack Style="padding: 6px 12px 4px 12px;" @onclick="ViewAll">
-        <RadzenLink Text="@L["View all tasks"]" Style="font-size: 0.85rem;" />
+    <RadzenStack class="rz-px-3 rz-py-2 rz-border-top rz-border-color-base-300">
+        <RadzenLink Text="@L["View all tasks"]" Path="@UrlHelper.SystemTasksUrl" @onclick="OnAfterAction" Style="font-size: 0.85rem;" />
     </RadzenStack>
-</RadzenPanel>
+</RadzenCard>

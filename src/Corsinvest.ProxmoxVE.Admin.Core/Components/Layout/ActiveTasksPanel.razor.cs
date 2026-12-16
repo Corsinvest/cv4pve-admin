@@ -10,7 +10,6 @@ namespace Corsinvest.ProxmoxVE.Admin.Core.Components.Layout;
 
 public partial class ActiveTasksPanel(ITaskTrackerService taskTracker,
                                       ICurrentUserService currentUserService,
-                                      NavigationManager navigationManager,
                                       ContextMenuService contextMenuService) : IDisposable
 {
     private IReadOnlyList<TaskItemInfo> Tasks { get; set; } = [];
@@ -51,12 +50,6 @@ public partial class ActiveTasksPanel(ITaskTrackerService taskTracker,
                                       filter: TaskItemFilters.Active);
 
     private void OnAfterAction() => contextMenuService.Close();
-
-    private void ViewAll()
-    {
-        contextMenuService.Close();
-        navigationManager.NavigateTo(UrlHelper.SystemTasksUrl);
-    }
 
     public void Dispose() => taskTracker.Changed -= OnChanged;
 }
