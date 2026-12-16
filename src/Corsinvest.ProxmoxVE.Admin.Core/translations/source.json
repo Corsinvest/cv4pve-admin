@@ -1820,5 +1820,12 @@
   "Last 24 hours, {0} denied": "",
   "Show grid": "",
   "Open Command Palette": "",
-  "Memory Cleanup": ""
+  "Memory Cleanup": "",
+  "Pressure (%)": "",
+  "CPU some": "",
+  "CPU full": "",
+  "I/O some": "",
+  "I/O full": "",
+  "Memory some": "",
+  "Memory full": ""
 }

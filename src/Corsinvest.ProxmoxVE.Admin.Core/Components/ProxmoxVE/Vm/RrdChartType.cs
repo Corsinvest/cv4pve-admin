@@ -10,5 +10,6 @@ public enum RrdChartType
     Cpu,
     DiskIO,
     DiskUsage,
-    Network
+    Network,
+    Pressure
 }

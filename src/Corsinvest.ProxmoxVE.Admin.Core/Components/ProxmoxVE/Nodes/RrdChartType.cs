@@ -11,5 +11,6 @@ public enum RrdChartType
     IoDelay,
     ServerLoad,
     Network,
-    Swap
+    Swap,
+    Pressure
 }
