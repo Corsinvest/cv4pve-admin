@@ -32,9 +32,11 @@ public partial class Summary(IAdminService adminService) : IRefreshableData, ICl
         try
         {
             var client = await adminService[ClusterName].GetPveClientAsync();
+            var wasRunning = Status?.IsRunning == true;
             Status = await client.GetVmStatusAsync(Vm.Node, Vm.VmType, Vm.VmId);
-            if (Status != null)
+            if (Status?.IsRunning == true)
             {
+                if (!wasRunning) { History.Clear(); }
                 if (History.Count >= MaxHistory) { History.Dequeue(); }
                 History.Enqueue(new HistoryPoint(_historyIndex++,
                                                       Math.Round(Status.CpuUsagePercentage * 100, 1),
