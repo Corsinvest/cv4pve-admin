@@ -619,34 +619,16 @@
 .cv4pve-heatmap {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    height: 100%;
-    overflow: auto;
-}
-
-.cv4pve-heatmap-group {
-    display: flex;
-    flex-direction: column;
     gap: 4px;
+    height: 100%;
+    overflow: hidden;
 }
 
-.cv4pve-heatmap-cells {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-}
-
-.cv4pve-heatmap-cell {
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 3px;
-}
-
-a.cv4pve-heatmap-cell:hover,
-a.cv4pve-heatmap-cell:focus-visible {
-    outline: 2px solid var(--rz-text-title-color);
-    outline-offset: 1px;
+.cv4pve-heatmap-chart {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    cursor: pointer;
 }
 
 .cv4pve-heatmap-legend {
@@ -654,7 +636,6 @@ a.cv4pve-heatmap-cell:focus-visible {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 12px;
-    margin-top: auto;
     font-size: 0.75rem;
     color: var(--rz-text-secondary-color);
 }
@@ -665,9 +646,11 @@ a.cv4pve-heatmap-cell:focus-visible {
     gap: 4px;
 }
 
-.cv4pve-heatmap-legend-item .cv4pve-heatmap-cell {
+.cv4pve-heatmap-swatch {
+    display: inline-block;
     width: 0.75rem;
     height: 0.75rem;
+    border-radius: 2px;
 }
 
 /* ========================================

@@ -149,7 +149,7 @@ public class Module : ModuleBase
                RenderInfo = new(typeof(Components.Widgets.Heatmap.Render)),
                RenderSettingsInfo = new(typeof(Components.Widgets.Heatmap.Settings),
                                         typeof(Components.Widgets.Heatmap.RenderSettings)),
-               Height = 4,
+               Height = 5,
                Width = 6,
                ShowInOverview = false,
            }
