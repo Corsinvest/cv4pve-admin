@@ -114,7 +114,7 @@
             {
                 <ResourceCard Resource="item"
                               TagStyleColorMap="@(TagStyleColorMaps.GetValueOrDefault(item.ClusterName, string.Empty))"
-                              NodeInfo="@(item.ResourceType == ClusterResourceType.Node ? NodeCardInfos.GetValueOrDefault($"{item.ClusterName}/{item.Node}") : null)"
+                              CardInfo="@CardInfos.GetValueOrDefault(ResourceCardInfo.GetKey(item))"
                               ShowOsInfo="@ShowOsInfo"
                               Template="@Template" />
             }

@@ -51,31 +51,25 @@
                               online ? $"{FormatHelper.FromBytes(Resource.DiskUsage)} / {FormatHelper.FromBytes(Resource.DiskSize)}" : FormatHelper.FromBytes(Resource.DiskSize))
             </div>
 
-            @if (online && NodeInfo?.History.Count > 1)
-            {
-                <div class="cv4pve-resource-card-trends">
-                    @TrendFragment("CPU", nameof(NodeCardInfo.HistoryPoint.Cpu))
-                    @TrendFragment("RAM", nameof(NodeCardInfo.HistoryPoint.Ram))
-                </div>
-            }
+            @TrendsFragment(online)
 
-            @if (NodeInfo != null)
+            @if (CardInfo != null)
             {
                 <div class="cv4pve-resource-card-stats">
-                    <span title="@L["Running / total virtual machines"]">VM <b>@NodeInfo.VmRunning</b>/@NodeInfo.VmTotal</span>
-                    <span title="@L["Running / total containers"]">CT <b>@NodeInfo.CtRunning</b>/@NodeInfo.CtTotal</span>
-                    @if (online && NodeInfo.LoadAverage != null)
+                    <span title="@L["Running / total virtual machines"]">VM <b>@CardInfo.VmRunning</b>/@CardInfo.VmTotal</span>
+                    <span title="@L["Running / total containers"]">CT <b>@CardInfo.CtRunning</b>/@CardInfo.CtTotal</span>
+                    @if (online && CardInfo.LoadAverage != null)
                     {
-                        <span title="@L["Load average (1 minute)"]">@L["Load"] <b>@NodeInfo.LoadAverage</b></span>
+                        <span title="@L["Load average (1 minute)"]">@L["Load"] <b>@CardInfo.LoadAverage</b></span>
                     }
-                    @if (online && NodeInfo.IoDelay.HasValue)
+                    @if (online && CardInfo.IoDelay.HasValue)
                     {
-                        <span title="@L["IO delay"]">IO <b>@($"{NodeInfo.IoDelay}%")</b></span>
+                        <span title="@L["IO delay"]">IO <b>@($"{CardInfo.IoDelay}%")</b></span>
                     }
                 </div>
             }
 
-            @FooterFragment(string.IsNullOrEmpty(NodeInfo?.PveVersion) ? string.Empty : $"PVE {NodeInfo.PveVersion}",
+            @FooterFragment(string.IsNullOrEmpty(CardInfo?.PveVersion) ? string.Empty : $"PVE {CardInfo.PveVersion}",
                             online ? $"{L["Uptime"]} {ShortUptime}" : L[Resource.Status],
                             online ? FormatHelper.UptimeInfo(Resource.Uptime) : null)
         }
@@ -90,6 +84,7 @@
                 @RingFragment("Disk", running && Resource.DiskUsage > 0 ? Resource.DiskUsagePercentage : null, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize),
                               running && Resource.DiskUsage > 0 ? $"{FormatHelper.FromBytes(Resource.DiskUsage)} / {FormatHelper.FromBytes(Resource.DiskSize)}" : FormatHelper.FromBytes(Resource.DiskSize))
             </div>
+            @TrendsFragment(running)
             @if (running)
             {
                 @FooterFragment(Resource.Node, $"{L["Uptime"]} {ShortUptime}", FormatHelper.UptimeInfo(Resource.Uptime))
@@ -148,7 +143,7 @@
     [Parameter] public ClusterResourceItem Resource { get; set; } = default!;
     [Parameter] public string TagStyleColorMap { get; set; } = string.Empty;
     [Parameter] public bool ShowOsInfo { get; set; }
-    [Parameter] public NodeCardInfo? NodeInfo { get; set; }
+    [Parameter] public ResourceCardInfo? CardInfo { get; set; }
     [Parameter] public RenderFragment<ClusterResourceItem>? Template { get; set; }
 
     private bool _expanded;
@@ -229,12 +224,23 @@
         </div>
     };
 
+    private RenderFragment TrendsFragment(bool active) => __builder =>
+    {
+        if (active && CardInfo?.History.Count > 1)
+        {
+            <div class="cv4pve-resource-card-trends">
+                @TrendFragment("CPU", nameof(ResourceCardInfo.HistoryPoint.Cpu))
+                @TrendFragment("RAM", nameof(ResourceCardInfo.HistoryPoint.Ram))
+            </div>
+        }
+    };
+
     private RenderFragment TrendFragment(string label, string valueProperty) => __builder =>
     {
         <div class="cv4pve-resource-card-trend">
             <span class="cv4pve-kpi-section-title" style="margin: 0;">@label</span>
             <RadzenSparkline Style="width: 100%; height: 1.75rem;">
-                <RadzenAreaSeries Smooth="true" Data="@NodeInfo!.History" CategoryProperty="X" ValueProperty="@valueProperty">
+                <RadzenAreaSeries Smooth="true" Data="@CardInfo!.History" CategoryProperty="X" ValueProperty="@valueProperty">
                     <ChildContent>
                         <RadzenMarkers Visible="false" />
                     </ChildContent>
