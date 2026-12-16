@@ -15,15 +15,17 @@ public partial class VmsLocked(IAdminService adminService, ISettingsService sett
 
         foreach (var clusterClient in AdminService.GetFrom(ClusterNames))
         {
-            var lockedVms = (await clusterClient.CachedData.GetResourcesAsync(false))
-                                .Where(a => a.ResourceType == ClusterResourceType.Vm && a.IsLocked);
+            var clusterName = clusterClient.Settings.Name;
+            var lockedVms = await PermissionService.FilterAsync(clusterName,
+                                                                (await clusterClient.CachedData.GetResourcesAsync(false))
+                                                                    .Where(a => a.ResourceType == ClusterResourceType.Vm && a.IsLocked));
 
             foreach (var vm in lockedVms)
             {
                 lockedRows.Add(new Data(
-                    $"VM {vm.VmId} — {vm.Lock}",
+                    $"VM {vm.VmId}: {vm.Lock}",
                     1,
-                    UrlHelper.Resources.VmUrl(vm.VmId, clusterClient.Settings.Name)));
+                    UrlHelper.Resources.VmUrl(vm.VmId, clusterName)));
             }
         }
 

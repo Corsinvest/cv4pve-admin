@@ -16,8 +16,10 @@ public partial class NodesStatus(IAdminService adminService, ISettingsService se
 
         foreach (var clusterClient in AdminService.GetFrom(ClusterNames))
         {
-            var nodes = (await clusterClient.CachedData.GetResourcesAsync(false))
-                                .Where(a => a.ResourceType == ClusterResourceType.Node);
+            var clusterName = clusterClient.Settings.Name;
+            var nodes = (await PermissionService.FilterAsync(clusterName,
+                                                             (await clusterClient.CachedData.GetResourcesAsync(false))
+                                                                 .Where(a => a.ResourceType == ClusterResourceType.Node))).ToList();
 
             countOnline += nodes.Count(a => a.IsOnline);
 
@@ -26,7 +28,7 @@ public partial class NodesStatus(IAdminService adminService, ISettingsService se
                 offlineRows.Add(new Data(
                     $"{node.Node} ({node.Status})",
                     1,
-                    UrlHelper.Resources.NodeUrl(node.Node, clusterClient.Settings.Name)));
+                    UrlHelper.Resources.NodeUrl(node.Node, clusterName)));
             }
         }
 
