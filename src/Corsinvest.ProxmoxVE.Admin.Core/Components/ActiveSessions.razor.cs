@@ -2,10 +2,14 @@
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+using Corsinvest.ProxmoxVE.Admin.Core.Security.Auth;
+using Corsinvest.ProxmoxVE.Admin.Core.Security.Identity;
+
 namespace Corsinvest.ProxmoxVE.Admin.Core.Components;
 
 public partial class ActiveSessions(ISessionsInfoTracker sessionsInfoTracker,
                                     IServiceProvider serviceProvider,
+                                    ICurrentUserService currentUserService,
                                     DialogService dialogService) : IRefreshableData
 {
     [Parameter] public string? UserName { get; set; }
@@ -14,7 +18,21 @@ public partial class ActiveSessions(ISessionsInfoTracker sessionsInfoTracker,
     private IList<SessionInfo> SelectedItems { get; set; } = [];
     private RadzenDataGrid<SessionInfo> DataGridRef { get; set; } = default!;
 
-    protected override Task OnInitializedAsync() => RefreshDataAsync();
+    private bool CanManage { get; set; }
+
+    // Own sessions only, as in the profile, need no permission
+    private bool CanAct => CanManage || IsOwnList;
+    private bool IsOwnList => !string.IsNullOrEmpty(UserName) && UserName == currentUserService.UserName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CanManage = await HasPermissionAsync(SessionPermissions.Manage);
+        await RefreshDataAsync();
+    }
+
+    private async Task<bool> CanActOnSelectedAsync()
+        => SelectedItems.All(a => a.UserName == currentUserService.UserName)
+            || await HasPermissionAsync(SessionPermissions.Manage);
 
     public Task RefreshDataAsync()
     {
@@ -24,6 +42,8 @@ public partial class ActiveSessions(ISessionsInfoTracker sessionsInfoTracker,
 
     private async Task LogoutAsync()
     {
+        if (!await CanActOnSelectedAsync()) { return; }
+
         var sessionHubService = serviceProvider.GetService<ISessionHubService>();
         if (sessionHubService != null
             && await dialogService.ConfirmAsync(L["Are you sure?"], L["Logout session"], true))
@@ -38,13 +58,17 @@ public partial class ActiveSessions(ISessionsInfoTracker sessionsInfoTracker,
         }
     }
 
-    private Task SendMessageAsync()
-        => dialogService.OpenSideExAsync<SendMessageDialog>(L["Send Message"],
-                                                            new()
-                                                            {
-                                                                [nameof(SendMessageDialog.HubConnectionIds)] = SelectedItems.Where(a => !string.IsNullOrEmpty(a.HubConnectionId))
-                                                                                                                        .Select(a => a.HubConnectionId!)
-                                                                                                                        .ToList()
-                                                            },
-                                                            new());
+    private async Task SendMessageAsync()
+    {
+        if (!await CanActOnSelectedAsync()) { return; }
+
+        await dialogService.OpenSideExAsync<SendMessageDialog>(L["Send Message"],
+                                                                  new()
+                                                                  {
+                                                                      [nameof(SendMessageDialog.HubConnectionIds)] = SelectedItems.Where(a => !string.IsNullOrEmpty(a.HubConnectionId))
+                                                                                                                              .Select(a => a.HubConnectionId!)
+                                                                                                                              .ToList()
+                                                                  },
+                                                                  new());
+    }
 }

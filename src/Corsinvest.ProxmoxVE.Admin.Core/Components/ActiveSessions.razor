@@ -18,25 +18,28 @@
                 @bind-Value="@SelectedItems">
     <HeaderTemplate>
         <CrudToolbar OnRefresh="RefreshDataAsync">
-            <SubscriptionGate Size="SubscriptionGateSize.Compact" FullMode="false">
-                <RadzenButton Variant="Variant.Text"
-                              Size="ButtonSize.Small"
-                              Text="@L["Send Message"]"
-                              Icon="message"
-                              Click="SendMessageAsync"
-                              Disabled="!SelectedItems.Any()"
-                              ButtonStyle="ButtonStyle.Info" />
-            </SubscriptionGate>
+            @if (CanAct)
+            {
+                <SubscriptionGate Size="SubscriptionGateSize.Compact" FullMode="false">
+                    <RadzenButton Variant="Variant.Text"
+                                  Size="ButtonSize.Small"
+                                  Text="@L["Send Message"]"
+                                  Icon="message"
+                                  Click="SendMessageAsync"
+                                  Disabled="!SelectedItems.Any()"
+                                  ButtonStyle="ButtonStyle.Info" />
+                </SubscriptionGate>
 
-            <SubscriptionGate Size="SubscriptionGateSize.Compact" FullMode="false">
-                <RadzenButton Variant="Variant.Text"
-                              Size="ButtonSize.Small"
-                              Text="@L["Force logout"]"
-                              Icon="logout"
-                              Click="LogoutAsync"
-                              Disabled="!SelectedItems.Any()"
-                              ButtonStyle="ButtonStyle.Danger" />
-            </SubscriptionGate>
+                <SubscriptionGate Size="SubscriptionGateSize.Compact" FullMode="false">
+                    <RadzenButton Variant="Variant.Text"
+                                  Size="ButtonSize.Small"
+                                  Text="@L["Force logout"]"
+                                  Icon="logout"
+                                  Click="LogoutAsync"
+                                  Disabled="!SelectedItems.Any()"
+                                  ButtonStyle="ButtonStyle.Danger" />
+                </SubscriptionGate>
+            }
         </CrudToolbar>
     </HeaderTemplate>
 
