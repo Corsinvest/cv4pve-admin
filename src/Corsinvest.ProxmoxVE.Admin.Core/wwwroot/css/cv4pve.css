@@ -613,6 +613,64 @@
 }
 
 /* ========================================
+   VM heatmap widget
+   ======================================== */
+
+.cv4pve-heatmap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    overflow: auto;
+}
+
+.cv4pve-heatmap-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cv4pve-heatmap-cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.cv4pve-heatmap-cell {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 3px;
+}
+
+a.cv4pve-heatmap-cell:hover,
+a.cv4pve-heatmap-cell:focus-visible {
+    outline: 2px solid var(--rz-text-title-color);
+    outline-offset: 1px;
+}
+
+.cv4pve-heatmap-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: auto;
+    font-size: 0.75rem;
+    color: var(--rz-text-secondary-color);
+}
+
+.cv4pve-heatmap-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cv4pve-heatmap-legend-item .cv4pve-heatmap-cell {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+/* ========================================
    Performance charts (node, guest, storage)
    ======================================== */
 

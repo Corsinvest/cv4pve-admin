@@ -1,0 +1,59 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+<div class="cv4pve-heatmap">
+    @if (Loaded && Groups.All(a => a.Cells.Count == 0))
+    {
+        <RadzenText TextStyle="TextStyle.Caption" class="rz-text-secondary-color">@L["no data found"]</RadzenText>
+    }
+    else
+    {
+        @foreach (var (title, cells) in Groups)
+        {
+            <div class="cv4pve-heatmap-group">
+                @if (!string.IsNullOrEmpty(title))
+                {
+                    <span class="cv4pve-kpi-section-title" style="margin: 0;">@title <span class="rz-text-secondary-color">(@cells.Count)</span></span>
+                }
+                <div class="cv4pve-heatmap-cells">
+                    @foreach (var cell in cells)
+                    {
+                        <a class="cv4pve-heatmap-cell"
+                           href="@UrlHelper.Resources.VmUrl(cell.Vm.VmId, cell.ClusterName)"
+                           title="@GetTooltip(cell)"
+                           aria-label="@GetTooltip(cell)"
+                           style="@($"background: {GetColor(cell)};")"></a>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="cv4pve-heatmap-legend">
+            <span class="cv4pve-kpi-section-title" style="margin: 0;">@MetricLabel</span>
+            @if (Settings.Metric == HeatmapMetric.HealthScore)
+            {
+                @LegendItem(Colors.Success, ">= 80")
+                @LegendItem(Colors.Warning, "60-79")
+                @LegendItem(Colors.Danger, "< 60")
+            }
+            else
+            {
+                @LegendItem(Colors.Success, "<= 70%")
+                @LegendItem(Colors.Warning, "70-80%")
+                @LegendItem(Colors.Danger, "> 80%")
+            }
+            @LegendItem("var(--rz-base-300)", L["Stopped / no data"])
+        </div>
+    }
+</div>
+
+@code
+{
+    private static RenderFragment LegendItem(string color, string text) => __builder =>
+    {
+        <span class="cv4pve-heatmap-legend-item"><span class="cv4pve-heatmap-cell" style="@($"background: {color};")"></span>@text</span>
+    };
+}

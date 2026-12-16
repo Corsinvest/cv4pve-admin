@@ -1837,5 +1837,13 @@
   "Offline: {0}": "",
   "Running / total virtual machines": "",
   "Running / total containers": "",
-  "Load average (1 minute)": ""
+  "Load average (1 minute)": "",
+  "VM Heatmap": "",
+  "One cell per guest, colored by CPU, memory, disk or health score": "",
+  "Metric": "",
+  "Group by": "",
+  "Show stopped guests": "",
+  "Stopped / no data": "",
+  "no data found": "",
+  "HealthScore": ""
 }
