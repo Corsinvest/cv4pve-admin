@@ -169,6 +169,22 @@
                              Name="Model.ApiSettings.Node.NodeStorage.ZfsDetail"
                              class="rz-mb-2" />
 
+                @if (Model.ApiSettings.Node.NodeStorage.ZfsDetail)
+                {
+                    <RadzenRow JustifyContent="JustifyContent.Start" Gap="8px" class="cv4pve-dashed-box rz-mb-2">
+                        <RadzenColumn Size="4">
+                            <RadzenFormField Text="@L["Max ZFS scrub age (days)"]" AllowFloatingLabel="false" class="rz-w-100">
+                                <ChildContent>
+                                    <RadzenNumeric Name="Model.ApiSettings.Node.NodeStorage.ScrubMaxAgeDays" @bind-Value="@Model.ApiSettings.Node.NodeStorage.ScrubMaxAgeDays" Min="0" Step="1" />
+                                </ChildContent>
+                                <End>
+                                    <InfoIcon>@L["Days since the last scrub of a ZFS pool before a warning. 0 turns the check off. Default 35."]</InfoIcon>
+                                </End>
+                            </RadzenFormField>
+                        </RadzenColumn>
+                    </RadzenRow>
+                }
+
                 <SwitchField @bind-Value="@Model.ApiSettings.Node.NodeStorage.LvmThinMetadata"
                              Label="@L["LVM-thin metadata check"]"
                              Name="Model.ApiSettings.Node.NodeStorage.LvmThinMetadata"
@@ -177,6 +193,17 @@
 
             <RadzenAccordionItem Text="@L["Qemu"]" Icon="@GetIconType(1)">
                 @RenderHostThresholds(Model.ApiSettings.Qemu, nameof(Model.ApiSettings.Qemu))
+
+                <RadzenRow JustifyContent="JustifyContent.Start" Gap="8px" class="cv4pve-dashed-box rz-mb-2">
+                    <RadzenColumn Size="4">
+                        @RenderThreshold(L["Guest file system (%)"], "Model.ApiSettings.Qemu.GuestFileSystem", Model.ApiSettings.Qemu.GuestFileSystem)
+                    </RadzenColumn>
+                    <RadzenColumn Size="8" class="rz-display-flex rz-align-items-center">
+                        <RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary">
+                            @L["Usage of each file system inside the VM, read through the QEMU guest agent of the running VMs. 0 and 0 turn the check off."]
+                        </RadzenText>
+                    </RadzenColumn>
+                </RadzenRow>
             </RadzenAccordionItem>
 
             <RadzenAccordionItem Text="@L["Lxc"]" Icon="@GetIconType(2)">
