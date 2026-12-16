@@ -35,7 +35,9 @@ public partial class Summary(IAdminService adminService) : IClusterName
         public ClusterResource Resource { get; set; } = default!;
     }
 
-    private ClusterStatus? WorstNode => Nodes.Where(a => a.HealthScore.HasValue)
+    private string OfflineNodes => Nodes.Where(a => !a.IsOnLine).Select(a => a.Name).JoinAsString(", ");
+
+    private ClusterStatus? WorstNode => Nodes.Where(a => a.IsOnLine && a.HealthScore.HasValue)
                                              .OrderBy(a => a.HealthScore)
                                              .FirstOrDefault();
 
@@ -84,7 +86,7 @@ public partial class Summary(IAdminService adminService) : IClusterName
             ClusterTitle = cluster.Name;
             ClusterCaption = L["Quorate: {0}", cluster.Quorate == 1 ? L["Yes"] : L["No"]];
 
-            if (status.Count(a => a.Type != PveConstants.KeyApiCluster) == cluster.Nodes)
+            if (status.Count(a => a.Type != PveConstants.KeyApiCluster && a.IsOnline) == cluster.Nodes)
             {
                 StatusInfo.Icon = "check_circle";
                 StatusInfo.Color = PveAdminUIHelper.GetResourcesColorStatus(PveConstants.StatusOnline, false);

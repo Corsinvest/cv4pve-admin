@@ -25,7 +25,14 @@
                                                                                        ResourceType="ClusterResourceType.Node"
                                                                                        Resource="@WorstNode?.Resource"
                                                                                        DisplayMode="Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common.HealthScoreDisplayMode.Gauge" />
-                <span class="cv4pve-kpi-caption">@(WorstNode is null ? L["No data available"] : L["Lowest node: {0}", WorstNode.Name])</span>
+                @if (!string.IsNullOrEmpty(OfflineNodes))
+                {
+                    <span class="cv4pve-kpi-caption" style="color: var(--rz-danger);">@L["Offline: {0}", OfflineNodes]</span>
+                }
+                else
+                {
+                    <span class="cv4pve-kpi-caption">@(WorstNode is null ? L["No data available"] : L["Lowest node: {0}", WorstNode.Name])</span>
+                }
             </div>
         </div>
 

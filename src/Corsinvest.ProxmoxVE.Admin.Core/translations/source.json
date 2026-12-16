@@ -1832,5 +1832,7 @@
   "Lowest node: {0}": "",
   "Standalone node - no cluster defined": "",
   "Standalone": "",
-  "No cluster defined": ""
+  "No cluster defined": "",
+  "offline": "",
+  "Offline: {0}": ""
 }
