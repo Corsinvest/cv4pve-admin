@@ -130,6 +130,12 @@ When the scheduled backup runs (default: 06:00 daily)
 
 - **Default:** `0 6 * * *` [<Mdi name="open-in-new" />](https://crontab.guru/#0_6_*_*_*)
 
+**Ping URL**
+
+Called at the end of every scheduled run of each destination, so that a monitoring service warns when a run is missing. See [Ping URL](../../configuration/#ping-url)
+
+- **Default:** empty (no call)
+
 **Directory or file to backup**
 
 Required. One path per line. Default: `/etc/.`, `/etc/pve/.`, `/var/lib/pve-cluster/.`, `/var/lib/ceph/.`, `/var/spool/cron/crontabs`, `/root/.ssh`, `/root/scripts`, `/root/backup`, `/root/.bashrc`, `/root/.profile`. Edit to suit your node layout

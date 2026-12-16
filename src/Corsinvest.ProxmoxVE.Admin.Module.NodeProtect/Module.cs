@@ -152,7 +152,7 @@ public class Module : ModuleBase
             var settings = settingsService.GetForModule<Module, Settings>(item);
 
             backgroundJobService.ScheduleOrRemove<Folder.Job>(a => a.BackupAsync(settings.ClusterName),
-                                                                       settings.CronExpression,
+                                                                       settings,
                                                                        settings.Enabled && settings.Folder.Enabled,
                                                                        settings.ClusterName);
 

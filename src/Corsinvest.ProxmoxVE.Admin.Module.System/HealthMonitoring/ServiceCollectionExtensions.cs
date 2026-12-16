@@ -62,7 +62,8 @@ internal static class ServiceCollectionExtensions
     public static IServiceCollection AddHealthChecksAdmin(this IServiceCollection services)
     {
         services.AddHealthChecks()
-                .AddCheck("live_check", () => HealthCheckResult.Healthy("Alive and running"), ["live"]);
+                .AddCheck("live_check", () => HealthCheckResult.Healthy("Alive and running"), ["live"])
+                .AddCheck<DatabaseHealthCheck>("database", tags: ["live"]);
 
         //.AddCheck("ready_check",
         //          () => ApplicationHelper.IsReady

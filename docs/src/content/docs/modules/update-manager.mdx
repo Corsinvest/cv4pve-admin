@@ -87,6 +87,12 @@ When the scheduled scan runs (default: every 12 hours)
 
 - **Default:** `0 */12 * * *` [<Mdi name="open-in-new" />](https://crontab.guru/#0_*/12_*_*_*)
 
+**Ping URL**
+
+Called at the end of every scheduled scan, so that a monitoring service warns when a scan is missing. See [Ping URL](../../configuration/#ping-url)
+
+- **Default:** empty (no call)
+
 **Notifier**
 
 [Notifier](../../configuration/admin-area/notifier/) configurations that receive the PDF report at the end of a scan. The notification is sent only when at least one guest has pending updates or needs a reboot

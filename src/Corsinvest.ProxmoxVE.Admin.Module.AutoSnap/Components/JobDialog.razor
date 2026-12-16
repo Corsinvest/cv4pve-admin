@@ -77,6 +77,8 @@
 
                 <CronEditor @bind-Expression="@Model.CronExpression" AllowEditor="true" />
 
+                <PingUrlEditor @bind-Value="@Model.PingUrl" />
+
                 <ResourceField @bind-Value="@Model.VmIds"
                                ClusterName="@Model.ClusterName"
                                Label="@L["Vm Ids"]"

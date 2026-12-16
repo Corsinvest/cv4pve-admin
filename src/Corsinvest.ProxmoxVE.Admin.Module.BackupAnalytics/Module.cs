@@ -146,7 +146,7 @@ public class Module : ModuleBase
         {
             var settings = settingsService.GetForModule<Module, Settings>(item);
             backgroundJobService.ScheduleOrRemove<Job>(a => a.ScanAsync(settings.ClusterName),
-                                             settings.CronExpression,
+                                             settings,
                                              settings.Enabled,
                                              settings.ClusterName);
         }

@@ -169,7 +169,7 @@ public class Module : ModuleBase
         foreach (var item in ReadJobs(db, scope))
         {
             backgroundJobService.ScheduleOrRemove<Job>(a => a.SnapAsync(item.Id),
-                                             item.CronExpression,
+                                             item,
                                              item.Enabled && clusterNames.Contains(item.ClusterName),
                                              item.ClusterName,
                                              item.Id);

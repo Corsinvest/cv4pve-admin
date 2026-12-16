@@ -4,6 +4,7 @@
  */
 using System.Linq.Expressions;
 using Hangfire;
+using Corsinvest.ProxmoxVE.Admin.Module.System.BackgroundJobs.Filters;
 using Hangfire.Storage;
 using BackgroundJobHelper = Hangfire.BackgroundJob;
 
@@ -58,7 +59,11 @@ internal class BackgroundJobService : IBackgroundJobService
                                         TimeZone = timezone ?? TimeZoneInfo.Local
                                     });
 
-    public void RemoveIfExists(string recurringJobId) => RecurringJob.RemoveIfExists(recurringJobId);
+    public void RemoveIfExists(string recurringJobId)
+    {
+        RecurringJob.RemoveIfExists(recurringJobId);
+        PingJobFilter.SetUrl(recurringJobId, null);
+    }
     public void TriggerJob(string recurringJobId) => RecurringJob.TriggerJob(recurringJobId);
 
     public string MakeJobId<T>(string clusterName, params object?[] args)
@@ -82,6 +87,16 @@ internal class BackgroundJobService : IBackgroundJobService
         {
             RemoveIfExists(jobId);
         }
+    }
+
+    public void ScheduleOrRemove<T>(Expression<Func<T, Task>> methodCall,
+                                    IJobSchedule schedule,
+                                    bool enabled,
+                                    string clusterName,
+                                    params object?[] args)
+    {
+        ScheduleOrRemove(methodCall, schedule.CronExpression, enabled, clusterName, args);
+        if (enabled) { PingJobFilter.SetUrl(MakeJobId<T>(clusterName, args), schedule.PingUrl); }
     }
 
     public void RemoveIfExists<T>(string clusterName, params object?[] args) => RemoveIfExists(MakeJobId<T>(clusterName, args));

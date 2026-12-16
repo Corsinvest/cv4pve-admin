@@ -1,0 +1,20 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+<RadzenFormField Text="@L["Ping URL"]" AllowFloatingLabel="false" class="rz-w-100">
+    <Start>
+        <RadzenIcon Icon="monitor_heart" />
+    </Start>
+    <ChildContent>
+        <RadzenTextBox Name="@Id" Value="@Value" ValueChanged="@OnValueChangedAsync" ValueExpression="@ValueExpression" Placeholder="https://" />
+    </ChildContent>
+    <End>
+        <InfoIcon>@L["Called at the end of every scheduled run, so that a monitoring service warns when a run is missing: as it is when the run succeeds, with /fail added when it fails. Empty: no call."]</InfoIcon>
+    </End>
+    <Helper>
+        <RadzenCustomValidator Component="@Id" Validator="@(() => IsValid(Value))" Text="@L["URL not valid!"]" />
+    </Helper>
+</RadzenFormField>

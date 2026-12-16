@@ -19,7 +19,7 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.AutoSnap.Migrations
             modelBuilder
                 .HasDefaultSchema("autosnap")
                 .HasAnnotation("Npgsql:CollationDefinition:case_insensitive", "en-u-ks-primary,en-u-ks-primary,icu,False")
-                .HasAnnotation("ProductVersion", "10.0.6")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -109,6 +109,11 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.AutoSnap.Migrations
 
                     b.Property<bool>("OnlyRuns")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("PingUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .UseCollation("case_insensitive");
 
                     b.Property<long>("TimeoutSnapshot")
                         .HasColumnType("bigint");

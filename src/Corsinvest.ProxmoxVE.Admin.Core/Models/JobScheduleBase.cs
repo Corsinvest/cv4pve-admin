@@ -17,6 +17,18 @@ public class JobScheduleBase : IJobSchedule
     [CronExpressionValidator]
     public string CronExpression { get; set; } = default!;
 
+    // Called at the end of every scheduled run: as it is when the run succeeds, with "/fail" added when it fails
+    [Url]
+    [StringLength(500)]
+    [DisplayName("Ping URL")]
+    public string? PingUrl
+    {
+        get => _pingUrl;
+        set => _pingUrl = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+
+    private string? _pingUrl;
+
     [JsonIgnore]
     [NotMapped]
     [DisplayName("Next Execution")]

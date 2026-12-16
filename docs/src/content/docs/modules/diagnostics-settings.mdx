@@ -25,6 +25,12 @@ When the scheduled scan runs
 
 - **Default:** `0 6 * * *` [<Mdi name="open-in-new" />](https://crontab.guru/#0_6_*_*_*)
 
+### Ping URL
+
+Called at the end of every scheduled scan, so that a monitoring service warns when a scan is missing. See [Ping URL](../../configuration/#ping-url)
+
+- **Default:** empty (no call)
+
 ### Number to keep
 
 Max number of past scan results to retain (minimum 1)

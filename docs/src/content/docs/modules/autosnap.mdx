@@ -89,6 +89,7 @@ The log of the run says which guests were skipped and why.
 | **Retention** | - | Required. Number of snapshots to keep per guest (1 to 100); older snapshots with the same label are removed |
 | **Description** | - | Required. Free text shown in the grid |
 | **Cron Schedule** | `*/15 * * * *` [<Mdi name="open-in-new" />](https://crontab.guru/#*/15_*_*_*_*) | When the job runs (default: every 15 minutes) |
+| **Ping URL** | - | Called at the end of every scheduled run of the job, so that a monitoring service warns when a run is missing. See [Ping URL](../../configuration/#ping-url) |
 | **Vm Ids** | - | Required. Guests to snapshot: IDs, ranges, name wildcards, pools, tags, `@all`, with optional exclusions |
 | **Web API Hook** <Tag kind="ee" /> | - | Second tab of the editor: HTTP calls fired on the snapshot phases. See [Web API Hook](../autosnap-webhook/) |
 

@@ -12,6 +12,8 @@
 
 <CronEditor @bind-Expression="@Model.CronExpression" AllowEditor="true" />
 
+<PingUrlEditor @bind-Value="@Model.PingUrl" />
+
 <RadzenFormField Text="@L["Directory or file to backup"]" AllowFloatingLabel="false">
     <Start>
         <RadzenIcon Icon="folder_copy" />
