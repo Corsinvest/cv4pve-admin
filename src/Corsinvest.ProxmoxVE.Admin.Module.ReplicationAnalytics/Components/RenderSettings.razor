@@ -11,6 +11,8 @@
 
 <CronEditor @bind-Expression="@Model.CronExpression" AllowEditor="true" />
 
+<PingUrlEditor @bind-Value="@Model.PingUrl" />
+
 <RadzenFormField Text="@L["Max days logs"]" AllowFloatingLabel="false" class="rz-w-100">
     <Start>
         <RadzenIcon Icon="date_range" />

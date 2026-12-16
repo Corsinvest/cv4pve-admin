@@ -11,6 +11,8 @@
 
 <CronEditor @bind-Expression="@Model.CronExpression" AllowEditor="true" />
 
+<PingUrlEditor @bind-Value="@Model.PingUrl" />
+
 <Corsinvest.ProxmoxVE.Admin.Core.Components.Settings.NotifierConfigurationSelector T="Settings" Settings="Model" />
 
 <RadzenFormField Text="@L["Max parallel requests"]" AllowFloatingLabel="false" class="rz-w-100">

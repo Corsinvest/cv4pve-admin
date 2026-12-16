@@ -39,6 +39,7 @@ Some settings appear in several modules:
 |---------|------------|
 | **Enabled** | Marks the module as in use on that cluster. What it switches on depends on the module, and its page says so. |
 | **Enable scheduling** | Runs the module on a schedule, written as a cron expression. |
+| **Ping URL** | Called at the end of every scheduled run. See [Ping URL](#ping-url). |
 | **Max days logs** | How many days of collected data the module keeps. |
 | **Max parallel requests** | How many requests a scan sends at the same time. |
 | Notifier | The [notification channels](admin-area/notifier/) the module sends its results to. |
@@ -46,6 +47,18 @@ Some settings appear in several modules:
 You write the cron expression in the built-in editor, which shows a readable description and the next run. The schedule follows the time zone of the container (`TZ`).
 
 The settings of each module, with their defaults, are in the **Settings** section of its page.
+
+### Ping URL
+
+A scheduled job that stops running raises no error, so nobody notices it. The **Ping URL** of a schedule is for an external monitoring service that expects a call at every run and warns when one is missing (a "dead man's switch").
+
+- At the end of every scheduled run cv4pve-admin sends a `GET` to the URL as it is when the run succeeded, and to the URL with `/fail` added to its path when it failed.
+- A run fails when the job stops with an error, or when one of the tasks it started ends as failed, cancelled or abandoned.
+- Runs started by hand (**Scan**, **Backup**, ...) send nothing.
+- The call waits at most 10 seconds. If it does not reach the service, the run is not affected: a warning goes to the application log.
+- Empty: no call. Only `http` and `https` addresses are accepted.
+
+The field is in the settings of Diagnostics, Backup Analytics, Replication Analytics, Update Manager and Node Protect, and in each AutoSnap job. In Node Protect the Folder and Git destinations share the schedule, so each of them sends its own call.
 
 ## Personal
 

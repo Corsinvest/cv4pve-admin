@@ -184,7 +184,7 @@ public partial class Jobs(IDbContextFactory<ModuleDbContext> dbContextFactory,
             await db.AddOrUpdateAsync(item);
 
             backgroundJobService.ScheduleOrRemove<Job>(a => a.SnapAsync(item.Id),
-                                             item.CronExpression,
+                                             item,
                                              item.Enabled && settingsService.GetForModule<Module, Settings>(item.ClusterName).Enabled,
                                              item.ClusterName,
                                              item.Id.ToString());

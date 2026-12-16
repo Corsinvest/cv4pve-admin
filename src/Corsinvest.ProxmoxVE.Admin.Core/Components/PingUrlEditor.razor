@@ -1,0 +1,41 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using System.Linq.Expressions
+
+@inherits AdminComponentBase
+
+<RadzenFormField Text="@L["Ping URL"]" AllowFloatingLabel="false" class="rz-w-100">
+    <Start>
+        <RadzenIcon Icon="monitor_heart" />
+    </Start>
+    <ChildContent>
+        <RadzenTextBox Name="@Id" Value="@Value" ValueChanged="@OnValueChangedAsync" ValueExpression="@ValueExpression" Placeholder="https://" />
+    </ChildContent>
+    <End>
+        <InfoIcon>@L["Called at the end of every scheduled run, so that a monitoring service warns when a run is missing: as it is when the run succeeds, with /fail added when it fails. Empty: no call."]</InfoIcon>
+    </End>
+    <Helper>
+        <RadzenCustomValidator Component="@Id" Validator="@(() => IsValid(Value))" Text="@L["URL not valid!"]" />
+    </Helper>
+</RadzenFormField>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }
+
+    private string Id { get; } = UniqueID!;
+
+    private static bool IsValid(string? value)
+        => string.IsNullOrWhiteSpace(value)
+            || (Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps));
+
+    private async Task OnValueChangedAsync(string? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+}

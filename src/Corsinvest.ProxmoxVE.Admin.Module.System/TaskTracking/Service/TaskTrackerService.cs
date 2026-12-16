@@ -6,6 +6,7 @@ using System.Collections.Concurrent;
 using System.Linq.Dynamic.Core;
 using System.Linq.Expressions;
 using Corsinvest.ProxmoxVE.Admin.Core.TaskTracking;
+using Corsinvest.ProxmoxVE.Admin.Module.System.BackgroundJobs.Filters;
 using Microsoft.Extensions.Localization;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.System.TaskTracking.Service;
@@ -55,6 +56,7 @@ internal class TaskTrackerService(IDbContextFactory<ModuleDbContext> dbContextFa
 
         var scope = new TaskScope(item);
         _active[item.Id] = scope;
+        PingJobRun.Current?.Tasks.Add(item);
 
         _ = PersistOnCompletionAsync(item.Id, scope);
 

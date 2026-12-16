@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 using System.Linq.Expressions;
+using Corsinvest.ProxmoxVE.Admin.Core.Models;
 
 namespace Corsinvest.ProxmoxVE.Admin.Core.Services;
 
@@ -36,6 +37,13 @@ public interface IBackgroundJobService
 
     void ScheduleOrRemove<T>(Expression<Func<T, Task>> methodCall,
                              string cronExpression,
+                             bool enabled,
+                             string clusterName,
+                             params object?[] args);
+
+    // As above, with the cron expression and the ping URL of the schedule
+    void ScheduleOrRemove<T>(Expression<Func<T, Task>> methodCall,
+                             IJobSchedule schedule,
                              bool enabled,
                              string clusterName,
                              params object?[] args);

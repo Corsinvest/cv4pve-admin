@@ -36,10 +36,7 @@ internal static class ServiceCollectionExtensions
             config.UsePostgreSqlStorage(options => options.UseNpgsqlConnection(configuration.GetConnectionString("DefaultConnection")),
                                                                                new PostgreSqlStorageOptions { SchemaName = "hangfire" });
 
-            // UserContextJobFilter must run before LogJobFilter so the log
-            // entries see the principal populated by the former.
-            config.UseFilter(new UserContextJobFilter(sp));
-            config.UseFilter(new LogJobFilter(sp));
+            AddJobFilters(sp);
             // config.UseFilter(new SkipConcurrentExecutionFilter(provider.GetRequiredService<ILogger<SkipConcurrentExecutionFilter>>()));
             config.UseColouredConsoleLogProvider();
             config.UseRecommendedSerializerSettings();
@@ -65,24 +62,29 @@ internal static class ServiceCollectionExtensions
     public static void SetBackgroundJobsDashboardTitle(this IServiceScope scope)
         => _dashboardOptions.DashboardTitle = $"{scope.GetSettingsService().GetAppSettings().AppName} Jobs";
 
+    // Called from the AddHangfire lambda and from the fallback in MapBackgroundJobsAdmin, whichever runs first:
+    // a second call adds nothing, otherwise every filter would run twice for each job.
+    // UserContextJobFilter must run before LogJobFilter so the log entries see the principal populated by the former.
+    private static readonly Lock _filtersLock = new();
+
+    private static void AddJobFilters(IServiceProvider serviceProvider)
+    {
+        lock (_filtersLock)
+        {
+            if (GlobalJobFilters.Filters.Select(a => a.Instance).OfType<UserContextJobFilter>().Any()) { return; }
+
+            GlobalJobFilters.Filters.Add(new UserContextJobFilter(serviceProvider));
+            GlobalJobFilters.Filters.Add(new LogJobFilter(serviceProvider));
+            GlobalJobFilters.Filters.Add(new PingJobFilter(serviceProvider));
+        }
+    }
+
     public static void MapBackgroundJobsAdmin(this WebApplication app)
     {
-        using var scope = app.Services.CreateScope();
-
         // Fallback: if AddHangfire lambda was bypassed (e.g. Elsa starts its
         // own Hangfire server before our config runs), our filters never get
         // registered. Add them here against the live application provider.
-        var logger = scope.GetRequiredService<ILoggerFactory>().CreateLogger("HangfireConfig");
-        if (!GlobalJobFilters.Filters.Select(f => f.Instance).OfType<UserContextJobFilter>().Any())
-        {
-            logger.LogWarning("UserContextJobFilter not registered — adding via fallback on app.Services");
-            GlobalJobFilters.Filters.Add(new UserContextJobFilter(app.Services));
-            GlobalJobFilters.Filters.Add(new LogJobFilter(app.Services));
-        }
-        else
-        {
-            logger.LogInformation("UserContextJobFilter already registered via AddHangfire lambda");
-        }
+        AddJobFilters(app.Services);
 
         app.MapHangfireDashboard(BackgroundJobsDashboardUrl, _dashboardOptions);
     }
