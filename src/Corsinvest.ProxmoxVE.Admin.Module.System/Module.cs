@@ -69,7 +69,8 @@ public class Module : ModuleBase
                              .CombineWith(Security.Permissions.AppTokens.Permissions)
                              .CombineWith(BackgroundJobs.Permissions.Dashboard)
                              .CombineWith(Core.TaskTracking.Permissions.Read)
-                             .CombineWith(Core.TaskTracking.Permissions.Stop))];
+                             .CombineWith(Core.TaskTracking.Permissions.Stop)
+                             .CombineWith(Core.Security.Auth.SessionPermissions.Manage))];
     }
 
     protected override string PermissionBaseKey { get; } = "System";
