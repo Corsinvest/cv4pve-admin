@@ -1,0 +1,63 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+<div class="cv4pve-heatmap">
+    @if (Loaded && Cells.Count == 0)
+    {
+        <RadzenText TextStyle="TextStyle.Caption" class="rz-text-secondary-color">@L["no data found"]</RadzenText>
+    }
+    else if (Loaded)
+    {
+        <RadzenChart SeriesClick="@OnSeriesClick" class="cv4pve-heatmap-chart">
+            <RadzenHeatmapSeries Data="@Cells"
+                                 CategoryProperty="@nameof(Cell.X)"
+                                 ValueProperty="@nameof(Cell.Y)"
+                                 IntensityProperty="@nameof(Cell.Intensity)"
+                                 CellWidth="1"
+                                 CellHeight="1"
+                                 ColorRange="@ColorRanges"
+                                 Stroke="var(--rz-base-background-color)"
+                                 StrokeWidth="2"
+                                 Title="@MetricLabel">
+                <TooltipTemplate Context="cell">
+                    <div><strong>@cell.Vm.VmId @(string.IsNullOrEmpty(cell.Vm.Name) ? cell.Vm.Description : cell.Vm.Name)</strong></div>
+                    <div>@L["Node"]: @cell.Vm.Node</div>
+                    <div>@MetricLabel: <strong>@FormatValue(cell)</strong></div>
+                </TooltipTemplate>
+            </RadzenHeatmapSeries>
+            <RadzenCategoryAxis Min="-0.5" Max="@(Columns - 0.5)" Step="1" Visible="false" />
+            <RadzenValueAxis Min="-0.5" Max="@(RowLabels.Count - 0.5)" Step="0.5" Formatter="@FormatRow">
+                <RadzenGridLines Visible="false" />
+            </RadzenValueAxis>
+            <RadzenLegend Visible="false" />
+        </RadzenChart>
+
+        <div class="cv4pve-heatmap-legend">
+            <span class="cv4pve-kpi-section-title" style="margin: 0;">@MetricLabel</span>
+            @if (Settings.Metric == HeatmapMetric.HealthScore)
+            {
+                @LegendItem(Colors.Success, ">= 80")
+                @LegendItem(Colors.Warning, "60-79")
+                @LegendItem(Colors.Danger, "< 60")
+            }
+            else
+            {
+                @LegendItem(Colors.Success, "<= 70%")
+                @LegendItem(Colors.Warning, "70-80%")
+                @LegendItem(Colors.Danger, "> 80%")
+            }
+            @LegendItem("var(--rz-base-300)", L["Stopped / no data"])
+        </div>
+    }
+</div>
+
+@code
+{
+    private static RenderFragment LegendItem(string color, string text) => __builder =>
+    {
+        <span class="cv4pve-heatmap-legend-item"><span class="cv4pve-heatmap-swatch" style="@($"background: {color};")"></span>@text</span>
+    };
+}

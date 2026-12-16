@@ -142,6 +142,16 @@ public class Module : ModuleBase
                Height = 3,
                Width = 3,
                ShowInOverview = false,
+           },
+           new(this,"VM Heatmap")
+           {
+               Description = "One cell per guest, colored by CPU, memory, disk or health score",
+               RenderInfo = new(typeof(Components.Widgets.Heatmap.Render)),
+               RenderSettingsInfo = new(typeof(Components.Widgets.Heatmap.Settings),
+                                        typeof(Components.Widgets.Heatmap.RenderSettings)),
+               Height = 5,
+               Width = 6,
+               ShowInOverview = false,
            }
         ];
     }

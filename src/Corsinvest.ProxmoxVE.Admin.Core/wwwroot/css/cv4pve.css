@@ -613,6 +613,47 @@
 }
 
 /* ========================================
+   VM heatmap widget
+   ======================================== */
+
+.cv4pve-heatmap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    overflow: hidden;
+}
+
+.cv4pve-heatmap-chart {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    cursor: pointer;
+}
+
+.cv4pve-heatmap-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    font-size: 0.75rem;
+    color: var(--rz-text-secondary-color);
+}
+
+.cv4pve-heatmap-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cv4pve-heatmap-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+}
+
+/* ========================================
    Performance charts (node, guest, storage)
    ======================================== */
 

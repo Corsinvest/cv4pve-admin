@@ -1,0 +1,30 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+@implements ISettingsParameter<Settings>
+
+<RadzenFormField Text="@L["Metric"]" AllowFloatingLabel="false" class="rz-w-100">
+    <Start><RadzenIcon Icon="grid_on" /></Start>
+    <ChildContent>
+        <EnumDropDown @bind-Value="@Settings.Metric" Name="@nameof(Settings.Metric)" />
+    </ChildContent>
+</RadzenFormField>
+
+<RadzenFormField Text="@L["Group by"]" AllowFloatingLabel="false" class="rz-w-100">
+    <Start><RadzenIcon Icon="workspaces" /></Start>
+    <ChildContent>
+        <EnumDropDown @bind-Value="@Settings.GroupBy" Name="@nameof(Settings.GroupBy)" />
+    </ChildContent>
+</RadzenFormField>
+
+<SwitchField @bind-Value="@Settings.ShowStopped"
+             Label="@L["Show stopped guests"]"
+             Name="@nameof(Settings.ShowStopped)" />
+
+@code
+{
+    [Parameter] public Settings Settings { get; set; } = default!;
+    [Parameter] public EventCallback<Settings> SettingsChanged { get; set; }
+}
