@@ -6,7 +6,7 @@ namespace Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common;
 
 public class NodeCardInfo
 {
-    public const int MaxHistory = 20;
+    private const int MaxHistory = 20;
 
     public record HistoryPoint(int X, double Cpu, double Ram);
 
