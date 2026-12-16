@@ -82,18 +82,17 @@
         else if (Resource.ResourceType == ClusterResourceType.Vm)
         {
             var running = Resource.IsRunning;
-            @BarFragment("CPU", running ? Resource.CpuUsagePercentage : null, Resource.CpuInfo, $"{Resource.CpuSize} CPU")
-            @BarFragment("RAM",
-                         running ? Resource.MemoryUsagePercentage : null,
-                         Resource.MemoryInfo,
-                         running ? $"{FormatHelper.FromBytes(Resource.MemoryUsage)} / {FormatHelper.FromBytes(Resource.MemorySize)}" : FormatHelper.FromBytes(Resource.MemorySize))
-            @BarFragment("Disk",
-                         running && Resource.DiskUsage > 0 ? Resource.DiskUsagePercentage : null,
-                         FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize),
-                         running && Resource.DiskUsage > 0 ? $"{FormatHelper.FromBytes(Resource.DiskUsage)} / {FormatHelper.FromBytes(Resource.DiskSize)}" : FormatHelper.FromBytes(Resource.DiskSize))
+            <div class="cv4pve-resource-card-rings">
+                @RingFragment("CPU", running ? Resource.CpuUsagePercentage : null, Resource.CpuInfo,
+                              running ? $"{Math.Round(Resource.CpuUsagePercentage * Resource.CpuSize, 1)} / {Resource.CpuSize}" : $"{Resource.CpuSize} CPU")
+                @RingFragment("RAM", running ? Resource.MemoryUsagePercentage : null, Resource.MemoryInfo,
+                              running ? $"{FormatHelper.FromBytes(Resource.MemoryUsage)} / {FormatHelper.FromBytes(Resource.MemorySize)}" : FormatHelper.FromBytes(Resource.MemorySize))
+                @RingFragment("Disk", running && Resource.DiskUsage > 0 ? Resource.DiskUsagePercentage : null, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize),
+                              running && Resource.DiskUsage > 0 ? $"{FormatHelper.FromBytes(Resource.DiskUsage)} / {FormatHelper.FromBytes(Resource.DiskSize)}" : FormatHelper.FromBytes(Resource.DiskSize))
+            </div>
             @if (running)
             {
-                @FooterFragment(Resource.Node, ShortUptime, FormatHelper.UptimeInfo(Resource.Uptime))
+                @FooterFragment(Resource.Node, $"{L["Uptime"]} {ShortUptime}", FormatHelper.UptimeInfo(Resource.Uptime))
             }
             else
             {
@@ -154,7 +153,7 @@
 
     private bool _expanded;
 
-    private string CardWidth => Resource.ResourceType == ClusterResourceType.Node ? "320px" : "260px";
+    private string CardWidth => Resource.ResourceType == ClusterResourceType.Storage ? "260px" : "320px";
 
     private string State
     {
@@ -215,12 +214,12 @@
     private static string Percent(double value)
         => Math.Clamp(value, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    private RenderFragment RingFragment(string label, double pct, string info, string? caption = null) => __builder =>
+    private RenderFragment RingFragment(string label, double? pct, string info, string? caption = null) => __builder =>
     {
-        var value = Math.Round(pct * 100, 1);
+        var value = Math.Round((pct ?? 0) * 100, 1);
         <div class="cv4pve-resource-card-ring" title="@($"{label}: {info}")">
             <div class="cv4pve-ring cv4pve-ring-sm" style="@($"--cv4pve-ring-value: {Percent(value)}; --cv4pve-ring-color: {PveAdminUIHelper.GetColorRange(value)};")">
-                <span class="cv4pve-ring-value">@($"{Math.Round(value)}%")</span>
+                <span class="cv4pve-ring-value">@(pct.HasValue ? $"{Math.Round(value)}%" : "-")</span>
             </div>
             <span class="cv4pve-kpi-section-title" style="margin: 0;">@label</span>
             @if (!string.IsNullOrEmpty(caption))
