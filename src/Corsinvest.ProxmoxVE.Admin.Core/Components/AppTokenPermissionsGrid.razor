@@ -23,13 +23,16 @@
                           ButtonStyle="ButtonStyle.Primary"
                           Click="@(() => permissionsSummaryDialogService.ShowForAppTokenAsync(SelectedItems[0].Id, SelectedItems[0].Name))"
                           Disabled="!SelectedItems.Any()" />
-            <RadzenButton Variant="Variant.Text"
-                          Size="ButtonSize.Small"
-                          Text="@L["Regenerate"]"
-                          Icon="key"
-                          ButtonStyle="ButtonStyle.Danger"
-                          Click="RegenerateAsync"
-                          Disabled="!SelectedItems.Any()" />
+            @if (CanRegenerate)
+            {
+                <RadzenButton Variant="Variant.Text"
+                              Size="ButtonSize.Small"
+                              Text="@L["Regenerate"]"
+                              Icon="key"
+                              ButtonStyle="ButtonStyle.Danger"
+                              Click="RegenerateAsync"
+                              Disabled="!SelectedItems.Any()" />
+            }
         </CrudToolbar>
     </HeaderTemplate>
 

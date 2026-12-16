@@ -36,6 +36,11 @@ public interface IAppTokenService
     Task<string> RegenerateAsync(Guid id);
 
     /// <summary>
+    /// Whether the current user can change tokens, regenerate included.
+    /// </summary>
+    Task<bool> CanEditAsync();
+
+    /// <summary>
     /// Updates name, owner, active status and expiration of an existing token.
     /// </summary>
     Task<bool> UpdateAsync(Guid id, string name, string? ownerId, bool isActive, DateTime? expiresAt);
