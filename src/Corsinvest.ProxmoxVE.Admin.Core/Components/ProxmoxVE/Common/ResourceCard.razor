@@ -41,12 +41,43 @@
 
         @if (Resource.ResourceType == ClusterResourceType.Node)
         {
+            var online = Resource.IsOnline;
             <div class="cv4pve-resource-card-rings">
-                @RingFragment("CPU", Resource.CpuUsagePercentage, Resource.CpuInfo)
-                @RingFragment("RAM", Resource.MemoryUsagePercentage, Resource.MemoryInfo)
-                @RingFragment("Disk", Resource.DiskUsagePercentage, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize))
+                @RingFragment("CPU", Resource.CpuUsagePercentage, Resource.CpuInfo,
+                              online ? $"{Math.Round(Resource.CpuUsagePercentage * Resource.CpuSize, 1)} / {Resource.CpuSize}" : $"{Resource.CpuSize} CPU")
+                @RingFragment("RAM", Resource.MemoryUsagePercentage, Resource.MemoryInfo,
+                              online ? $"{FormatHelper.FromBytes(Resource.MemoryUsage)} / {FormatHelper.FromBytes(Resource.MemorySize)}" : FormatHelper.FromBytes(Resource.MemorySize))
+                @RingFragment("Disk", Resource.DiskUsagePercentage, FormatHelper.UsageInfo(Resource.DiskUsage, Resource.DiskSize),
+                              online ? $"{FormatHelper.FromBytes(Resource.DiskUsage)} / {FormatHelper.FromBytes(Resource.DiskSize)}" : FormatHelper.FromBytes(Resource.DiskSize))
             </div>
-            @FooterFragment($"{Resource.CpuSize} CPU · {FormatHelper.FromBytes(Resource.MemorySize)} RAM", ShortUptime, FormatHelper.UptimeInfo(Resource.Uptime))
+
+            @if (online && NodeInfo?.History.Count > 1)
+            {
+                <div class="cv4pve-resource-card-trends">
+                    @TrendFragment("CPU", nameof(NodeCardInfo.HistoryPoint.Cpu))
+                    @TrendFragment("RAM", nameof(NodeCardInfo.HistoryPoint.Ram))
+                </div>
+            }
+
+            @if (NodeInfo != null)
+            {
+                <div class="cv4pve-resource-card-stats">
+                    <span title="@L["Running / total virtual machines"]">VM <b>@NodeInfo.VmRunning</b>/@NodeInfo.VmTotal</span>
+                    <span title="@L["Running / total containers"]">CT <b>@NodeInfo.CtRunning</b>/@NodeInfo.CtTotal</span>
+                    @if (online && NodeInfo.LoadAverage != null)
+                    {
+                        <span title="@L["Load average (1 minute)"]">@L["Load"] <b>@NodeInfo.LoadAverage</b></span>
+                    }
+                    @if (online && NodeInfo.IoDelay.HasValue)
+                    {
+                        <span title="@L["IO delay"]">IO <b>@($"{NodeInfo.IoDelay}%")</b></span>
+                    }
+                </div>
+            }
+
+            @FooterFragment(string.IsNullOrEmpty(NodeInfo?.PveVersion) ? string.Empty : $"PVE {NodeInfo.PveVersion}",
+                            online ? $"{L["Uptime"]} {ShortUptime}" : L[Resource.Status],
+                            online ? FormatHelper.UptimeInfo(Resource.Uptime) : null)
         }
         else if (Resource.ResourceType == ClusterResourceType.Vm)
         {
@@ -86,12 +117,15 @@
         }
 
         @* Tags *@
-        <div class="cv4pve-resource-card-tags" style="min-height: 1.4rem;" title="@Resource.Tags?.Replace(";", ", ")">
-            @if (!string.IsNullOrEmpty(Resource.Tags))
-            {
-                @((MarkupString)PveAdminUIHelper.GetTagsStyle(Resource.Tags, TagStyleColorMap).JoinAsString(" "))
-            }
-        </div>
+        @if (Resource.ResourceType != ClusterResourceType.Node || !string.IsNullOrEmpty(Resource.Tags))
+        {
+            <div class="cv4pve-resource-card-tags" style="min-height: 1.4rem;" title="@Resource.Tags?.Replace(";", ", ")">
+                @if (!string.IsNullOrEmpty(Resource.Tags))
+                {
+                    @((MarkupString)PveAdminUIHelper.GetTagsStyle(Resource.Tags, TagStyleColorMap).JoinAsString(" "))
+                }
+            </div>
+        }
 
         @* Expand button *@
         @if (Template != null)
@@ -115,6 +149,7 @@
     [Parameter] public ClusterResourceItem Resource { get; set; } = default!;
     [Parameter] public string TagStyleColorMap { get; set; } = string.Empty;
     [Parameter] public bool ShowOsInfo { get; set; }
+    [Parameter] public NodeCardInfo? NodeInfo { get; set; }
     [Parameter] public RenderFragment<ClusterResourceItem>? Template { get; set; }
 
     private bool _expanded;
@@ -180,7 +215,7 @@
     private static string Percent(double value)
         => Math.Clamp(value, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    private RenderFragment RingFragment(string label, double pct, string info) => __builder =>
+    private RenderFragment RingFragment(string label, double pct, string info, string? caption = null) => __builder =>
     {
         var value = Math.Round(pct * 100, 1);
         <div class="cv4pve-resource-card-ring" title="@($"{label}: {info}")">
@@ -188,6 +223,30 @@
                 <span class="cv4pve-ring-value">@($"{Math.Round(value)}%")</span>
             </div>
             <span class="cv4pve-kpi-section-title" style="margin: 0;">@label</span>
+            @if (!string.IsNullOrEmpty(caption))
+            {
+                <span class="cv4pve-resource-card-ring-caption">@caption</span>
+            }
+        </div>
+    };
+
+    private RenderFragment TrendFragment(string label, string valueProperty) => __builder =>
+    {
+        <div class="cv4pve-resource-card-trend">
+            <span class="cv4pve-kpi-section-title" style="margin: 0;">@label</span>
+            <RadzenSparkline Style="width: 100%; height: 1.75rem;">
+                <RadzenAreaSeries Smooth="true" Data="@NodeInfo!.History" CategoryProperty="X" ValueProperty="@valueProperty">
+                    <ChildContent>
+                        <RadzenMarkers Visible="false" />
+                    </ChildContent>
+                    <TooltipTemplate>
+                        <div><strong>@label</strong></div>
+                        <div>@(context.GetType().GetProperty(valueProperty)!.GetValue(context)) %</div>
+                    </TooltipTemplate>
+                </RadzenAreaSeries>
+                <RadzenCategoryAxis Visible="false" />
+                <RadzenValueAxis Visible="false" Min="0" Max="100" />
+            </RadzenSparkline>
         </div>
     };
 

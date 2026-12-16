@@ -571,6 +571,39 @@
     font-size: 0.8rem;
 }
 
+.cv4pve-resource-card-ring-caption {
+    font-size: 0.7rem;
+    color: var(--rz-text-secondary-color);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cv4pve-resource-card-trends {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.cv4pve-resource-card-trend {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    align-items: center;
+    gap: 4px;
+}
+
+.cv4pve-resource-card-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 0.8rem;
+    color: var(--rz-text-secondary-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.cv4pve-resource-card-stats b {
+    color: var(--rz-text-title-color);
+}
+
 .cv4pve-resource-card-footer {
     display: flex;
     justify-content: space-between;

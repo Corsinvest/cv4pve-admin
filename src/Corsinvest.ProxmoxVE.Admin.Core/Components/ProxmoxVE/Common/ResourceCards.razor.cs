@@ -10,6 +10,7 @@ public partial class ResourceCards
 {
     [Parameter] public IList<ClusterResourceItem> Items { get; set; } = [];
     [Parameter] public Dictionary<string, string> TagStyleColorMaps { get; set; } = [];
+    [Parameter] public Dictionary<string, NodeCardInfo> NodeCardInfos { get; set; } = [];
     [Parameter] public string? Style { get; set; }
     [Parameter] public RenderFragment? TemplateViewTypeSelector { get; set; }
     [Parameter] public RenderFragment? TemplateToolbar { get; set; }
