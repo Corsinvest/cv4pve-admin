@@ -40,5 +40,12 @@
         <div class="cv4pve-card" style="height: auto;">
             <Chart Data="@Items" ChartType="RrdChartType.Network" @bind-ViewStart="@ViewStart" @bind-ViewEnd="@ViewEnd" SyncGroup="@SyncGroup" />
         </div>
+
+        @if (ShowPressure)
+        {
+            <div class="cv4pve-card" style="height: auto;">
+                <Chart Data="@Items" ChartType="RrdChartType.Pressure" ShowCpuFull="@(Vm.VmType == VmType.Qemu)" @bind-ViewStart="@ViewStart" @bind-ViewEnd="@ViewEnd" SyncGroup="@SyncGroup" />
+            </div>
+        }
     </div>
 </RadzenStack>

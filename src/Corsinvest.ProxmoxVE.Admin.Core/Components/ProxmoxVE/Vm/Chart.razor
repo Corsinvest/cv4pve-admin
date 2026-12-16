@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
 *@
+@using System.Linq.Expressions
+
 @inherits AdminComponentBase
 
 @switch (ChartType)
@@ -124,6 +126,32 @@
             </RadzenValueAxis>
         </RadzenChart>
         break;
+    case RrdChartType.Pressure:
+        <RadzenChart AllowZoom="true" AllowPan="true" ViewStart="@ViewStart" ViewStartChanged="@ViewStartChanged" ViewEnd="@ViewEnd" ViewEndChanged="@ViewEndChanged" SyncGroup="@SyncGroup">
+            <RadzenChartTooltipOptions Shared="true" />
+            @foreach (var item in PressureSeries)
+            {
+                <RadzenLineSeries Smooth="true"
+                                  Data="@Data"
+                                  ValueProperty="@item.Property"
+                                  CategoryProperty="@nameof(VmRrdData.TimeDate)"
+                                  Title="@item.Title"
+                                  LineType="LineType.Solid">
+                    <RadzenMarkers Visible="false" MarkerType="MarkerType.Circle" />
+                </RadzenLineSeries>
+            }
+
+            <ChartLegend TItem="VmRrdData" Data="@Data" Counters="@(PressureSeries.Select(a => new LegendCounter<VmRrdData>.LegendCounterItem(a.Title, "%", "N2", a.Selector)))" />
+            <RadzenCategoryAxis FormatString="{0:g}" LabelRotation="-10">
+                <RadzenAxisCrosshair Visible="true" />
+            </RadzenCategoryAxis>
+            <RadzenValueAxis FormatString="{0:N1}">
+                <RadzenGridLines Visible="true" />
+                <RadzenAxisTitle Text="@L["Pressure (%)"]" />
+            </RadzenValueAxis>
+        </RadzenChart>
+        break;
+
     default: break;
 }
 
@@ -136,4 +164,20 @@
     [Parameter] public EventCallback<double> ViewEndChanged { get; set; }
     [Parameter] public IEnumerable<VmRrdData> Data { get; set; } = default!;
     [Parameter] public RrdChartType ChartType { get; set; } = default!;
+
+    // CPU full is measured only for QEMU guests
+    [Parameter] public bool ShowCpuFull { get; set; }
+
+    private IEnumerable<(string Title, string Property, Expression<Func<VmRrdData, double>> Selector)> PressureSeries
+    {
+        get
+        {
+            yield return (L["CPU some"], nameof(VmRrdData.PressureCpuSome), a => a.PressureCpuSome);
+            if (ShowCpuFull) { yield return (L["CPU full"], nameof(VmRrdData.PressureCpuFull), a => a.PressureCpuFull); }
+            yield return (L["I/O some"], nameof(VmRrdData.PressureIoSome), a => a.PressureIoSome);
+            yield return (L["I/O full"], nameof(VmRrdData.PressureIoFull), a => a.PressureIoFull);
+            yield return (L["Memory some"], nameof(VmRrdData.PressureMemorySome), a => a.PressureMemorySome);
+            yield return (L["Memory full"], nameof(VmRrdData.PressureMemoryFull), a => a.PressureMemoryFull);
+        }
+    }
 }

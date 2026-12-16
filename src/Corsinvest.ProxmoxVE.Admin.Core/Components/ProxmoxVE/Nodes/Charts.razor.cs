@@ -22,7 +22,22 @@ public partial class Charts(IAdminService adminService) : IRefreshableData, INod
     private double ViewStart { get; set; }
     private double ViewEnd { get; set; } = 1;
 
-    protected override Task OnInitializedAsync() => RefreshDataAsync();
+    // The pressure (PSI) is collected from Proxmox VE 9
+    private bool ShowPressure { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            ShowPressure = await PveAdminHelper.GetNodeMajorVersionAsync(await adminService[ClusterName].GetPveClientAsync(), Node) >= 9;
+        }
+        catch
+        {
+            ShowPressure = false;
+        }
+
+        await RefreshDataAsync();
+    }
 
     private void ResetZoom()
     {

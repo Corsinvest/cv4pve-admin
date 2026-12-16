@@ -85,6 +85,8 @@ The **Summary** tab shows the current state of the resource. **CPU**, **Memory U
 - Guest: **Uptime**, **CPU**, **SWAP** (containers only), **Bootdisk** size, **Status** badge with the **Health Score** gauge, **Memory Usage**
 - Node: **Uptime**, **Load Average**, **CPU**, **KSM sharing**, **SWAP**, **Status** badge with the **Health Score** gauge, **IO delay**, **Memory Usage**, **/ HD Space**, then **CPU(s)** (processor model and sockets), **Kernel Version** and **Manager Version**
 
+On nodes with Proxmox VE 9 or later, the **Performance** tab of nodes and guests also has a **Pressure (%)** chart: the share of time tasks waited for CPU, I/O or memory. *some* means that at least one task waited, *full* that all of them did. **CPU full** is shown for QEMU guests only.
+
 The buttons at the top of the **Summary** tab run the actions on the resource:
 
 **Guest**
