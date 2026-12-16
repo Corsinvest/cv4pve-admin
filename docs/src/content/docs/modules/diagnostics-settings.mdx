@@ -100,7 +100,14 @@ Each of the three contexts (Node, Qemu, Lxc) has its own **RRD Data** and **Thre
 | **S.M.A.R.T.** → **Temperature (°C)** | Warn 55 / Crit 65 | Disk temperature thresholds (set Warning to 0 to disable) |
 | **S.M.A.R.T.** → **SSD Wearout (%)** | Warn 70 / Crit 85 | Percentage of SSD life consumed before warning |
 | **ZFS detail checks** | off | Deeper ZFS pool status check |
+| **ZFS detail checks** → **Max ZFS scrub age (days)** | 35 | Warn when the last scrub of a ZFS pool is older than this (0 = disabled) |
 | **LVM-thin metadata check** | on | LVM-thin metadata usage check (full metadata pool causes data corruption) |
+
+## Qemu-only thresholds
+
+| Threshold | Warning | Critical |
+|-----------|---------|----------|
+| **Guest file system** (%): usage of each file system inside a running VM, read through the QEMU guest agent (0 / 0 = disabled) | 90 | 95 |
 
 ## Storage thresholds
 
