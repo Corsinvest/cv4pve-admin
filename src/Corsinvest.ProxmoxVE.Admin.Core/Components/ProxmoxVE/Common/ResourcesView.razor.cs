@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 using Corsinvest.ProxmoxVE.Api.Shared.Models.Cluster;
+using Corsinvest.ProxmoxVE.Api.Shared.Models.Common;
 using Corsinvest.ProxmoxVE.Api.Shared.Models.Vm;
 using Mapster;
 
@@ -97,7 +98,7 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
 
     private List<ClusterResourceItem> Items { get; set; } = [];
     private Dictionary<string, string> TagStyleColorMaps { get; set; } = [];
-    private Dictionary<string, NodeCardInfo> NodeCardInfos { get; set; } = [];
+    private Dictionary<string, ResourceCardInfo> CardInfos { get; set; } = [];
 
     private bool IsLoading { get; set; }
     private bool IsCalculateSnapshotSize { get; set; }
@@ -130,6 +131,7 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
         ViewType = viewType;
         await ViewTypeChanged.InvokeAsync(ViewType);
         await ClearSearchAsync();
+        if (ViewType == ResourcesViewType.Card) { await RefreshDataAsync(); }
     }
 
     private async Task ClearSearchAsync()
@@ -228,7 +230,8 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
 
             if (ViewType == ResourcesViewType.Card)
             {
-                await UpdateNodeCardInfosAsync(clusterName, client, resources, items);
+                await InvokeAsync(StateHasChanged);
+                await UpdateCardInfosAsync(clusterName, clusterClient.CachedData, client, resources, items);
             }
 
             if (ShowOsInfo)
@@ -291,21 +294,68 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
         if (OnDataLoaded.HasDelegate) { await InvokeAsync(OnDataLoaded.InvokeAsync); }
     }
 
-    private async Task UpdateNodeCardInfosAsync(string clusterName,
-                                                PveClient client,
-                                                IEnumerable<ClusterResource> resources,
-                                                IEnumerable<ClusterResourceItem> items)
+    private async Task UpdateCardInfosAsync(string clusterName,
+                                            ClusterCachedData cachedData,
+                                            PveClient client,
+                                            IEnumerable<ClusterResource> resources,
+                                            IEnumerable<ClusterResourceItem> items)
     {
         var guests = resources.Where(a => a.ResourceType == ClusterResourceType.Vm && !a.IsTemplate).ToList();
 
+        foreach (var item in items.Where(a => a.ResourceType is ClusterResourceType.Node or ClusterResourceType.Vm))
+        {
+            var key = ResourceCardInfo.GetKey(item);
+            if (!CardInfos.TryGetValue(key, out var cardInfo))
+            {
+                cardInfo = new ResourceCardInfo();
+                CardInfos[key] = cardInfo;
+            }
+
+            if (item.ResourceType == ClusterResourceType.Node ? !item.IsOnline : !item.IsRunning)
+            {
+                cardInfo.History.Clear();
+                cardInfo.Seeded = false;
+            }
+        }
+
+        // RRD of the last hour, once per card, so the trend shows at once and not after two refreshes
+        using var semaphore = new SemaphoreSlim(5);
+        await Task.WhenAll(items.Where(a => a.ResourceType is ClusterResourceType.Node or ClusterResourceType.Vm
+                                            && (a.ResourceType == ClusterResourceType.Node ? a.IsOnline : a.IsRunning)
+                                            && CardInfos.TryGetValue(ResourceCardInfo.GetKey(a), out var info)
+                                            && !info.Seeded)
+                                .Select(async item =>
+        {
+            await semaphore.WaitAsync();
+            try
+            {
+                var points = item.ResourceType == ClusterResourceType.Node
+                                ? (await cachedData.GetRrdDataAsync(item.Node, RrdDataTimeFrame.Hour, RrdDataConsolidation.Average, false))
+                                    .Select(a => (a.CpuUsagePercentage, a.MemoryUsagePercentage))
+                                : (await cachedData.GetRrdDataAsync(item.Node, item.VmType, item.VmId, RrdDataTimeFrame.Hour, RrdDataConsolidation.Average, false))
+                                    .Select(a => (a.CpuUsagePercentage, a.MemoryUsagePercentage));
+
+                CardInfos[ResourceCardInfo.GetKey(item)].Seed(points.Where(a => !double.IsNaN(a.Item1) && !double.IsNaN(a.Item2)));
+            }
+            catch (Exception ex)
+            {
+                CardInfos[ResourceCardInfo.GetKey(item)].Seeded = true;
+                Logger.LogDebug(ex, "Failed to read RRD data of {Id} in cluster {ClusterName}", item.Id, clusterName);
+            }
+            finally
+            {
+                semaphore.Release();
+            }
+        }));
+
+        foreach (var guest in items.Where(a => a.ResourceType == ClusterResourceType.Vm && a.IsRunning))
+        {
+            CardInfos[ResourceCardInfo.GetKey(guest)].AddPoint(guest.CpuUsagePercentage, guest.MemoryUsagePercentage);
+        }
+
         await Task.WhenAll(items.Where(a => a.ResourceType == ClusterResourceType.Node).Select(async node =>
         {
-            var key = $"{clusterName}/{node.Node}";
-            if (!NodeCardInfos.TryGetValue(key, out var info))
-            {
-                info = new NodeCardInfo();
-                NodeCardInfos[key] = info;
-            }
+            var info = CardInfos[ResourceCardInfo.GetKey(node)];
 
             var nodeGuests = guests.Where(a => a.Node == node.Node).ToList();
             info.VmTotal = nodeGuests.Count(a => a.VmType == VmType.Qemu);
@@ -315,7 +365,6 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
 
             if (!node.IsOnline)
             {
-                info.History.Clear();
                 info.LoadAverage = null;
                 info.IoDelay = null;
                 return;

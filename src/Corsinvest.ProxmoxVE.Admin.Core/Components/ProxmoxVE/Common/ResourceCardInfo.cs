@@ -2,9 +2,12 @@
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+using Corsinvest.ProxmoxVE.Admin.Core.Models;
+using Corsinvest.ProxmoxVE.Api.Shared.Models.Cluster;
+
 namespace Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common;
 
-public class NodeCardInfo
+public class ResourceCardInfo
 {
     private const int MaxHistory = 20;
 
@@ -20,6 +23,20 @@ public class NodeCardInfo
     public string? LoadAverage { get; set; }
     public double? IoDelay { get; set; }
     public string? PveVersion { get; set; }
+
+    public static string GetKey(ClusterResourceItem item)
+        => item.ResourceType == ClusterResourceType.Node
+            ? $"{item.ClusterName}/node/{item.Node}"
+            : $"{item.ClusterName}/vm/{item.VmId}";
+
+    // The first points come from the last hour of RRD data, so the trend shows as soon as the card opens
+    public bool Seeded { get; set; }
+
+    public void Seed(IEnumerable<(double Cpu, double Ram)> points)
+    {
+        foreach (var (cpu, ram) in points.TakeLast(MaxHistory)) { AddPoint(cpu, ram); }
+        Seeded = true;
+    }
 
     public void AddPoint(double cpu, double ram)
     {
