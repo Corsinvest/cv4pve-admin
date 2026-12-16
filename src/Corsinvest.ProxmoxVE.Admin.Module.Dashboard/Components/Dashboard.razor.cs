@@ -9,6 +9,7 @@ using Corsinvest.ProxmoxVE.Admin.Core.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Core.Security.Auth;
 using Corsinvest.ProxmoxVE.Admin.Core.Security.Identity;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Dashboard.Components;
@@ -179,7 +180,15 @@ public partial class Dashboard(IDbContextFactory<ModuleDbContext> dbContextFacto
         {
             _timer = new Timer(async _ =>
             {
-                if (!_disposed) { await RefreshAllWidgetsAsync(); }
+                if (_disposed) { return; }
+                try
+                {
+                    await RefreshAllWidgetsAsync();
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Failed to refresh dashboard widgets");
+                }
             }, null, CurrentDashboard.RefreshInterval * 1000, CurrentDashboard.RefreshInterval * 1000);
         }
     }

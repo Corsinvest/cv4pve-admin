@@ -338,7 +338,17 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
 
         if (RefreshInterval > 0)
         {
-            _timer = new Timer(async _ => await RefreshDataAsync(), null, RefreshInterval * 1000, RefreshInterval * 1000);
+            _timer = new Timer(async _ =>
+            {
+                try
+                {
+                    await RefreshDataAsync();
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Failed to refresh resources");
+                }
+            }, null, RefreshInterval * 1000, RefreshInterval * 1000);
         }
     }
 
