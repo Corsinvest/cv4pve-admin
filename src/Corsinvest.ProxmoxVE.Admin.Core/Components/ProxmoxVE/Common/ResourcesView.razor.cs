@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 using Corsinvest.ProxmoxVE.Api.Shared.Models.Cluster;
+using Corsinvest.ProxmoxVE.Api.Shared.Models.Vm;
 using Mapster;
 
 namespace Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common;
@@ -96,6 +97,7 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
 
     private List<ClusterResourceItem> Items { get; set; } = [];
     private Dictionary<string, string> TagStyleColorMaps { get; set; } = [];
+    private Dictionary<string, NodeCardInfo> NodeCardInfos { get; set; } = [];
 
     private bool IsLoading { get; set; }
     private bool IsCalculateSnapshotSize { get; set; }
@@ -173,7 +175,8 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
 
             TagStyleColorMaps[clusterName] = await clusterClient.CachedData.GetTagStyleColorMapAsync(false);
 
-            var items = (await clusterClient.CachedData.GetResourcesAsync(false))
+            var resources = await clusterClient.CachedData.GetResourcesAsync(false);
+            var items = resources
                                 .AsQueryable()
                                 .ProjectToType<ClusterResourceItem>()
                                 .ToList()
@@ -222,6 +225,11 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
                 Items.Remove(item);
             }
             #endregion
+
+            if (ViewType == ResourcesViewType.Card)
+            {
+                await UpdateNodeCardInfosAsync(clusterName, client, resources, items);
+            }
 
             if (ShowOsInfo)
             {
@@ -281,6 +289,52 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
         UpdateCardFilters();
         await InvokeAsync(StateHasChanged);
         if (OnDataLoaded.HasDelegate) { await InvokeAsync(OnDataLoaded.InvokeAsync); }
+    }
+
+    private async Task UpdateNodeCardInfosAsync(string clusterName,
+                                                PveClient client,
+                                                IEnumerable<ClusterResource> resources,
+                                                IEnumerable<ClusterResourceItem> items)
+    {
+        var guests = resources.Where(a => a.ResourceType == ClusterResourceType.Vm && !a.IsTemplate).ToList();
+
+        await Task.WhenAll(items.Where(a => a.ResourceType == ClusterResourceType.Node).Select(async node =>
+        {
+            var key = $"{clusterName}/{node.Node}";
+            if (!NodeCardInfos.TryGetValue(key, out var info))
+            {
+                info = new NodeCardInfo();
+                NodeCardInfos[key] = info;
+            }
+
+            var nodeGuests = guests.Where(a => a.Node == node.Node).ToList();
+            info.VmTotal = nodeGuests.Count(a => a.VmType == VmType.Qemu);
+            info.VmRunning = nodeGuests.Count(a => a.VmType == VmType.Qemu && a.IsRunning);
+            info.CtTotal = nodeGuests.Count(a => a.VmType == VmType.Lxc);
+            info.CtRunning = nodeGuests.Count(a => a.VmType == VmType.Lxc && a.IsRunning);
+
+            if (!node.IsOnline)
+            {
+                info.History.Clear();
+                info.LoadAverage = null;
+                info.IoDelay = null;
+                return;
+            }
+
+            info.AddPoint(node.CpuUsagePercentage, node.MemoryUsagePercentage);
+
+            try
+            {
+                var status = await client.Nodes[node.Node].Status.GetAsync();
+                info.LoadAverage = status.LoadAvg?.FirstOrDefault();
+                info.IoDelay = Math.Round(status.Wait * 100, 1);
+                info.PveVersion = status.PveVersion?.Split('/').ElementAtOrDefault(1) ?? status.PveVersion;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogDebug(ex, "Failed to read status of node {Node} in cluster {ClusterName}", node.Node, clusterName);
+            }
+        }));
     }
 
     public Task ReloadSettingsAsync() => DataGridRef!.ReloadSettings(true);

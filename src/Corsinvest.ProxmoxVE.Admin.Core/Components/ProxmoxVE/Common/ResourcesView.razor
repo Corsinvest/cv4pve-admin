@@ -434,6 +434,7 @@ else if (ViewType == ResourcesViewType.Card)
     <ResourceCards @ref="ResourceCards"
                    Items="@SearchFilteredItems.ToList()"
                    TagStyleColorMaps="@TagStyleColorMaps"
+                   NodeCardInfos="@NodeCardInfos"
                    Style="@Style"
                    TemplateViewTypeSelector="@(ShowViewTypeSelector ? ViewTypeSelectorFragment : null)"
                    TemplateToolbar="@TemplateToolbar"

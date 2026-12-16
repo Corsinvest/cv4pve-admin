@@ -1834,5 +1834,8 @@
   "Standalone": "",
   "No cluster defined": "",
   "offline": "",
-  "Offline: {0}": ""
+  "Offline: {0}": "",
+  "Running / total virtual machines": "",
+  "Running / total containers": "",
+  "Load average (1 minute)": ""
 }
