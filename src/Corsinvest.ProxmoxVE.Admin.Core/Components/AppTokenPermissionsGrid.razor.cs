@@ -26,7 +26,13 @@ public partial class AppTokenPermissionsGrid(IAppTokenService appTokenService,
         public bool IsExpired { get; set; }
     }
 
-    protected override Task OnParametersSetAsync() => RefreshAsync();
+    private bool CanRegenerate { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        CanRegenerate = await appTokenService.CanEditAsync();
+        await RefreshAsync();
+    }
 
     public async Task RefreshAsync()
     {
@@ -51,7 +57,7 @@ public partial class AppTokenPermissionsGrid(IAppTokenService appTokenService,
 
     private async Task RegenerateAsync()
     {
-        if (!SelectedItems.Any()) { return; }
+        if (!SelectedItems.Any() || !await appTokenService.CanEditAsync()) { return; }
         if (!await dialogService.ConfirmAsync(L["Regenerate token? The current token will be invalidated."], L["Regenerate"], true)) { return; }
 
         var rawToken = await appTokenService.RegenerateAsync(SelectedItems[0].Id);

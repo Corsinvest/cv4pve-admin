@@ -65,8 +65,12 @@ public class AppTokenService(IDbContextFactory<ModuleDbContext> dbContextFactory
         await permissionService.InvalidateAppTokenAsync(id);
     }
 
+    public Task<bool> CanEditAsync() => permissionService.HasAsync(ApplicationHelper.AllClusterName, Permissions.AppTokens.Data.Edit);
+
     public async Task<string> RegenerateAsync(Guid id)
     {
+        if (!await CanEditAsync()) { throw new UnauthorizedAccessException("Permission required to regenerate a token"); }
+
         var rawToken = GenerateRawToken();
         var hash = HashToken(rawToken);
 
