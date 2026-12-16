@@ -1828,5 +1828,9 @@
   "I/O full": "",
   "Memory some": "",
   "Memory full": "",
-  "No data available": ""
+  "No data available": "",
+  "Lowest node: {0}": "",
+  "Standalone node - no cluster defined": "",
+  "Standalone": "",
+  "No cluster defined": ""
 }

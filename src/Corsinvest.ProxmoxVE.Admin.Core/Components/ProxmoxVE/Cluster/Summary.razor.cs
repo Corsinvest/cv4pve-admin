@@ -31,7 +31,13 @@ public partial class Summary(IAdminService adminService) : IClusterName
         public double MemoryUsagePercentage { get; set; }
         public double CpuUsagePercentage { get; set; }
         public long Uptime { get; set; }
+        public double? HealthScore { get; set; }
+        public ClusterResource Resource { get; set; } = default!;
     }
+
+    private ClusterStatus? WorstNode => Nodes.Where(a => a.HealthScore.HasValue)
+                                             .OrderBy(a => a.HealthScore)
+                                             .FirstOrDefault();
 
     protected override Task OnInitializedAsync() => RefreshDataAsync();
 
@@ -103,7 +109,9 @@ public partial class Summary(IAdminService adminService) : IClusterName
                               IpAddress = a.Status.IpAddress,
                               CpuUsagePercentage = a.Node.CpuUsagePercentage ,
                               MemoryUsagePercentage = a.Node.MemoryUsagePercentage,
-                              Uptime = a.Node.Uptime
+                              Uptime = a.Node.Uptime,
+                              HealthScore = a.Node.HealthScoreCalculated,
+                              Resource = a.Node
                           })
                           .OrderBy(a => a.Name)];
 

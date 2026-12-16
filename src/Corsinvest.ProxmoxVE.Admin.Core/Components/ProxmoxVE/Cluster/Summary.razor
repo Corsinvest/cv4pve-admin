@@ -19,6 +19,16 @@
             </div>
         </div>
 
+        <div class="cv4pve-card">
+            <div class="cv4pve-kpi" style="justify-content: center; align-items: center;">
+                <Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common.HealthScore Score="@WorstNode?.HealthScore"
+                                                                                       ResourceType="ClusterResourceType.Node"
+                                                                                       Resource="@WorstNode?.Resource"
+                                                                                       DisplayMode="Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common.HealthScoreDisplayMode.Gauge" />
+                <span class="cv4pve-kpi-caption">@(WorstNode is null ? L["No data available"] : L["Lowest node: {0}", WorstNode.Name])</span>
+            </div>
+        </div>
+
         @if (CephInstalled)
         {
             <div class="cv4pve-card">
@@ -77,6 +87,17 @@
                 <RadzenDataGridColumn Property="@nameof(ClusterStatus.IpAddress)" Title="@L["Ip Address"]" />
                 <BaseColumn Property="@nameof(ClusterStatus.CpuUsagePercentage)" Title="@L["Cpu %"]" UseProgressBarPercentage="true" />
                 <BaseColumn Property="@nameof(ClusterStatus.MemoryUsagePercentage)" Title="@L["Memory %"]" UseProgressBarPercentage="true" />
+
+                <RadzenDataGridColumn Property="@nameof(ClusterStatus.HealthScore)" Title="@L["Health Score"]">
+                    <Template>
+                        @if (context.HealthScore.HasValue)
+                        {
+                            <Corsinvest.ProxmoxVE.Admin.Core.Components.ProxmoxVE.Common.HealthScore Score="@context.HealthScore"
+                                                                                                   ResourceType="ClusterResourceType.Node"
+                                                                                                   Resource="@context.Resource" />
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
 
                 <RadzenDataGridColumn Property="@nameof(ClusterStatus.Uptime)" Title="@L["Uptime"]">
                     <Template>
