@@ -1,7 +1,9 @@
-/*
+﻿/*
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+using Corsinvest.ProxmoxVE.Admin.Core.Components;
+using Humanizer;
 using Corsinvest.ProxmoxVE.Api.Shared.Models.Cluster;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.BackupAnalytics.Components;
@@ -11,182 +13,130 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory,
 {
     [CascadingParameter(Name = nameof(ClusterName))] public string ClusterName { get; set; } = default!;
 
-    private DateRange? Range { get; set; }
-    private DateTime? Start => Range?.Start;
-    private DateTime? End => Range?.End;
-    private DateTime? MinDate { get; set; }
-    private DateTime? MaxDate { get; set; }
-    private IList<StorageBackup> SelectedStorages { get; set; } = [];
-    private IList<string> SelectedVmIds { get; set; } = [];
-    private IEnumerable<string> VmIds { get; set; } = [];
+    private TrendsRange Range { get; set; } = default!;
+    private bool Loading { get; set; }
+    private List<Job> Jobs { get; set; } = [];
+    private IEnumerable<Job> Filtered { get; set; } = [];
     private IEnumerable<StorageBackup> Storages { get; set; } = [];
-    private IEnumerable<Data> Items { get; set; } = [];
+    private IList<StorageBackup> SelectedStorages { get; set; } = [];
+    private IEnumerable<string> VmIds { get; set; } = [];
+    private IList<string> SelectedVmIds { get; set; } = [];
+    private List<Serie> Series { get; set; } = [];
+    private List<CountPoint> Counts { get; set; } = [];
+    private List<TrendsPoint> NavigatorData { get; set; } = [];
+    private Dictionary<string, string> VmNames { get; set; } = [];
 
     private record StorageBackup(string Node, string Storage)
     {
         public string FullName => $"{Node} - {Storage}";
-    };
-
-    private record Data(string VmId,
-                        string VmName,
-                        string Descrition,
-                        double Size,
-                        double TransferSize,
-                        DateTime Start,
-                        DateTime End,
-                        double TransferSpeed)
-    {
-        public double Duration => (End - Start).TotalSeconds;
-
-        public DateTime Date => Start; //.Date;
     }
 
-    protected override async Task OnInitializedAsync()
+    private record Job(string VmId, string Node, string Storage, DateTime Start, bool Status, double Size, double Duration, double Speed);
+    private record Point(DateTime Date, double Size, double Speed, double Duration);
+    private record Serie(string Title, List<Point> Points);
+    private record CountPoint(DateTime Date, int Ok, int Failed);
+
+    private static string FormatDuration(double seconds) => TimeSpan.FromSeconds(seconds).Humanize(2);
+    private static string FormatDurationShort(double seconds) => TimeSpan.FromSeconds(seconds).Humanize(1, minUnit: TimeUnit.Second);
+    private static string FormatSpeed(double bytesPerSecond) => ByteSize.FromBytes(bytesPerSecond).Per(TimeSpan.FromSeconds(1)).Humanize();
+
+    private async Task OnRangeChangedAsync(TrendsRange range)
     {
-        await using var db = await dbContextFactory.CreateDbContextAsync();
-        var readable = await Helpers.ActionHelper.GetReadableVmIdsAsync(PermissionService, db, ClusterName);
-        var jobs = db.TaskResults.FromClusterName(ClusterName)
-                                 .SelectMany(a => a.Jobs)
-                                 .Where(a => readable!.Contains(a.VmId), readable != null);
-
-        MinDate = await jobs.Select(a => a.Start).MinAsync();
-        MaxDate = await jobs.Select(a => a.End).MaxAsync();
-    }
-
-    private DateTime StartUtc
-        => DateTime.SpecifyKind(Start.HasValue
-                                    ? Start!.Value
-                                    : DateTime.MinValue,
-                                DateTimeKind.Utc);
-    // The last day of the range is included.
-    private DateTime EndUtc => DateTime.SpecifyKind(End!.Value.Date.AddDays(1), DateTimeKind.Utc);
-
-    private async Task LoadStoragesAsync()
-    {
-        SelectedStorages ??= [];
-
-        // A range is picked with two clicks: until the end date arrives, keep the choices made so far
-        if (!End.HasValue)
+        Range = range;
+        Loading = true;
+        try
         {
-            Items = [];
-            return;
-        }
+            await using var db = await dbContextFactory.CreateDbContextAsync();
+            var readable = await Helpers.ActionHelper.GetReadableVmIdsAsync(PermissionService, db, ClusterName);
 
-        await using (var db = await dbContextFactory.CreateDbContextAsync())
-        {
-            Storages = await db.TaskResults.FromClusterName(ClusterName)
-                                           .Where(a => a.Start >= StartUtc && a.End <= EndUtc)
-                                           .GroupBy(a => new { a.Node, a.Storage })
-                                           .Select(a => new StorageBackup(a.Key.Node!, a.Key.Storage!))
-                                           .ToListAsync();
-        }
+            var rows = await db.JobResults.Where(a => a.TaskResult.ClusterName == ClusterName
+                                                         && a.Start >= range.From && a.Start <= range.To)
+                                          .Where(a => readable!.Contains(a.VmId), readable != null)
+                                          .Select(a => new
+                                          {
+                                              a.VmId,
+                                              a.TaskResult.Node,
+                                              a.TaskResult.Storage,
+                                              Start = a.Start!.Value,
+                                              a.End,
+                                              a.Status,
+                                              a.Size,
+                                              a.TransferSize
+                                          })
+                                          .ToListAsync();
 
-        Storages = await PermissionService.FilterByStorageAsync(ClusterName, Storages, a => a.Storage);
-        SelectedStorages = [.. SelectedStorages.Where(a => Storages.Contains(a))];
+            Jobs = [.. rows.Select(a =>
+            {
+                var duration = a.End.HasValue ? (a.End.Value - a.Start).TotalSeconds : 0;
+                return new Job(a.VmId, a.Node ?? string.Empty, a.Storage ?? string.Empty, a.Start, a.Status, a.Size, duration,
+                               duration > 0 ? a.TransferSize / duration : 0);
+            })];
 
-        await LoadVmIdsAsync();
-    }
+            Storages = await PermissionService.FilterByStorageAsync(ClusterName,
+                                                                    Jobs.Select(a => new StorageBackup(a.Node, a.Storage)).Distinct().OrderBy(a => a.FullName),
+                                                                    a => a.Storage);
+            Storages = [.. Storages];
+            Jobs = [.. Jobs.Where(a => Storages.Contains(new StorageBackup(a.Node, a.Storage)))];
+            SelectedStorages = [.. SelectedStorages.Where(a => Storages.Contains(a))];
 
-    private async Task LoadVmIdsAsync()
-    {
-        await using var db = await dbContextFactory.CreateDbContextAsync();
-
-        var nodes = SelectedStorages.Select(a => a.Node).ToList();
-        var storages = SelectedStorages.Select(a => a.Storage).ToList();
-
-        SelectedVmIds ??= [];
-        VmIds = SelectedStorages.Any()
-                    ? await db.JobResults.Where(a => a.TaskResult.ClusterName == ClusterName
-                                                        && nodes.Contains(a.TaskResult.Node!)
-                                                        && storages.Contains(a.TaskResult.Storage!)
-                                                        && a.Start >= StartUtc && a.End <= EndUtc)
-                                         .Select(a => a.VmId)
-                                         .Distinct()
-                                         .ToListAsync()
-                    : [];
-
-        VmIds = await PermissionService.FilterByVmAsync(ClusterName, VmIds, PermissionExtensions.ParseVmId);
-        SelectedVmIds = [.. SelectedVmIds.Where(a => VmIds.Contains(a))];
-
-        await LoadDataAsync();
-    }
-
-    private async Task LoadDataAsync()
-    {
-        await using var db = await dbContextFactory.CreateDbContextAsync();
-
-        var nodes = SelectedStorages.Select(a => a.Node).ToList();
-        var storages = SelectedStorages.Select(a => a.Storage).ToList();
-        SelectedVmIds = [.. SelectedVmIds.Where(a => VmIds.Contains(a))];
-
-        var vms = SelectedVmIds.Any()
-                    ? (await adminService[ClusterName].CachedData.GetResourcesAsync(false))
+            VmNames = (await adminService[ClusterName].CachedData.GetResourcesAsync(false))
                         .Where(a => a.ResourceType == ClusterResourceType.Vm)
-                        .Select(a => new
-                        {
-                            VmId = a.VmId.ToString(),
-                            a.Name,
-                            a.VmType,
-                            a.Description
-                        })
-                        .ToList()
-                    : [];
+                        .ToDictionary(a => a.VmId.ToString(), a => $"{a.VmId} - {a.Name}");
+        }
+        finally
+        {
+            Loading = false;
+        }
 
-        var vmsById = vms.ToDictionary(v => v.VmId);
-
-        Items = SelectedVmIds.Any()
-                ? (await db.TaskResults.FromClusterName(ClusterName)
-                                      .Where(a => nodes.Contains(a.Node!) && storages.Contains(a.Storage!)
-                                                    && a.Start >= StartUtc && a.End <= EndUtc)
-                                      .SelectMany(a => a.Jobs)
-                                      .Where(a => SelectedVmIds.Contains(a.VmId) && a.End.HasValue)
-                                      .OrderBy(a => a.Start)
-                                      .Select(a => new
-                                      {
-                                          a.VmId,
-                                          a.Size,
-                                          a.TransferSize,
-                                          Start = a.Start!.Value,
-                                          End = a.End!.Value,
-                                          a.TransferSpeed
-                                      }).ToListAsync())
-                                      .ConvertAll(a =>
-                                      {
-                                          var vm = vmsById.GetValueOrDefault(a.VmId);
-                                          return new Data(a.VmId,
-                                                          vm?.Name ?? a.VmId,
-                                                          vm?.Description ?? string.Empty,
-                                                          a.Size,
-                                                          a.TransferSize,
-                                                          a.Start,
-                                                          a.End,
-                                                          a.TransferSpeed);
-                                      })
-
-                  : [];
+        OnStoragesChanged();
     }
 
-    //private static void DateRenderStart(DateRenderEventArgs args)
-    //{
-    //    //var date = args.Date.Date;
-    //    //args.Disabled = date < MinDate!.Value.Date
-    //    //                || !Results//.SelectMany(a => a.Jobs)
-    //    //                           .Any(a => date.Day == a.Start.Day
-    //    //                                     && date.Month == a.Start.Month
-    //    //                                     && date.Year == a.Start.Year);
-    //}
+    private void OnStoragesChanged()
+    {
+        var jobs = SelectedStorages.Any()
+                    ? Jobs.Where(a => SelectedStorages.Contains(new StorageBackup(a.Node, a.Storage)))
+                    : Jobs;
 
-    //private static void DateRenderEnd(DateRenderEventArgs args)
-    //{
-    //    //if (!SelectedStartDate.HasValue) { return; }
+        VmIds = [.. jobs.Select(a => a.VmId).Distinct().OrderBy(a => a.Length).ThenBy(a => a)];
+        SelectedVmIds = [.. SelectedVmIds.Where(a => VmIds.Contains(a))];
+        BuildSeries();
+    }
 
-    //    //var date = args.Date.Date;
-    //    //args.Disabled = !SelectedStartDate.HasValue
-    //    //                || (SelectedStartDate.HasValue && date < SelectedStartDate.Value)
-    //    //                || !Results//.SelectMany(a => a.Jobs)
-    //    //                           .Any(a => a.End.HasValue
-    //    //                                    && date.Day == a.End.Value.Day
-    //    //                                    && date.Month == a.End.Value.Month
-    //    //                                    && date.Year == a.End.Value.Year);
-    //}
+    private void BuildSeries()
+    {
+        var jobs = SelectedStorages.Any()
+                    ? Jobs.Where(a => SelectedStorages.Contains(new StorageBackup(a.Node, a.Storage)))
+                    : Jobs;
+
+        if (SelectedVmIds.Any())
+        {
+            jobs = jobs.Where(a => SelectedVmIds.Contains(a.VmId));
+            Series = [.. jobs.GroupBy(a => a.VmId)
+                             .OrderBy(a => a.Key.Length).ThenBy(a => a.Key)
+                             .Select(vm => new Serie(VmNames.GetValueOrDefault(vm.Key, vm.Key),
+                                                     [.. vm.GroupBy(a => Range.ToBucket(a.Start))
+                                                           .OrderBy(a => a.Key)
+                                                           .Select(a => new Point(a.Key,
+                                                                                  a.Average(b => b.Size),
+                                                                                  a.Average(b => b.Speed),
+                                                                                  a.Average(b => b.Duration)))]))];
+        }
+        else
+        {
+            // Without a choice of VM the charts show the totals of the cluster
+            Series = [new(L["Cluster"],
+                          [.. jobs.GroupBy(a => Range.ToBucket(a.Start))
+                                  .OrderBy(a => a.Key)
+                                  .Select(a => new Point(a.Key,
+                                                         a.Sum(b => b.Size),
+                                                         a.Where(b => b.Speed > 0).Select(b => b.Speed).DefaultIfEmpty().Average(),
+                                                         a.Sum(b => b.Duration)))])];
+        }
+
+        Filtered = [.. jobs];
+        Counts = [.. jobs.GroupBy(a => Range.ToBucket(a.Start))
+                         .OrderBy(a => a.Key)
+                         .Select(a => new CountPoint(a.Key, a.Count(b => b.Status), a.Count(b => !b.Status)))];
+        NavigatorData = [.. Counts.Select(a => new TrendsPoint(a.Date, a.Ok + a.Failed))];
+    }
 }

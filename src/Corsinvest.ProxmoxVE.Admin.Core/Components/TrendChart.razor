@@ -1,0 +1,37 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+<div class="cv4pve-card" style="height: auto;">
+    <span class="cv4pve-kpi-section-title">@Title</span>
+    <RadzenChart SyncGroup="@View.SyncGroup"
+                 AllowZoom="true"
+                 AllowPan="true"
+                 ShowScrollbar="false"
+                 ViewStart="@View.ViewStart"
+                 ViewStartChanged="@View.SetViewStart"
+                 ViewEnd="@View.ViewEnd"
+                 ViewEndChanged="@View.SetViewEnd"
+                 Style="height: 260px;">
+        @ChildContent
+        <RadzenLegend Position="LegendPosition.Top" Visible="@ShowLegend" />
+        <RadzenCategoryAxis Min="@View.Range.From" Max="@View.Range.To" Formatter="@View.Range.FormatAxis">
+            <RadzenAxisCrosshair Visible="true" />
+        </RadzenCategoryAxis>
+        <RadzenValueAxis Formatter="@(ValueFormatter ?? (value => Convert.ToDouble(value).ToString("0.#")))" Min="@ValueMin" Max="@ValueMax">
+            <RadzenGridLines Visible="true" />
+        </RadzenValueAxis>
+    </RadzenChart>
+</div>
+
+@code {
+    [CascadingParameter] public TrendsView View { get; set; } = default!;
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public Func<object, string>? ValueFormatter { get; set; }
+    [Parameter] public object? ValueMin { get; set; }
+    [Parameter] public object? ValueMax { get; set; }
+    [Parameter] public bool ShowLegend { get; set; } = true;
+}

@@ -1879,5 +1879,20 @@
   "Messages / Last": "",
   "Denied": "",
   "Daily Messages": "",
-  "Top Commands": ""
+  "Top Commands": "",
+  "24 hours": "",
+  "7 days": "",
+  "30 days": "",
+  "90 days": "",
+  "From - To": "",
+  "Cluster totals": "",
+  "Total size": "",
+  "Average duration": "",
+  "Average speed": "",
+  "Minimum battery": "",
+  "Maximum load": "",
+  "Maximum temperature": "",
+  "Readings on battery": "",
+  "The details of this run cannot be shown.": "",
+  "Back to the list": ""
 }

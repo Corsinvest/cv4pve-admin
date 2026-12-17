@@ -1,0 +1,76 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+<CascadingValue Value="this" IsFixed="true">
+    <RadzenStack Orientation="Orientation.Vertical" Gap="1rem">
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" Wrap="FlexWrap.Wrap" Gap="1rem">
+            <RadzenFormField Text="@L["Period"]" AllowFloatingLabel="false">
+                <ChildContent>
+                    <RadzenSelectBar TValue="TrendsPeriod" Value="@Period" ValueChanged="@OnPeriodChangedAsync" Size="ButtonSize.Small" class="rz-m-2">
+                        <Items>
+                            <RadzenSelectBarItem Text="@L["24 hours"]" Value="TrendsPeriod.Day" />
+                            <RadzenSelectBarItem Text="@L["7 days"]" Value="TrendsPeriod.Week" />
+                            <RadzenSelectBarItem Text="@L["30 days"]" Value="TrendsPeriod.Month" />
+                            <RadzenSelectBarItem Text="@L["90 days"]" Value="TrendsPeriod.Quarter" />
+                            <RadzenSelectBarItem Text="@L["Custom"]" Value="TrendsPeriod.Custom" />
+                        </Items>
+                    </RadzenSelectBar>
+                </ChildContent>
+            </RadzenFormField>
+
+            @if (Period == TrendsPeriod.Custom)
+            {
+                <RadzenFormField Text="@L["From - To"]" AllowFloatingLabel="false" Style="min-width: 16rem;">
+                    <RadzenDateRangePicker @bind-Value="CustomRange"
+                                           @bind-Value:after="OnCustomRangeChangedAsync"
+                                           Max="DateTime.Today"
+                                           ShowCalendarWeek="true"
+                                           DateFormat="d" />
+                </RadzenFormField>
+            }
+
+            @Filters
+
+            <RadzenButton Icon="zoom_out_map"
+                          Text="@L["Reset zoom"]"
+                          ButtonStyle="ButtonStyle.Light"
+                          Size="ButtonSize.Small"
+                          Disabled="@(ViewStart == 0 && ViewEnd == 1)"
+                          Click="@ResetZoom" />
+        </RadzenStack>
+
+        @if (Loading)
+        {
+            <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Primary" Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+        }
+        else if (HasData)
+        {
+            @if (Kpis != null)
+            {
+                <div class="cv4pve-summary-kpis">@Kpis</div>
+            }
+
+            <RadzenRangeNavigator @bind-Start="ViewStart"
+                                  @bind-End="ViewEnd"
+                                  Min="@Range.From"
+                                  Max="@Range.To"
+                                  ShowAxis="true"
+                                  AxisFormatString="@($"{{0:{Range.AxisFormat}}}")">
+                <RadzenRangeNavigatorLineSeries Data="@NavigatorData"
+                                                CategoryProperty="@nameof(TrendsPoint.Date)"
+                                                ValueProperty="@nameof(TrendsPoint.Value)" />
+            </RadzenRangeNavigator>
+
+            <div class="cv4pve-trends-grid">
+                @ChildContent
+            </div>
+        }
+        else
+        {
+            <RadzenAlert AllowClose="false" Shade="Shade.Lighter" AlertStyle="AlertStyle.Info" Text="@L["No data available to display."]" />
+        }
+    </RadzenStack>
+</CascadingValue>
