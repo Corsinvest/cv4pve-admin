@@ -9,6 +9,7 @@ public abstract partial class WidgetDailyStatusBase<TNotification>(EventNotifica
     where TNotification : IEventNotification
 {
     protected virtual int DaysRange => 14;
+    protected virtual string EmptyText => L["No runs in the last {0} days.", DaysRange];
 
     public record StatusEntry(DateTime Start, bool Status);
     public record DayPoint(string DayLabel, int Success, int Failed);

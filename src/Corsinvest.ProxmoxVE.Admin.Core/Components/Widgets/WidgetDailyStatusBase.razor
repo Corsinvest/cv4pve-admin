@@ -14,7 +14,7 @@
 else if (Points.Sum(a => a.Success + a.Failed) == 0)
 {
     <div class="cv4pve-kpi cv4pve-widget-state neutral" style="justify-content: center; align-items: center;">
-        <span class="cv4pve-kpi-caption">@L["No runs in the last {0} days.", DaysRange]</span>
+        <span class="cv4pve-kpi-caption">@EmptyText</span>
     </div>
 }
 else
@@ -45,7 +45,7 @@ else
                                        Title="@L["Failed"]"
                                        Fill="var(--rz-danger)" />
 
-            <RadzenCategoryAxis FormatString="{0}" />
+            <RadzenCategoryAxis FormatString="{0}" LabelRotation="0" />
             <RadzenValueAxis>
                 <RadzenGridLines Visible="true" />
             </RadzenValueAxis>
