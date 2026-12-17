@@ -1,0 +1,23 @@
+@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+@if (Change is { } change && change != IssueChange.Unchanged)
+{
+    <RadzenBadge Text="@L[change.ToString()]" BadgeStyle="@GetStyle(change)" IsPill="true" />
+}
+
+@code {
+    [Parameter] public IssueChange? Change { get; set; }
+
+    private static BadgeStyle GetStyle(IssueChange change)
+        => change switch
+        {
+            IssueChange.New => BadgeStyle.Danger,
+            IssueChange.Worsened => BadgeStyle.Warning,
+            IssueChange.Improved => BadgeStyle.Success,
+            _ => BadgeStyle.Light
+        };
+}

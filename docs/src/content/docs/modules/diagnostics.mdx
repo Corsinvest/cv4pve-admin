@@ -86,12 +86,12 @@ At the end of a scan every issue is compared with the previous scan of the same 
 | **Change** | **New**: the issue was not in the previous scan. **Worsened**: the same check on the same resource now has a higher gravity, for example a warning threshold that became critical. **Improved**: the gravity went down. Empty when nothing changed |
 | **First seen** | The date of the first scan in which the issue was found, carried over from scan to scan while the issue stays open |
 
-The **Change** column has a filter, to show only the new or worsened issues. The **Resolved** tab lists the issues of the previous scan that are no longer found; when the previous scan has been deleted, only their number is kept.
+The **Change** column has a filter, to show only the new or worsened issues. The **CVE** <Tag kind="ee" /> and **Compliance** <Tag kind="ee" /> tabs have the same two columns, and below the grid a collapsed **Resolved** list with their findings no longer found. The **Resolved** tab lists the issues of the previous scan that are no longer found; when the previous scan has been deleted, only their number is kept.
 
 The same data is in the reports and in the notification:
 
-- the PDF has a **Change** column and a **Resolved Issues** section
-- the Excel workbook has the **Change** and **First seen** columns and a **Resolved Issues** sheet
+- the PDF has a **Change** column and a **Resolved Issues** section; in the Enterprise PDF the compliance detail blocks have the **Change** column too, and each standard ends with a **Resolved** table
+- the Excel workbook has the **Change** and **First seen** columns and a **Resolved Issues** sheet; in the Enterprise workbook the compliance sheets have the same two columns and a **Resolved** table
 - the notification adds a line such as *Since the previous scan: 3 new, 0 worsened, 2 resolved.*
 
 The first scan of a cluster, and the scans stored before this version, have no previous scan to compare with: their **Change** and **First seen** are empty.

@@ -348,6 +348,9 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
         return section;
     }
 
+    protected string ChangeText(IssueChange? change)
+        => change is null or IssueChange.Unchanged ? string.Empty : L[change.Value.ToString()];
+
     protected void AddIssuesSection(Section section, JobResult result)
     {
         AddSectionHeading(section, L["Issues"], L["Active diagnostic issues"]);
@@ -459,7 +462,7 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
             var cell = row.Cells[4];
             cell.AddParagraph(item.Gravity.ToString());
             ApplyGravityShading(cell, item.Gravity);
-            row.Cells[5].AddParagraph(item.Change is null or IssueChange.Unchanged ? string.Empty : L[item.Change.Value.ToString()]);
+            row.Cells[5].AddParagraph(ChangeText(item.Change));
         }
     }
 

@@ -80,6 +80,7 @@ internal static class ChangeHelper
         if (previousId == null) { return null; }
 
         return await db.JobDetails.AsNoTracking()
+                                  .Include(a => a.Compliances)
                                   .Where(a => a.JobResult.Id == previousId && !a.IsIgnoredIssue)
                                   .ToListAsync();
     }

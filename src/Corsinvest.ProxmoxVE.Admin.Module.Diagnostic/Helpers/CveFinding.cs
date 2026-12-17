@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 using System.Text.RegularExpressions;
+using Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Models;
 using Corsinvest.ProxmoxVE.Diagnostic.Api;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Helpers;
@@ -38,6 +39,9 @@ public sealed partial record CveFinding(string Node,
     // TEMP-... is the id the Debian Security Tracker gives to a problem that has no CVE yet.
     [GeneratedRegex(@"CVE-\d{4}-\d{4,}|TEMP-\d+-[0-9A-F]+")]
     private static partial Regex CveIdRegex();
+
+    public IssueChange? Change { get; init; }
+    public DateTime? FirstSeen { get; init; }
 
     [GeneratedRegex(@"^\S+: update from (?<old>\S+) to (?<new>\S+) fixes (?<count>\d+) CVE")]
     private static partial Regex FixedRegex();
