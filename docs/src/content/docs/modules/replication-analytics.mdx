@@ -50,7 +50,9 @@ Why a dedicated view when PVE has its Replication tab?
 - **Overview**: introduction to the module and its dashboard widgets
 - **Replications**: history of the replication runs collected by the scans. The columns are VM ID, start, end, duration, size, status, source and target node, and error; **Task Id** and **Last Run** are hidden and can be added from the column picker. When the list is grouped, the header of each group shows how many rows it has and their total size. On each row, **Show log** opens the log of the run. See [Collecting data](#collecting-data) for the scans and the toolbar actions
 - **Scheduled**: configured replication jobs with schedule, rate limit, last sync and next sync
-- **Trends**: line charts of replication **Size** and **Duration** over time, one line per guest. Choose the **Period**, then the **Node**, then the **VM / CT** to plot. **Period** is a single date range field, limited to the dates for which data exists
+- **Trends**: key numbers of the period (**Replications**, **Failed**, **Total size**, **Average duration**) and three charts: **Size**, **Duration** and **Replications** (successful and failed). Without a choice of **VM / CT** the charts show the totals of the cluster; pick one or more guests to get one line per guest. With more than 8 guests each chart shows the 8 with the highest values and one **Others** line with the average of the rest. **Source** limits everything to the chosen source nodes. Pick the period with the buttons **24 hours**, **7 days**, **30 days**, **90 days** or **Custom** (a date range). Charts zoom and pan together: use the mouse wheel on any chart or drag the strip above them, and **Reset zoom** shows the whole period again. Up to 24 hours every replication is a point; up to 7 days points are grouped by hour, beyond by day. The period opens on **7 days**.
+
+![Trends page of Replication Analytics with the key numbers, the period strip and the Size, Duration and Replications charts](../../../assets/images/screenshots/modules/replication-analytics-trends.png)
 
 ## Collecting data
 

@@ -1,0 +1,27 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+<div class="cv4pve-card" style="height: auto;">
+    <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+        <span class="cv4pve-kpi-badge @(State ?? "info")"><RadzenIcon Icon="@Icon" /></span>
+        <div style="display: flex; flex-direction: column; min-width: 0;">
+            <span class="cv4pve-kpi-section-title" style="margin: 0;">@Title</span>
+            <span class="cv4pve-kpi-value" style="font-size: 1.4rem;">@Value</span>
+            @if (!string.IsNullOrEmpty(Caption))
+            {
+                <span class="cv4pve-kpi-caption">@Caption</span>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Icon { get; set; } = default!;
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public string? Caption { get; set; }
+
+    /// <summary>ok, ko or warn; info when empty.</summary>
+    [Parameter] public string? State { get; set; }
+}

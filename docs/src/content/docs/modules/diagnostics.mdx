@@ -56,6 +56,7 @@ Why scan automatically when you can check things by hand?
 
 - **Overview**: introduction to the module and its dashboard widgets
 - **Scans**: the history of scans. Expand a row to see the scan detail: an **Issues** tab with the detail of each issue, a **CVE** tab <Tag kind="ee" /> with the known vulnerabilities by node and package, and a **Compliance** tab <Tag kind="ee" /> with the findings grouped by standard and control. From this page you also download the report as PDF or Excel and start a new on-demand scan. Both reports open with a cover page: report information and a table of contents. In the PDF the table of contents has page numbers, is clickable and is listed in the bookmarks panel of the viewer
+- **Trends** <Tag kind="ee" />: how the issues change over time. See [Trends](#trends)
 - **Ignored Issues**: the issues hidden from the active results (they are still shown in the report's Ignored section). See [Ignored issues](#ignored-issues)
 
 ## Scans
@@ -127,6 +128,19 @@ The **Compliance** tab of a scan groups its findings by standard and control.
 
 Each check in the `cv4pve-diag` library declares which normative controls it covers, and the Enterprise PDF and Excel reports add one section per standard. The standards covered, the layout of those sections and the limits of the mapping are in [Compliance Reports](../diagnostics-compliance/).
 
+## Trends<Tag kind="ee" />
+
+Key numbers of the period: **Scans**, **Open issues** of the last scan (with how many are critical and warning), **New** and **Resolved** issues, and the age of the **Oldest issue** still open. Four charts:
+
+- **Open issues**: critical, warning and info issues
+- **Changes**: new, worsened, improved and resolved issues
+- **Open issues by context**: one line each for nodes, VMs, containers, storages and the cluster
+- **Age of open issues**: the average and the oldest age of the open issues, from their **First seen** date
+
+**Context** limits everything to the chosen kinds of resource. Pick the period with the buttons **24 hours**, **7 days**, **30 days**, **90 days** or **Custom** (a date range). Charts zoom and pan together: use the mouse wheel on any chart or drag the strip above them, and **Reset zoom** shows the whole period again. Up to 24 hours every scan is a point; up to 7 days points are grouped by hour, beyond by day: open issues and ages come from the last scan of each group, changes add up all its scans. Ignored issues are not counted. The period opens on **7 days**.
+
+![Trends page of Diagnostic with the key numbers and the Open issues, Changes, Open issues by context and Age of open issues charts](../../../assets/images/screenshots/modules/diagnostic-trends.png)
+
 ## Settings
 
 The settings of the module (9 groups, from the general options to the thresholds and the snapshot, backup and CVE checks) are in [Settings](../diagnostics-settings/).
@@ -148,7 +162,7 @@ Assign these to a role under [Security](../../configuration/admin-area/security/
 | Permission | Allows |
 |------------|--------|
 | **Diagnostic** | Open the module and its **Overview** page |
-| **Scans**, **Ignored Issues** | Open the page with that name (one permission per page) |
+| **Scans**, **Ignored Issues**, **Trends** <Tag kind="ee" /> | Open the page with that name (one permission per page) |
 | **Status**, **Check**, **CVE** | Use the dashboard widget with that name (one permission per widget) |
 | **Scan: Scan** | Use the **Scan** button |
 | **Scan: Export** | **Download** the report of a scan |
@@ -161,7 +175,7 @@ The built-in role of the module includes all of them. A custom role has to be gi
 
 The module also follows the cluster permissions (**VM: Read**, **Node: Read** and **Storage: Read**, see [Security](../../configuration/admin-area/security/#permissions)):
 
-- The details of a scan list only the findings of the nodes, guests and storages the user can read. The findings about the cluster itself (users, cluster settings) need **Read** on every VM, node and storage of the cluster. The same holds for the compliance view <Tag kind="ee" />.
+- The details of a scan list only the findings of the nodes, guests and storages the user can read. The findings about the cluster itself (users, cluster settings) need **Read** on every VM, node and storage of the cluster. The same holds for the compliance view <Tag kind="ee" /> and for **Trends** <Tag kind="ee" />.
 - The counts of the **Scans** grid, the report download, **Scan**, deleting a scan, **Ignore Issue** and the **Ignored Issues** page need **Read** on the whole cluster: an ignored issue hides the finding to every user. Without it **Delete** of a scan is disabled, and the **Delete** key says why.
 - The widgets and the **Overview** count all the findings of a cluster: they are shown only on the clusters where the user can read every VM, node and storage.
 

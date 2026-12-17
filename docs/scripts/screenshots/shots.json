@@ -424,6 +424,19 @@
       "clip": ["text=Last 30 days by status", "button:has-text('Hide chart')", ".rz-data-row >> nth=5"]
     },
     {
+      "id": "backup-analytics-trends",
+      "file": "modules/backup-analytics-trends.png",
+      "url": "/module/cvtest/backup-analytics/trends",
+      "viewport": { "width": 1440, "height": 1500 },
+      "actions": [
+        { "waitFor": ".cv4pve-trends-grid .rz-chart" },
+        { "waitFor": "text=Average speed" },
+        { "wait": 2500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-toolbar >> nth=0", ".cv4pve-trends-grid"]
+    },
+    {
       "id": "replication-analytics-replications",
       "file": "modules/replication-analytics-replications.png",
       "url": "/module/cvtest/replication-analytics/replications",
@@ -446,6 +459,19 @@
         { "wait": 2000 }
       ],
       "clip": ["text=Last 30 days by status", "button:has-text('Hide chart')", ".rz-data-row >> nth=5"]
+    },
+    {
+      "id": "replication-analytics-trends",
+      "file": "modules/replication-analytics-trends.png",
+      "url": "/module/cvtest/replication-analytics/trends",
+      "viewport": { "width": 1440, "height": 1500 },
+      "actions": [
+        { "waitFor": ".cv4pve-trends-grid .rz-chart" },
+        { "waitFor": "text=Average duration" },
+        { "wait": 2500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-toolbar >> nth=0", ".cv4pve-trends-grid"]
     },
     {
       "id": "diagnostic-scan",
@@ -471,6 +497,29 @@
       ],
       "padding": 8,
       "clip": ["button:has-text('Backup')", ".rz-data-row >> visible=true >> nth=-1"]
+    },
+    {
+      "id": "node-protect-trends",
+      "edition": "ee",
+      "file": "modules/node-protect-trends.png",
+      "url": "/module/cvtest/node-protect/trends",
+      "viewport": { "width": 1440, "height": 1500 },
+      "actions": [
+        { "waitFor": ".cv4pve-trends-grid .rz-chart" },
+        { "waitFor": "text=Changed files" },
+        { "wait": 2500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-toolbar >> nth=0", ".cv4pve-trends-grid"]
+    },
+    {
+      "id": "bots-widgets",
+      "edition": "ee",
+      "file": "modules/bots-widgets.png",
+      "url": "/module/cvtest/bots",
+      "actions": [{ "waitFor": ".rz-tile-layout" }, { "wait": 3000 }],
+      "padding": 8,
+      "clip": [".rz-tile-layout"]
     },
     {
       "id": "system-report-new",
@@ -647,6 +696,20 @@
       ]
     },
     {
+      "id": "autosnap-trends",
+      "edition": "ee",
+      "file": "modules/autosnap-trends.png",
+      "url": "/module/cvtest/autosnap/trends",
+      "viewport": { "width": 1440, "height": 1500 },
+      "actions": [
+        { "waitFor": ".cv4pve-trends-grid .rz-chart" },
+        { "waitFor": "text=Success rate" },
+        { "wait": 2500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-toolbar >> nth=0", ".cv4pve-trends-grid"]
+    },
+    {
       "id": "workflow-designer",
       "edition": "ee",
       "file": "modules/workflow-designer.png",
@@ -685,6 +748,15 @@
       "padding": 0
     },
     {
+      "id": "workflow-widgets",
+      "edition": "ee",
+      "file": "modules/workflow-widgets.png",
+      "url": "/module/cvtest/workflow",
+      "actions": [{ "waitFor": ".rz-tile-layout" }, { "wait": 3000 }],
+      "padding": 8,
+      "clip": [".rz-tile-layout"]
+    },
+    {
       "id": "diagnostic-compliance",
       "edition": "ee",
       "file": "modules/diagnostic-compliance.png",
@@ -711,6 +783,20 @@
       ],
       "padding": 8,
       "clip": [".rz-expanded-row-content .rz-tabview-nav", ".rz-expanded-row-content .rz-data-row >> visible=true >> nth=-1"]
+    },
+    {
+      "id": "diagnostic-trends",
+      "edition": "ee",
+      "file": "modules/diagnostic-trends.png",
+      "url": "/module/cvtest/diagnostic/trends",
+      "viewport": { "width": 1440, "height": 1500 },
+      "actions": [
+        { "waitFor": ".cv4pve-trends-grid .rz-chart" },
+        { "waitFor": "text=Oldest issue" },
+        { "wait": 2500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-toolbar >> nth=0", ".cv4pve-trends-grid"]
     },
     {
       "id": "portal-users",
@@ -765,6 +851,22 @@
       "expect": [{ "selector": ".rz-dialog-side input[name=Name]", "value": "UPS Rack A" }],
       "clip": [".rz-dialog-side"],
       "padding": 0
+    },
+    {
+      "id": "ups-trends",
+      "edition": "ee",
+      "file": "modules/ups-trends.png",
+      "url": "/module/cvtest/ups-monitor/trends",
+      "viewport": { "width": 1440, "height": 1500 },
+      "actions": [
+        { "waitFor": ".cv4pve-trends-grid .rz-chart" },
+        { "waitFor": "text=Minimum battery" },
+        { "click": ".rz-toolbar button:has-text('7 days')" },
+        { "wait": 3000 },
+        { "wait": 2500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-toolbar >> nth=0", ".cv4pve-trends-grid"]
     },
     {
       "id": "vm-performance-status",

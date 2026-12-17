@@ -3,105 +3,77 @@
  * SPDX-License-Identifier: AGPL-3.0-only
 *@
 @inherits AdminComponentBase
-@using Humanizer
 
-<RadzenPanel>
-    <RadzenStack Orientation="Orientation.Vertical">
-        @if (MinDate.HasValue && MaxDate.HasValue)
-        {
-            <RadzenStack Orientation="Orientation.Horizontal">
-                <RadzenFormField Text="@L["Period"]" AllowFloatingLabel="false" Style="min-width: 280px;">
-                    <RadzenDateRangePicker @bind-Value="Range"
-                                           @bind-Value:after="LoadSourcesAsync"
-                                           AllowClear="true"
-                                           Min="MinDate.Value.Date"
-                                           Max="MaxDate.Value"
-                                           ShowCalendarWeek="true"
-                                           DateFormat="d" />
-                </RadzenFormField>
+<TrendsView RangeChanged="@OnRangeChangedAsync" HasData="@Jobs.Any()" Loading="@Loading" NavigatorData="@NavigatorData">
+    <Filters>
+        <RadzenLabel Text="@L["Source"]" Component="Source" class="rz-ms-2 rz-me-1" />
+        <RadzenDropDown @bind-Value="@SelectedSources"
+                        @bind-Value:after="OnSourcesChanged"
+                        Data="@Sources"
+                        Multiple="true"
+                        AllowClear="true"
+                        AllowFiltering="true"
+                        Placeholder="@L["All"]"
+                        Name="Source"
+                        InputSize="InputSize.Small"
+                        MaxSelectedLabels="2"
+                        Style="width: 14rem;" />
 
-                <RadzenFormField Text="@L["Node"]" AllowFloatingLabel="false">
-                    <Start>
-                        <RadzenIcon Icon="@PveAdminUIHelper.Icons.Node" />
-                    </Start>
+        <RadzenLabel Text="@L["VM / CT"]" Component="VMCT" class="rz-ms-2 rz-me-1" />
+        <RadzenDropDown @bind-Value="@SelectedVmIds"
+                        @bind-Value:after="BuildSeries"
+                        Data="@VmIds"
+                        Multiple="true"
+                        AllowClear="true"
+                        AllowFiltering="true"
+                        Placeholder="@L["Cluster totals"]"
+                        Name="VMCT"
+                        InputSize="InputSize.Small"
+                        MaxSelectedLabels="2"
+                        Style="width: 14rem;" />
+    </Filters>
+
+    <Kpis>
+        <TrendKpi Icon="sync_alt" Title="@L["Replications"]" Value="@Filtered.Count().ToString()" />
+        <TrendKpi Icon="error" Title="@L["Failed"]" Value="@Filtered.Count(a => !a.Status).ToString()" State="@(Filtered.Any(a => !a.Status) ? "ko" : "ok")" />
+        <TrendKpi Icon="@PveAdminUIHelper.Icons.Storage" Title="@L["Total size"]" Value="@FormatHelper.FromBytes(Filtered.Sum(a => a.Size))" />
+        <TrendKpi Icon="timer" Title="@L["Average duration"]" Value="@FormatDuration(Filtered.Any() ? Filtered.Average(a => a.Duration) : 0)" />
+    </Kpis>
+
+    <ChildContent>
+        <TrendChart Title="@L["Size"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatHelper.FromBytes((double)value))">
+            @foreach (var serie in Top(a => a.Size))
+            {
+                <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Size)">
                     <ChildContent>
-                        <RadzenDropDown @bind-Value="@SelectedSource"
-                                        @bind-Value:after="LoadVmIdsAsync"
-                                        Data="@Sources"
-                                        AllowClear="true"
-                                        AllowFiltering="true"
-                                        Disabled="!End.HasValue" />
+                        <RadzenMarkers MarkerType="MarkerType.Circle" Visible="@(serie.Points.Count <= 40)" />
                     </ChildContent>
-                </RadzenFormField>
+                    <TooltipTemplate>
+                        <div><strong>@Range.FormatDate(context.Date)</strong></div>
+                        <div>@serie.Title: @FormatHelper.FromBytes(context.Size)</div>
+                    </TooltipTemplate>
+                </RadzenLineSeries>
+            }
+        </TrendChart>
 
-                <RadzenFormField Text="@L["VM / CT"]" AllowFloatingLabel="false">
-                    <Start>
-                        <RadzenIcon Icon="computer" />
-                    </Start>
+        <TrendChart Title="@L["Duration"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatDurationShort((double)value))">
+            @foreach (var serie in Top(a => a.Duration))
+            {
+                <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Duration)">
                     <ChildContent>
-                        <RadzenDropDown @bind-Value="@SelectedVmIds"
-                                        @bind-Value:after="LoadDataAsync"
-                                        Data="@VmIds"
-                                        Multiple="true"
-                                        AllowClear="true"
-                                        AllowFiltering="true"
-                                        MaxSelectedLabels="99"
-                                        Chips="true"
-                                        Disabled="SelectedSource == null || !SelectedSource.Any()" />
+                        <RadzenMarkers MarkerType="MarkerType.Circle" Visible="@(serie.Points.Count <= 40)" />
                     </ChildContent>
-                </RadzenFormField>
-            </RadzenStack>
+                    <TooltipTemplate>
+                        <div><strong>@Range.FormatDate(context.Date)</strong></div>
+                        <div>@serie.Title: @FormatDuration(context.Duration)</div>
+                    </TooltipTemplate>
+                </RadzenLineSeries>
+            }
+        </TrendChart>
 
-
-            <RadzenChart AllowZoom="true" AllowPan="true">
-                @foreach (var item in Items.GroupBy(a => a.VmId))
-                {
-                    <RadzenLineSeries Smooth="true"
-                                      Data="@item"
-                                      ValueProperty="@nameof(Data.Size)"
-                                      CategoryProperty="@nameof(Data.Start)"
-                                      Title="@item.Key"
-                                      LineType="LineType.Solid">
-                        <ChildContent>
-                            <RadzenMarkers Visible="true" MarkerType="MarkerType.Circle" />
-                        </ChildContent>
-                    </RadzenLineSeries>
-                }
-
-                <RadzenLegend Position="LegendPosition.Top" />
-                <RadzenCategoryAxis FormatString="{0:G}" LabelRotation="-10" />
-                <RadzenValueAxis Formatter="@(value => FormatHelper.FromBytes((double)value))">
-                    <RadzenGridLines Visible="true" />
-                    <RadzenAxisTitle Text="@L["Size"]" />
-                </RadzenValueAxis>
-            </RadzenChart>
-
-            <RadzenChart AllowZoom="true" AllowPan="true">
-                <RadzenChartTooltipOptions Shared="true" />
-
-                @foreach (var item in Items.GroupBy(a => a.VmId))
-                {
-                    <RadzenLineSeries Smooth="true"
-                                      Data="@item"
-                                      ValueProperty="@nameof(Data.Duration)"
-                                      CategoryProperty="@nameof(Data.Start)"
-                                      Title="@item.Key"
-                                      LineType="LineType.Solid">
-                        <RadzenMarkers Visible="true" MarkerType="MarkerType.Circle" />
-                    </RadzenLineSeries>
-                }
-
-                <RadzenLegend Position="LegendPosition.Top" />
-                <RadzenCategoryAxis FormatString="{0:G}" LabelRotation="-10" />
-                <RadzenValueAxis Formatter="@(value => TimeSpan.FromSeconds((double)value).Humanize(2))">
-                    <RadzenGridLines Visible="true" />
-                    <RadzenAxisTitle Text="@L["Duration"]" />
-                </RadzenValueAxis>
-            </RadzenChart>
-        }
-        else
-        {
-            <RadzenAlert AllowClose="false" Text="@L["No data available to display."]" />
-        }
-    </RadzenStack>
-</RadzenPanel>
+        <TrendChart Title="@L["Replications"]" ValueMin="0">
+            <RadzenStackedColumnSeries Data="@Counts" Title="@L["Success"]" CategoryProperty="@nameof(CountPoint.Date)" ValueProperty="@nameof(CountPoint.Ok)" Fill="var(--rz-success)" />
+            <RadzenStackedColumnSeries Data="@Counts" Title="@L["Failed"]" CategoryProperty="@nameof(CountPoint.Date)" ValueProperty="@nameof(CountPoint.Failed)" Fill="var(--rz-danger)" />
+        </TrendChart>
+    </ChildContent>
+</TrendsView>
