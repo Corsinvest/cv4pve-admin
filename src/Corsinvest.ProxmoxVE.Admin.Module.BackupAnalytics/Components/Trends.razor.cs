@@ -18,9 +18,9 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory,
     private List<Job> Jobs { get; set; } = [];
     private IEnumerable<Job> Filtered { get; set; } = [];
     private IEnumerable<StorageBackup> Storages { get; set; } = [];
-    private IList<StorageBackup> SelectedStorages { get; set; } = [];
+    private IList<StorageBackup> SelectedStorages { get; set => field = value ?? []; } = [];
     private IEnumerable<string> VmIds { get; set; } = [];
-    private IList<string> SelectedVmIds { get; set; } = [];
+    private IList<string> SelectedVmIds { get; set => field = value ?? []; } = [];
     private List<Serie> Series { get; set; } = [];
     private List<CountPoint> Counts { get; set; } = [];
     private List<TrendsPoint> NavigatorData { get; set; } = [];
@@ -33,7 +33,7 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory,
 
     private record Job(string VmId, string Node, string Storage, DateTime Start, bool Status, double Size, double Duration, double Speed);
     private record Point(DateTime Date, double Size, double Speed, double Duration);
-    private record Serie(string Title, List<Point> Points);
+    private record Serie(string Title, string Name, List<Point> Points);
     private record CountPoint(DateTime Date, int Ok, int Failed);
 
     private static string FormatDuration(double seconds) => TimeSpan.FromSeconds(seconds).Humanize(2, minUnit: TimeUnit.Second);
@@ -102,6 +102,15 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory,
         BuildSeries();
     }
 
+    private IReadOnlyList<Serie> Top(Func<Point, double> value)
+        => TrendSeries.Top(Series,
+                           a => a.Points.Average(value),
+                           rest => new(L["Others"], L["Others"],
+                                       [.. rest.SelectMany(a => a.Points)
+                                               .GroupBy(a => a.Date)
+                                               .OrderBy(a => a.Key)
+                                               .Select(a => new Point(a.Key, a.Average(b => b.Size), a.Average(b => b.Speed), a.Average(b => b.Duration)))]));
+
     private void BuildSeries()
     {
         var jobs = SelectedStorages.Any()
@@ -113,7 +122,8 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory,
             jobs = jobs.Where(a => SelectedVmIds.Contains(a.VmId));
             Series = [.. jobs.GroupBy(a => a.VmId)
                              .OrderBy(a => a.Key.Length).ThenBy(a => a.Key)
-                             .Select(vm => new Serie(VmNames.GetValueOrDefault(vm.Key, vm.Key),
+                             .Select(vm => new Serie(vm.Key,
+                                                     VmNames.GetValueOrDefault(vm.Key, vm.Key),
                                                      [.. vm.GroupBy(a => Range.ToBucket(a.Start))
                                                            .OrderBy(a => a.Key)
                                                            .Select(a => new Point(a.Key,
@@ -124,7 +134,7 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory,
         else
         {
             // Without a choice of VM the charts show the totals of the cluster
-            Series = [new(L["Cluster"],
+            Series = [new(L["Cluster"], L["Cluster"],
                           [.. jobs.GroupBy(a => Range.ToBucket(a.Start))
                                   .OrderBy(a => a.Key)
                                   .Select(a => new Point(a.Key,

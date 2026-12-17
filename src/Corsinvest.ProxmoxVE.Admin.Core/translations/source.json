@@ -1897,5 +1897,7 @@
   "Back to the list": "",
   "All jobs": "",
   "Runs": "",
-  "Success rate": ""
+  "Success rate": "",
+  "{0} of {1} shown, the others averaged in Others": "",
+  "Others": ""
 }

@@ -43,8 +43,8 @@
     </Kpis>
 
     <ChildContent>
-        <TrendChart Title="@L["Size"]" ValueFormatter="@(value => FormatHelper.FromBytes((double)value))">
-            @foreach (var serie in Series)
+        <TrendChart Title="@L["Size"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatHelper.FromBytes((double)value))">
+            @foreach (var serie in Top(a => a.Size))
             {
                 <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Size)">
                     <ChildContent>
@@ -52,14 +52,14 @@
                     </ChildContent>
                     <TooltipTemplate>
                         <div><strong>@Range.FormatDate(context.Date)</strong></div>
-                        <div>@serie.Title: @FormatHelper.FromBytes(context.Size)</div>
+                        <div>@serie.Name: @FormatHelper.FromBytes(context.Size)</div>
                     </TooltipTemplate>
                 </RadzenLineSeries>
             }
         </TrendChart>
 
-        <TrendChart Title="@L["Speed"]" ValueFormatter="@(value => FormatSpeed((double)value))">
-            @foreach (var serie in Series)
+        <TrendChart Title="@L["Speed"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatSpeed((double)value))">
+            @foreach (var serie in Top(a => a.Speed))
             {
                 <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Speed)">
                     <ChildContent>
@@ -67,14 +67,14 @@
                     </ChildContent>
                     <TooltipTemplate>
                         <div><strong>@Range.FormatDate(context.Date)</strong></div>
-                        <div>@serie.Title: @FormatSpeed(context.Speed)</div>
+                        <div>@serie.Name: @FormatSpeed(context.Speed)</div>
                     </TooltipTemplate>
                 </RadzenLineSeries>
             }
         </TrendChart>
 
-        <TrendChart Title="@L["Duration"]" ValueFormatter="@(value => FormatDurationShort((double)value))">
-            @foreach (var serie in Series)
+        <TrendChart Title="@L["Duration"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatDurationShort((double)value))">
+            @foreach (var serie in Top(a => a.Duration))
             {
                 <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Duration)">
                     <ChildContent>
@@ -82,7 +82,7 @@
                     </ChildContent>
                     <TooltipTemplate>
                         <div><strong>@Range.FormatDate(context.Date)</strong></div>
-                        <div>@serie.Title: @FormatDuration(context.Duration)</div>
+                        <div>@serie.Name: @FormatDuration(context.Duration)</div>
                     </TooltipTemplate>
                 </RadzenLineSeries>
             }

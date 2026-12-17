@@ -16,9 +16,9 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory)
     private List<Job> Jobs { get; set; } = [];
     private IEnumerable<Job> Filtered { get; set; } = [];
     private IEnumerable<string> Sources { get; set; } = [];
-    private IList<string> SelectedSources { get; set; } = [];
+    private IList<string> SelectedSources { get; set => field = value ?? []; } = [];
     private IEnumerable<string> VmIds { get; set; } = [];
-    private IList<string> SelectedVmIds { get; set; } = [];
+    private IList<string> SelectedVmIds { get; set => field = value ?? []; } = [];
     private List<Serie> Series { get; set; } = [];
     private List<CountPoint> Counts { get; set; } = [];
     private List<TrendsPoint> NavigatorData { get; set; } = [];
@@ -71,6 +71,15 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory)
         SelectedVmIds = [.. SelectedVmIds.Where(a => VmIds.Contains(a))];
         BuildSeries();
     }
+
+    private IReadOnlyList<Serie> Top(Func<Point, double> value)
+        => TrendSeries.Top(Series,
+                           a => a.Points.Average(value),
+                           rest => new(L["Others"],
+                                       [.. rest.SelectMany(a => a.Points)
+                                               .GroupBy(a => a.Date)
+                                               .OrderBy(a => a.Key)
+                                               .Select(a => new Point(a.Key, a.Average(b => b.Size), a.Average(b => b.Duration)))]));
 
     private void BuildSeries()
     {

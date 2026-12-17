@@ -5,7 +5,13 @@
 @inherits AdminComponentBase
 
 <div class="cv4pve-card" style="height: auto;">
-    <span class="cv4pve-kpi-section-title">@Title</span>
+    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
+        <span class="cv4pve-kpi-section-title">@Title</span>
+        @if (SeriesCount > TrendSeries.MaxLines)
+        {
+            <RadzenText TextStyle="TextStyle.Caption" class="rz-color-base-500">@L["{0} of {1} shown, the others averaged in Others", TrendSeries.MaxLines, SeriesCount]</RadzenText>
+        }
+    </RadzenStack>
     <RadzenChart SyncGroup="@View.SyncGroup"
                  AllowZoom="true"
                  AllowPan="true"
@@ -16,7 +22,7 @@
                  ViewEndChanged="@View.SetViewEnd"
                  Style="height: 260px;">
         @ChildContent
-        <RadzenLegend Position="LegendPosition.Top" Visible="@ShowLegend" />
+        <RadzenLegend Position="LegendPosition.Bottom" Visible="@ShowLegend" />
         <RadzenCategoryAxis Min="@View.Range.From" Max="@View.Range.To" Formatter="@View.Range.FormatAxis">
             <RadzenAxisCrosshair Visible="true" />
         </RadzenCategoryAxis>
@@ -34,4 +40,5 @@
     [Parameter] public object? ValueMin { get; set; }
     [Parameter] public object? ValueMax { get; set; }
     [Parameter] public bool ShowLegend { get; set; } = true;
+    [Parameter] public int SeriesCount { get; set; }
 }

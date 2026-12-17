@@ -41,8 +41,8 @@
     </Kpis>
 
     <ChildContent>
-        <TrendChart Title="@L["Size"]" ValueFormatter="@(value => FormatHelper.FromBytes((double)value))">
-            @foreach (var serie in Series)
+        <TrendChart Title="@L["Size"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatHelper.FromBytes((double)value))">
+            @foreach (var serie in Top(a => a.Size))
             {
                 <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Size)">
                     <ChildContent>
@@ -56,8 +56,8 @@
             }
         </TrendChart>
 
-        <TrendChart Title="@L["Duration"]" ValueFormatter="@(value => FormatDurationShort((double)value))">
-            @foreach (var serie in Series)
+        <TrendChart Title="@L["Duration"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatDurationShort((double)value))">
+            @foreach (var serie in Top(a => a.Duration))
             {
                 <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Duration)">
                     <ChildContent>
