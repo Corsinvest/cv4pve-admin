@@ -11,6 +11,7 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
     private readonly ILogger _logger = logger;
 
     private List<BotData> BotDatas { get; } = [];
+    private Dictionary<string, string> StartErrors { get; } = [];
 
     private class BotData : IClusterName
     {
@@ -29,6 +30,8 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
     public DateTime? GetLastUpdate(string clusterName) => BotDatas.FromClusterName(clusterName)?.LastUpdate;
     public IReadOnlyDictionary<long, string> GetChats(string clusterName) => BotDatas.FromClusterName(clusterName)?.BotManager.Chats ?? new Dictionary<long, string>();
     public StringWriterEvent? GetLog(string clusterName) => BotDatas.FromClusterName(clusterName)?.Log;
+    public bool IsRunning(string clusterName) => BotDatas.FromClusterName(clusterName) != null;
+    public string? GetStartError(string clusterName) => StartErrors.GetValueOrDefault(clusterName);
 
     public async Task RestartAsync()
     {
@@ -40,6 +43,7 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
     {
         using var scope = scopeFactory.CreateScope();
         scope.GetLoggerFactory();
+        StartErrors.Clear();
 
         foreach (var item in scope.GetAdminService())
         {
@@ -68,7 +72,11 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
                     botData.Log.WriteLine($"Started bot in cluster {clusterName}...");
                     BotDatas.Add(botData);
                 }
-                catch (Exception ex) { _logger.LogError(ex, ex.Message); }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, ex.Message);
+                    StartErrors[clusterName] = ex.Message;
+                }
             }
         }
 

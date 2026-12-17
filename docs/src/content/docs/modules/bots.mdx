@@ -99,6 +99,14 @@ The bot talks to Proxmox VE through the connection configured for the cluster in
 - The log and the list of connected chats are kept in memory: they start empty when the application or the bot restarts.
 - Saving the settings of a cluster restarts the bots of every cluster: the log and the chats of all of them start empty again.
 
+## Widgets
+
+| Widget | Content |
+|--------|---------|
+| **Status** | Telegram bots that did not start, with the error (for example a wrong token) |
+
+The widget covers the clusters where the module and **Telegram** are enabled. When the bots run, it shows the time of the last activity. It shows "Module not configured!" when no cluster has Telegram enabled.
+
 ## Settings
 
 **Enabled**

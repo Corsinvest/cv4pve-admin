@@ -41,6 +41,17 @@ public class Module : ModuleBase
             Render = NavBar.ToList()[0].Render
         };
 
+        Widgets =
+        [
+            new(this, "Status")
+            {
+                Description = "Bot Status",
+                RenderInfo = new(typeof(Components.Widgets.BotStatus)),
+                Width = 3,
+                Height = 5
+            }
+        ];
+
         Roles = [new([Permissions.Chat.SendMessage])];
     }
 
