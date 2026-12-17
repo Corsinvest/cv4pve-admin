@@ -8,7 +8,7 @@ using Corsinvest.ProxmoxVE.Admin.Module.Bots.Telegram;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Bots.Components.Widgets;
 
-public partial class BotStatus(IAdminService adminService,
+public class BotStatus(IAdminService adminService,
                             ISettingsService settingsService,
                             IEnumerable<IHostedService> hostedServices) : WidgetThumbDetailsBase<object>(adminService, settingsService)
 {
