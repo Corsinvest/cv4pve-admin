@@ -18,14 +18,14 @@ After the standard issues section, the Enterprise PDF report has **one section p
 
 - A compact **disclaimer** at the top. It is in every section, so any single page extracted in isolation still carries the audit-scope notice.
 - A **summary table** with one row per control: `Control` · `Title` · `Critical` · `Warning` · `Info` · `Ok` · `Status`. The numeric columns count the findings mapped to that control, by gravity. `Status` summarises the worst gravity present: `Fail` for any Critical, `Warning` if no Critical, `Info` if only Info, `Pass` if only Ok results.
-- A **detail block** for each control, listing the underlying findings with `Code`, `Context`, `Resource`, `Description`, `Status`, the most severe first.
+- A **detail block** for each control, listing the underlying findings with `Code`, `Context`, `Resource`, `Description`, `Status`, `Change`, the most severe first. `Change` tells whether the finding is new, worse or better than in the previous scan: see [Changes between scans](../diagnostics/#changes-between-scans).
 
 ## Excel report
 
 Excel exports get **one extra sheet per standard** with two tables:
 
 - `Summary`: one row per control, identical to the PDF summary
-- `Details`: one row per finding × control mapping, flattened for filtering and pivoting, ordered by control and then the most severe first
+- `Details`: one row per finding × control mapping, flattened for filtering and pivoting, ordered by control and then the most severe first, with the `Change` and `First seen` columns
 
 Each sheet starts with the same disclaimer note.
 

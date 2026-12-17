@@ -51,15 +51,6 @@ public partial class Detail(IDbContextFactory<ModuleDbContext> dbContextFactory,
         }
     }
 
-    private static BadgeStyle GetChangeStyle(IssueChange change)
-        => change switch
-        {
-            IssueChange.New => BadgeStyle.Danger,
-            IssueChange.Worsened => BadgeStyle.Warning,
-            IssueChange.Improved => BadgeStyle.Success,
-            _ => BadgeStyle.Light
-        };
-
     //private static string GetColor(Group group)
     //{
     //    var color = group.Data.Key switch

@@ -53,13 +53,8 @@
         <RadzenDataGridColumn Property="@nameof(JobDetail.Context)" Title="@L["Context"]" Width="120px" OrderIndex="4" SortOrder="SortOrder.Ascending" />
         <RadzenDataGridColumn Property="@nameof(JobDetail.SubContext)" Title="@L["SubContext"]" Width="150px" OrderIndex="5" SortOrder="SortOrder.Ascending" />
         <RadzenDataGridColumn Property="@nameof(JobDetail.Description)" Title="@L["Description"]" OrderIndex="6" SortOrder="SortOrder.Ascending" MinWidth="250px" />
-        <RadzenDataGridColumn Property="@nameof(JobDetail.Change)" Title="@L["Change"]" Width="110px" FilterMode="FilterMode.CheckBoxList">
-            <Template Context="ctx">
-                @if (ctx.Change is { } change && change != IssueChange.Unchanged)
-                {
-                    <RadzenBadge Text="@L[change.ToString()]" BadgeStyle="@GetChangeStyle(change)" IsPill="true" />
-                }
-            </Template>
+        <RadzenDataGridColumn Property="@nameof(JobDetail.Change)" Title="@L["Change"]" Width="120px" FilterMode="FilterMode.CheckBoxList">
+            <Template Context="ctx"><ChangeBadge Change="@ctx.Change" /></Template>
         </RadzenDataGridColumn>
         <RadzenDataGridColumn Property="@nameof(JobDetail.FirstSeen)" Title="@L["First seen"]" Width="140px" FormatString="{0:g}" />
 
