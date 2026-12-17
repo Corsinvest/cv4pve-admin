@@ -45,9 +45,9 @@ public class Module : ModuleBase
         [
             new(this, "Status")
             {
-                Description = "Bot Status",
+                Description = "Telegram bot state, connected chats, last message and start time",
                 RenderInfo = new(typeof(Components.Widgets.BotStatus)),
-                Width = 3,
+                Width = 4,
                 Height = 5
             }
         ];

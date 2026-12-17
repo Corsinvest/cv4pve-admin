@@ -64,7 +64,12 @@ Workflows belong to the cluster selected in the cluster picker. Definitions and 
 
 | Widget | Content |
 |--------|---------|
+| **Status** | Last run with its outcome, workflows (published / drafts), runs in progress, runs of today (succeeded / failed) and the last error |
+| **Recent Runs** | The last 10 runs of the last 30 days, with status and start; the duration appears when you point at the line |
+| **Daily Runs** | Succeeded and failed runs per day, last 30 days |
 | **Check** | Runs ended with an error or with incidents in the last days, grouped by workflow |
+
+A run counts as failed when it ends with an error or has incidents. Cancelled runs and runs in progress are not counted in **Daily Runs**. In **Status** and **Recent Runs** each run opens its detail in **History**.
 
 The **Check** widget has one widget setting, **Days to analyze** (default 7). Each line opens the run in **History** when there is one run, or the **History** list when there are more. It shows "No workflow defined" when the cluster has no workflow.
 

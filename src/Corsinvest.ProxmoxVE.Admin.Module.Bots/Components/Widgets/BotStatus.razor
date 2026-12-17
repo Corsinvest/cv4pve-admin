@@ -1,0 +1,78 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using Corsinvest.ProxmoxVE.Admin.Core.Modularity
+@inherits AdminComponentBase
+@implements IModuleWidget<object>
+
+<div class="cv4pve-kpi" style="justify-content: center; gap: 1rem; overflow: auto;">
+    @if (Items.Count == 0)
+    {
+        <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+            <span class="cv4pve-kpi-badge neutral"><RadzenIcon Icon="block" /></span>
+            <div style="display: flex; flex-direction: column; min-width: 0;">
+                <span class="cv4pve-kpi-value">@L["Not configured"]</span>
+                <span class="cv4pve-kpi-caption">@L["Telegram bot"]</span>
+            </div>
+        </div>
+    }
+    else if (Items.Count == 1)
+    {
+        var item = Items[0];
+        <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+            <span class="cv4pve-kpi-badge @(item.Info.Running ? "ok" : "ko")">
+                <RadzenIcon Icon="@(item.Info.Running ? "check_circle" : "error")" />
+            </span>
+            <div style="display: flex; flex-direction: column; min-width: 0;">
+                <span class="cv4pve-kpi-value" style="@($"color: var(--rz-{(item.Info.Running ? "success" : "danger")});")">
+                    @(item.Info.Running ? L["Running"] : L["Error"])
+                </span>
+                <span class="cv4pve-kpi-caption" title="@item.Info.Error" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    @(item.Info.Running ? $"@{item.Info.Username}" : item.Info.Error ?? L["Not running"])
+                </span>
+            </div>
+        </div>
+
+        <div class="cv4pve-kpi-list">
+            <div class="cv4pve-kpi-row" title="@L["Connected / Allowed"]">
+                <RadzenIcon Icon="forum" />
+                <span>@L["Chats"]</span>
+                <span class="cv4pve-kpi-row-count">@item.Info.Chats / @(item.AllowedChats == 0 ? L["Any"] : item.AllowedChats)</span>
+            </div>
+            <div class="cv4pve-kpi-row" title="@item.Info.LastText">
+                <RadzenIcon Icon="chat" />
+                <span style="white-space: nowrap;">@L["Last message"]</span>
+                <span class="cv4pve-kpi-row-count" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    @(item.Info.LastMessageAt.HasValue
+                        ? $"{item.Info.LastUser} · {item.Info.LastMessageAt.Value:MM-dd HH:mm}"
+                        : L["Never"])
+                </span>
+            </div>
+            <div class="cv4pve-kpi-row">
+                <RadzenIcon Icon="schedule" />
+                <span style="white-space: nowrap;">@L["Started at"]</span>
+                <span class="cv4pve-kpi-row-count" style="white-space: nowrap;">@(item.Info.StartedAt?.ToString("MM-dd HH:mm") ?? "-")</span>
+            </div>
+        </div>
+        <a class="cv4pve-kpi-footer" href="@item.Url">@L["Open Telegram"]</a>
+    }
+    else
+    {
+        <div class="cv4pve-kpi-list">
+            @foreach (var item in Items)
+            {
+                <div class="cv4pve-kpi-row">
+                    <RadzenIcon Icon="@(item.Info.Running ? "check_circle" : "error")"
+                                class="@(item.Info.Running ? "rz-color-success" : "rz-color-danger")" />
+                    <a href="@item.Url" title="@item.Info.Error">@item.ClusterName</a>
+                    <span class="cv4pve-kpi-row-count" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        @(item.Info.Running
+                            ? (item.Info.LastMessageAt.HasValue ? $"{item.Info.LastUser} · {item.Info.LastMessageAt.Value:MM-dd HH:mm}" : L["No messages"])
+                            : item.Info.Error ?? L["Not running"])
+                    </span>
+                </div>
+            }
+        </div>
+    }
+</div>

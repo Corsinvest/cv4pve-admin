@@ -2,11 +2,12 @@
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+using System.Text.RegularExpressions;
 using Corsinvest.ProxmoxVE.TelegramBot.Api;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Bots.Telegram;
 
-public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory scopeFactory) : BackgroundService
+public partial class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory scopeFactory) : BackgroundService
 {
     private readonly ILogger _logger = logger;
 
@@ -19,7 +20,25 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
         public StringWriterEvent Log { get; set; } = default!;
         public string ClusterName { get; set; } = default!;
         public DateTime LastUpdate { get; set; }
+        public DateTime StartedAt { get; set; }
+        public string? Error { get; set; }
+        public string? LastUser { get; set; }
+        public string? LastText { get; set; }
+        public DateTime? LastMessageAt { get; set; }
     }
+
+    public record BotInfo(bool Running,
+                          string? Error,
+                          string? Username,
+                          int Chats,
+                          DateTime? StartedAt,
+                          string? LastUser,
+                          string? LastText,
+                          DateTime? LastMessageAt);
+
+    // The line the bot writes for each message received: "... User: 'name' - ... => 'text'"
+    [GeneratedRegex(@"Chat Id: '-?\d+' User: '(?<user>[^']*)'.*?(=> '(?<text>.*)')?$")]
+    private static partial Regex MessageLineRegex();
 
     public async Task SendMessageAsync(string clusterName, long chatId, string message)
     {
@@ -30,8 +49,20 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
     public DateTime? GetLastUpdate(string clusterName) => BotDatas.FromClusterName(clusterName)?.LastUpdate;
     public IReadOnlyDictionary<long, string> GetChats(string clusterName) => BotDatas.FromClusterName(clusterName)?.BotManager.Chats ?? new Dictionary<long, string>();
     public StringWriterEvent? GetLog(string clusterName) => BotDatas.FromClusterName(clusterName)?.Log;
-    public bool IsRunning(string clusterName) => BotDatas.FromClusterName(clusterName) != null;
-    public string? GetStartError(string clusterName) => StartErrors.GetValueOrDefault(clusterName);
+    public BotInfo GetInfo(string clusterName)
+    {
+        var botData = BotDatas.FromClusterName(clusterName);
+        if (botData == null) { return new(false, StartErrors.GetValueOrDefault(clusterName), null, 0, null, null, null, null); }
+
+        return new(botData.Error == null,
+                   botData.Error,
+                   botData.BotManager.Username,
+                   botData.BotManager.Chats.Count,
+                   botData.StartedAt,
+                   botData.LastUser,
+                   botData.LastText,
+                   botData.LastMessageAt);
+    }
 
     public async Task RestartAsync()
     {
@@ -68,7 +99,9 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
                                                         settings.Telegram.GetChatsId(),
                                                         botData.Log);
 
+                    botData.BotManager.FatalError += (_, ex) => botData.Error = ex.Message;
                     await botData.BotManager.StartReceiving();
+                    botData.StartedAt = DateTime.Now;
                     botData.Log.WriteLine($"Started bot in cluster {clusterName}...");
                     BotDatas.Add(botData);
                 }
@@ -109,6 +142,16 @@ public class BotgramService(ILogger<BotgramService> logger, IServiceScopeFactory
     private void Log_WritedData(object? sender, string e)
     {
         var botData = BotDatas.FirstOrDefault(a => a.Log == sender);
-        botData?.LastUpdate = DateTime.Now;
+        if (botData == null) { return; }
+
+        botData.LastUpdate = DateTime.Now;
+
+        var match = MessageLineRegex().Match(e.TrimEnd());
+        if (match.Success)
+        {
+            botData.LastUser = match.Groups["user"].Value;
+            botData.LastText = match.Groups["text"].Success ? match.Groups["text"].Value : null;
+            botData.LastMessageAt = DateTime.Now;
+        }
     }
 }

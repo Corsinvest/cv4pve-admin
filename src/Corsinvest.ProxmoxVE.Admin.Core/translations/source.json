@@ -1856,8 +1856,21 @@
   "Read-only": "",
   "The tools that change the cluster (power actions, snapshots, backups, migrations, deletes, downloads) answer with an error, whatever the token can do": "",
   "Not running": "",
-  "Last activity: {0}": "",
   "Telegram bot": "",
   "No workflow defined": "",
-  "Days to analyze": ""
+  "Days to analyze": "",
+  "Running": "",
+  "Connected / Allowed": "",
+  "Chats": "",
+  "Last message": "",
+  "Started at": "",
+  "Open Telegram": "",
+  "No messages": "",
+  "Last run": "",
+  "Published / Drafts": "",
+  "Succeeded / Failed": "",
+  "Last error": "",
+  "No runs in the last {0} days": "",
+  "Recent Runs": "",
+  "Daily Runs": ""
 }

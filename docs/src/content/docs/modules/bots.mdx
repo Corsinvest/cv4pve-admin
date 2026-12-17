@@ -103,9 +103,16 @@ The bot talks to Proxmox VE through the connection configured for the cluster in
 
 | Widget | Content |
 |--------|---------|
-| **Status** | Telegram bots that did not start, with the error (for example a wrong token) |
+| **Status** | State of the Telegram bot: **Running**, or **Error** with the reason (for example a wrong token) |
 
-The widget covers the clusters where the module and **Telegram** are enabled. When the bots run, it shows the time of the last activity. It shows "Module not configured!" when no cluster has Telegram enabled.
+With one cluster the widget also shows:
+
+- the bot name;
+- **Chats**: chats that wrote to the bot since it started, and the chats allowed in **Telegram → Chats Id** (**Any** when the list is empty);
+- **Last message**: who sent it and when; the text appears when you point at the line;
+- **Started at**: when the bot started. The time resets when the application restarts or the settings are saved.
+
+With more clusters it shows one line per cluster, with the state and the last message. It covers the clusters where the module and **Telegram** are enabled, and shows **Not configured** when there are none. Chats and the last message are kept in memory: they start again from zero when the bot restarts.
 
 ## Settings
 
