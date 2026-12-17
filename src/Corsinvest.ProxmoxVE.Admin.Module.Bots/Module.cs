@@ -41,6 +41,17 @@ public class Module : ModuleBase
             Render = NavBar.ToList()[0].Render
         };
 
+        Widgets =
+        [
+            new(this, "Status")
+            {
+                Description = "Telegram bot state, connected chats, last message and start time",
+                RenderInfo = new(typeof(Components.Widgets.BotStatus)),
+                Width = 4,
+                Height = 5
+            }
+        ];
+
         Roles = [new([Permissions.Chat.SendMessage])];
     }
 
