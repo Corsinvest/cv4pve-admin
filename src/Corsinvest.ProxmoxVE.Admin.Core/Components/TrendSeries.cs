@@ -6,7 +6,7 @@ namespace Corsinvest.ProxmoxVE.Admin.Core.Components;
 
 public static class TrendSeries
 {
-    public const int MaxLines = 8;
+    public static int MaxLines => 8;
 
     public static IReadOnlyList<T> Top<T>(IReadOnlyList<T> series, Func<T, double> weight, Func<IEnumerable<T>, T> others)
     {
