@@ -26,6 +26,24 @@ public partial class TrendsView
     public double ViewStart { get; set; }
     public double ViewEnd { get; set; } = 1;
 
+    // Every group of the period is drawn, with zero where there is no data,
+    // so the navigator stays aligned with the time axis of the charts
+    private IEnumerable<TrendsPoint> NavigatorPoints
+    {
+        get
+        {
+            if (Range.Bucket is not { } bucket) { return [new(Range.From, 0), .. NavigatorData, new(Range.To, 0)]; }
+
+            var values = NavigatorData.GroupBy(a => a.Date).ToDictionary(a => a.Key, a => a.Sum(b => b.Value));
+            var points = new List<TrendsPoint>();
+            for (var date = Range.ToBucket(Range.From); date <= Range.To; date += bucket)
+            {
+                points.Add(new(date, values.GetValueOrDefault(date)));
+            }
+            return points;
+        }
+    }
+
     private TrendsPeriod Period { get; set; }
     private DateRange? CustomRange { get; set; }
 

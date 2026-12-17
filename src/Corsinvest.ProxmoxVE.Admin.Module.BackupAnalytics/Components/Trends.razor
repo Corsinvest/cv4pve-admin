@@ -7,40 +7,30 @@
 <RadzenPanel>
     <TrendsView RangeChanged="@OnRangeChangedAsync" HasData="@Jobs.Any()" Loading="@Loading" NavigatorData="@NavigatorData">
         <Filters>
-            <RadzenFormField Text="@L["Storages"]" AllowFloatingLabel="false">
-                <Start>
-                    <RadzenIcon Icon="@PveAdminUIHelper.Icons.Storage" />
-                </Start>
-                <ChildContent>
-                    <RadzenDropDown @bind-Value="@SelectedStorages"
-                                    @bind-Value:after="OnStoragesChanged"
-                                    Data="@Storages"
-                                    TextProperty="@nameof(StorageBackup.FullName)"
-                                    Multiple="true"
-                                    AllowClear="true"
-                                    AllowFiltering="true"
-                                    MaxSelectedLabels="3"
-                                    Chips="true"
-                                    Placeholder="@L["All"]" />
-                </ChildContent>
-            </RadzenFormField>
+            <RadzenLabel Text="@L["Storages"]" Component="Storages" class="rz-ms-2 rz-me-1" />
+            <RadzenDropDown @bind-Value="@SelectedStorages"
+                            @bind-Value:after="OnStoragesChanged"
+                            Data="@Storages"
+                            TextProperty="@nameof(StorageBackup.FullName)"
+                            Multiple="true"
+                            AllowClear="true"
+                            AllowFiltering="true"
+                            Placeholder="@L["All"]"
+                            Name="Storages"
+                            MaxSelectedLabels="2"
+                            Style="width: 14rem;" />
 
-            <RadzenFormField Text="@L["VM / CT"]" AllowFloatingLabel="false">
-                <Start>
-                    <RadzenIcon Icon="computer" />
-                </Start>
-                <ChildContent>
-                    <RadzenDropDown @bind-Value="@SelectedVmIds"
-                                    @bind-Value:after="BuildSeries"
-                                    Data="@VmIds"
-                                    Multiple="true"
-                                    AllowClear="true"
-                                    AllowFiltering="true"
-                                    MaxSelectedLabels="5"
-                                    Chips="true"
-                                    Placeholder="@L["Cluster totals"]" />
-                </ChildContent>
-            </RadzenFormField>
+            <RadzenLabel Text="@L["VM / CT"]" Component="VMCT" class="rz-ms-2 rz-me-1" />
+            <RadzenDropDown @bind-Value="@SelectedVmIds"
+                            @bind-Value:after="BuildSeries"
+                            Data="@VmIds"
+                            Multiple="true"
+                            AllowClear="true"
+                            AllowFiltering="true"
+                            Placeholder="@L["Cluster totals"]"
+                            Name="VMCT"
+                            MaxSelectedLabels="2"
+                            Style="width: 14rem;" />
         </Filters>
 
         <Kpis>

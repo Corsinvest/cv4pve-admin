@@ -6,41 +6,43 @@
 
 <CascadingValue Value="this" IsFixed="true">
     <RadzenStack Orientation="Orientation.Vertical" Gap="1rem">
-        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End" Wrap="FlexWrap.Wrap" Gap="1rem">
-            <RadzenFormField Text="@L["Period"]" AllowFloatingLabel="false">
-                <ChildContent>
-                    <RadzenSelectBar TValue="TrendsPeriod" Value="@Period" ValueChanged="@OnPeriodChangedAsync" Size="ButtonSize.Small" class="rz-m-2">
-                        <Items>
-                            <RadzenSelectBarItem Text="@L["24 hours"]" Value="TrendsPeriod.Day" />
-                            <RadzenSelectBarItem Text="@L["7 days"]" Value="TrendsPeriod.Week" />
-                            <RadzenSelectBarItem Text="@L["30 days"]" Value="TrendsPeriod.Month" />
-                            <RadzenSelectBarItem Text="@L["90 days"]" Value="TrendsPeriod.Quarter" />
-                            <RadzenSelectBarItem Text="@L["Custom"]" Value="TrendsPeriod.Custom" />
-                        </Items>
-                    </RadzenSelectBar>
-                </ChildContent>
-            </RadzenFormField>
+        <RadzenToolbar aria-label="@L["Trends"]">
+            <RadzenSelectBar TValue="TrendsPeriod" Value="@Period" ValueChanged="@OnPeriodChangedAsync" Size="ButtonSize.Small" aria-label="@L["Period"]">
+                <Items>
+                    <RadzenSelectBarItem Text="@L["24 hours"]" Value="TrendsPeriod.Day" />
+                    <RadzenSelectBarItem Text="@L["7 days"]" Value="TrendsPeriod.Week" />
+                    <RadzenSelectBarItem Text="@L["30 days"]" Value="TrendsPeriod.Month" />
+                    <RadzenSelectBarItem Text="@L["90 days"]" Value="TrendsPeriod.Quarter" />
+                    <RadzenSelectBarItem Text="@L["Custom"]" Value="TrendsPeriod.Custom" />
+                </Items>
+            </RadzenSelectBar>
 
             @if (Period == TrendsPeriod.Custom)
             {
-                <RadzenFormField Text="@L["From - To"]" AllowFloatingLabel="false" Style="min-width: 16rem;">
-                    <RadzenDateRangePicker @bind-Value="CustomRange"
-                                           @bind-Value:after="OnCustomRangeChangedAsync"
-                                           Max="DateTime.Today"
-                                           ShowCalendarWeek="true"
-                                           DateFormat="d" />
-                </RadzenFormField>
+                <RadzenDateRangePicker @bind-Value="CustomRange"
+                                       @bind-Value:after="OnCustomRangeChangedAsync"
+                                       Max="DateTime.Today"
+                                       ShowCalendarWeek="true"
+                                       DateFormat="d"
+                                       Placeholder="@L["From - To"]"
+                                       Style="width: 16rem;" />
             }
 
-            @Filters
+            @if (Filters != null)
+            {
+                <RadzenToolbarSeparator />
+                @Filters
+            }
+
+            <RadzenToolbarSeparator />
 
             <RadzenButton Icon="zoom_out_map"
                           Text="@L["Reset zoom"]"
-                          ButtonStyle="ButtonStyle.Light"
+                          Variant="Variant.Text"
                           Size="ButtonSize.Small"
                           Disabled="@(ViewStart == 0 && ViewEnd == 1)"
                           Click="@ResetZoom" />
-        </RadzenStack>
+        </RadzenToolbar>
 
         @if (Loading)
         {
@@ -59,7 +61,7 @@
                                   Max="@Range.To"
                                   ShowAxis="true"
                                   AxisFormatString="@($"{{0:{Range.AxisFormat}}}")">
-                <RadzenRangeNavigatorLineSeries Data="@NavigatorData"
+                <RadzenRangeNavigatorLineSeries Data="@NavigatorPoints"
                                                 CategoryProperty="@nameof(TrendsPoint.Date)"
                                                 ValueProperty="@nameof(TrendsPoint.Value)" />
             </RadzenRangeNavigator>
