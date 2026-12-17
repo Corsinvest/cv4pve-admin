@@ -668,6 +668,10 @@
     gap: 10px;
 }
 
+.cv4pve-trends-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
 .cv4pve-trends-navigator {
     background: var(--rz-panel-background-color);
     border: var(--rz-card-border);
