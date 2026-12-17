@@ -1872,5 +1872,12 @@
   "Last error": "",
   "No runs in the last {0} days": "",
   "Recent Runs": "",
-  "Daily Runs": ""
+  "Daily Runs": "",
+  "Command": "",
+  "Messages / Errors": "",
+  "No messages in the last {0} days.": "",
+  "Messages / Last": "",
+  "Denied": "",
+  "Daily Messages": "",
+  "Top Commands": ""
 }

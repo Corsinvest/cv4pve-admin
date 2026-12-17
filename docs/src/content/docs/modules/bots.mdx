@@ -114,6 +114,17 @@ With one cluster the widget also shows:
 
 With more clusters it shows one line per cluster, with the state and the last message. It covers the clusters where the module and **Telegram** are enabled, and shows **Not configured** when there are none. Chats and the last message are kept in memory: they start again from zero when the bot restarts.
 
+In the Enterprise Edition <Tag kind="ee" /> every message received by the bot is saved in the audit log, and four more widgets read it:
+
+| Widget | Content |
+|--------|---------|
+| **Denied** | Messages from chats that are not in **Chats Id**, last 24 hours, by user and chat |
+| **Daily Messages** | Messages per day, last 30 days: run, or denied and failed |
+| **Top Commands** | The most used commands, with the commands that ended with an error, last 30 days |
+| **Users** | Who writes to the bot, with the number of messages and the last one, last 30 days. A chat that was always denied has a red icon |
+
+The audit stores the cluster, the chat, the user and the command, not the text of the message. A message that is not a command, such as the answer to a question of the bot, is counted as `(reply)`. The rows are in **Admin Area → Audit Logs**, with actions that start with `Bots.Telegram.`.
+
 ## Settings
 
 **Enabled**
@@ -147,6 +158,8 @@ Numeric IDs of the chats allowed to use the bot, one per line. When the field is
 | **Bots** | `Bots.Link` | Access to the module and to its **Overview** page |
 | **Telegram** | `Bots.Link.telegram` | **Telegram** page |
 | **Send message** | `Bots.Chat.SendMessage` | The **Message** box of the **Telegram** page |
+| **Status** | `Bots.Widget.Status` | The **Status** dashboard widget |
+| **Denied**, **Daily Messages**, **Top Commands**, **Users** <Tag kind="ee" /> | `Bots.Widget.<widget name>` (for example `Bots.Widget.Top Commands`) | The dashboard widget with that name (one permission per widget) |
 | **Edit Settings** | `Bots.EditOptions` | The settings button of the module |
 
 The built-in role **Admin for module Bots** includes all of them. Roles and permissions are assigned in [Admin Area → Security](../../configuration/admin-area/security/) <Tag kind="ee" />.
