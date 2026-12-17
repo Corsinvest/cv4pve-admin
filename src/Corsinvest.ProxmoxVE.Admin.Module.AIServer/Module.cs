@@ -28,7 +28,7 @@ public class Module : ModuleBase
                 .Concat(ExtraPermissions)
                 .DistinctBy(a => a.Key);
 
-    protected override IEnumerable<Permission> ExtraPermissions => [Permissions.Tools.DownloadIso, Permissions.Tools.DeleteIso];
+    protected override IEnumerable<Permission> ExtraPermissions => [Permissions.Tools.DownloadIso, Permissions.Tools.DeleteIso, Permissions.Tools.GetNodeSyslog];
     private const string HeaderApiKey = "X-API-Key";
 
     public Module()
@@ -104,6 +104,8 @@ public class Module : ModuleBase
                  Permissions.Tools.ListReplications,
                  Permissions.Tools.ListNodeRrdData,
                  Permissions.Tools.ListTasks,
+                 Permissions.Tools.GetTaskLog,
+                 Permissions.Tools.GetClusterLog,
                  // Storage tools
                  Permissions.Tools.ListStorage,
                  Permissions.Tools.ListPools,
@@ -127,10 +129,15 @@ public class Module : ModuleBase
         AddSettings<Settings, Components.RenderSettings>(services);
         services.AddScoped<IAiServerService, AiServerService>();
 
+        IEnumerable<Type> tools = [.. GetTools()];
         services.AddMcpServer()
                 .WithHttpTransport()
-                .WithRequestFilters(a => a.AddCallToolFilter(ActivityHelper.AuditToolCall))
-                .WithTools(GetTools());
+                .WithRequestFilters(a =>
+                {
+                    a.AddCallToolFilter(ActivityHelper.AuditToolCall);
+                    a.AddCallToolFilter(ReadOnlyHelper.Guard(tools));
+                })
+                .WithTools(tools);
     }
 
     public override Task FixAsync(IServiceScope scope) => RunAsync(scope);

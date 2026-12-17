@@ -26,6 +26,12 @@ public static class ToolHelper
     /// </summary>
     private const string WrapperKey = "data";
 
+    public const string ConfirmDescription = "The tool changes the cluster. Call it first without confirm: nothing is changed and the tool returns what it would do. Show it to the user and call again with confirm=true only after the user approves (optional, default false)";
+
+    /// <summary>The answer of a destructive tool called without confirm=true: what it would do, with nothing changed.</summary>
+    public static string Preview(string action)
+        => JsonSerializer.Serialize(new { preview = action, executed = false, message = "Nothing was changed: call the tool again with confirm=true to run it" });
+
     public static string SerializeTable<T>(IEnumerable<T> items, ToolOutputFormat format)
     {
         var list = items.ToList();

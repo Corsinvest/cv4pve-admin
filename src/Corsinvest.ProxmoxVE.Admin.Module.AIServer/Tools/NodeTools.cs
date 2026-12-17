@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 using System.Text.Json;
+using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Services;
 using Corsinvest.ProxmoxVE.Api.Extension;
 using Corsinvest.ProxmoxVE.Api.Shared.Models.Common;
@@ -13,7 +14,7 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.AIServer.Tools;
 [McpServerToolType]
 internal static class NodeTools
 {
-    [McpServerTool, Description("List cluster nodes with status and CPU, memory and disk usage. The Full detail level adds uptime, totals and the network traffic counters")]
+    [McpServerTool(ReadOnly = true), Description("List cluster nodes with status and CPU, memory and disk usage. The Full detail level adds uptime, totals and the network traffic counters")]
     public static async Task<string> ListNodes([Description("Cluster name")] string cluster_name,
                                                IAiServerService aiServerService,
                                                [Description("Detail level: Minimal (default) or Full (optional)")] VmTools.DetailLevel detail_level = VmTools.DetailLevel.Minimal)
@@ -63,7 +64,7 @@ internal static class NodeTools
                                                   }));
     }
 
-    [McpServerTool, Description("Get detailed status of a single cluster node (CPU model, kernel version, PVE version, memory, swap, load average, root fs)")]
+    [McpServerTool(ReadOnly = true), Description("Get detailed status of a single cluster node (CPU model, kernel version, PVE version, memory, swap, load average, root fs)")]
     public static async Task<string> GetNodeStatus([Description("Cluster name")] string cluster_name,
                                                    [Description("Node name")] string node,
                                                    IAiServerService aiServerService)
@@ -122,7 +123,7 @@ internal static class NodeTools
         });
     }
 
-    [McpServerTool, Description("List cluster replications with status and schedule")]
+    [McpServerTool(ReadOnly = true), Description("List cluster replications with status and schedule")]
     public static async Task<string> ListReplications([Description("Cluster name")] string cluster_name,
                                                       IAiServerService aiServerService)
     {
@@ -163,7 +164,7 @@ internal static class NodeTools
                                                              .OrderBy(a => a.id));
     }
 
-    [McpServerTool, Description("Get historical metrics data (CPU, Memory, Network, etc.) for cluster nodes")]
+    [McpServerTool(ReadOnly = true), Description("Get historical metrics data (CPU, Memory, Network, etc.) for cluster nodes")]
     public static async Task<string> ListNodeRrdData([Description("Cluster name")] string cluster_name,
                                                      [Description("Time frame: Hour, Day, Week, Month, Year")] RrdDataTimeFrame time_frame,
                                                      [Description("Consolidation method: Average, Maximum")] RrdDataConsolidation consolidation,
@@ -248,7 +249,7 @@ internal static class NodeTools
         return JsonSerializer.Serialize(new { nodes = results });
     }
 
-    [McpServerTool, Description("List cluster tasks (active and recent)")]
+    [McpServerTool(ReadOnly = true), Description("List cluster tasks (active and recent)")]
     public static async Task<string> ListTasks([Description("Cluster name")] string cluster_name,
                                                IAiServerService aiServerService,
                                                [Description("Status filter: running, stopped (optional, all if omitted)")] string? status = null,
@@ -298,6 +299,126 @@ internal static class NodeTools
         }
 
         return aiServerService.SerializeTable(allTasks.OrderByDescending(t => t.StartTime).Take(limit).Select(t => t.Row));
+    }
+
+    [McpServerTool(ReadOnly = true), Description("Get the status and the log lines of a task, from its UPID (returned by ListTasks and by the tools that start a task)")]
+    public static async Task<string> GetTaskLog([Description("Cluster name")] string cluster_name,
+                                                [Description("Task UPID")] string upid,
+                                                IAiServerService aiServerService,
+                                                [Description("Maximum number of log lines (optional, default 200)")] int limit = 200)
+    {
+        if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.GetTaskLog))
+        {
+            return JsonSerializer.Serialize(new { error = "Permission denied" });
+        }
+
+        var (clusterClient, errorJson) = aiServerService.GetClusterClient(cluster_name);
+        if (clusterClient == null) { return errorJson!; }
+
+        // UPID:node:pid:pstart:starttime:type:id:user:
+        var parts = upid.Split(':');
+        if (parts.Length < 8 || parts[0] != "UPID") { return JsonSerializer.Serialize(new { error = $"Invalid UPID '{upid}'" }); }
+        var (node, id) = (parts[1], parts[6]);
+
+        if (await VisibleNodeAsync(aiServerService, clusterClient, cluster_name, node) is { } nodeError) { return nodeError; }
+        if (long.TryParse(id, out _) && !(await VisibleVmIdsAsync(aiServerService, clusterClient, cluster_name)).Contains(id))
+        {
+            return JsonSerializer.Serialize(new { error = "Permission denied" });
+        }
+
+        if (limit <= 0) { limit = 200; }
+        var client = await clusterClient.GetPveClientAsync();
+        var status = await client.Nodes[node].Tasks[upid].Status.GetAsync();
+        var lines = await client.Nodes[node].Tasks[upid].Log.GetAsync(limit: limit);
+
+        return JsonSerializer.Serialize(new
+        {
+            upid,
+            node,
+            type = status.Type,
+            user = status.User,
+            status = status.Status,
+            exit_status = status.ExitStatus,
+            log = lines
+        });
+    }
+
+    [McpServerTool(ReadOnly = true), Description("Read the system log (journal) of a node, the most recent lines last")]
+    public static async Task<string> GetNodeSyslog([Description("Cluster name")] string cluster_name,
+                                                   [Description("Node name")] string node,
+                                                   IAiServerService aiServerService,
+                                                   [Description("Maximum number of lines (optional, default 100)")] int limit = 100,
+                                                   [Description("Only lines since this time, e.g. '2026-12-17 08:00:00' (optional)")] string? since = null,
+                                                   [Description("Only lines until this time, e.g. '2026-12-17 09:00:00' (optional)")] string? until = null,
+                                                   [Description("Only lines of this service, e.g. pveproxy, pvedaemon, corosync (optional)")] string? service = null)
+    {
+        if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.GetNodeSyslog))
+        {
+            return JsonSerializer.Serialize(new { error = "Permission denied" });
+        }
+
+        var (clusterClient, errorJson) = aiServerService.GetClusterClient(cluster_name);
+        if (clusterClient == null) { return errorJson!; }
+
+        if (await VisibleNodeAsync(aiServerService, clusterClient, cluster_name, node) is { } nodeError) { return nodeError; }
+
+        if (limit <= 0) { limit = 100; }
+        var client = await clusterClient.GetPveClientAsync();
+        var count = await client.Nodes[node].Syslog.Syslog(limit: 1, service: service, since: since, until: until);
+        if (!count.IsSuccessStatusCode) { return JsonSerializer.Serialize(new { error = count.GetError() }); }
+
+        var total = (int)count.Response.total;
+        var result = await client.Nodes[node].Syslog.Syslog(limit: limit, service: service, since: since, until: until, start: Math.Max(0, total - limit));
+        if (!result.IsSuccessStatusCode) { return JsonSerializer.Serialize(new { error = result.GetError() }); }
+
+        var lines = ((IEnumerable<dynamic>)result.Response.data).Select(a => (string)a.t).ToList();
+        return JsonSerializer.Serialize(new { node, lines });
+    }
+
+    [McpServerTool(ReadOnly = true), Description("Read the cluster log: the events of the cluster (tasks started and ended, errors) with time, node, user and severity")]
+    public static async Task<string> GetClusterLog([Description("Cluster name")] string cluster_name,
+                                                   IAiServerService aiServerService,
+                                                   [Description("Maximum number of entries (optional, default 50)")] int limit = 50)
+    {
+        if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.GetClusterLog))
+        {
+            return JsonSerializer.Serialize(new { error = "Permission denied" });
+        }
+
+        var (clusterClient, errorJson) = aiServerService.GetClusterClient(cluster_name);
+        if (clusterClient == null) { return errorJson!; }
+
+        if (limit <= 0) { limit = 50; }
+        var nodes = (await clusterClient.CachedData.GetResourcesAsync(false)).Where(a => a.ResourceType == ClusterResourceType.Node);
+        HashSet<string> visibleNodes = [.. (await aiServerService.HasAsync(cluster_name, nodes)).Select(a => a.Node)];
+
+        var client = await clusterClient.GetPveClientAsync();
+        var items = (await client.Cluster.Log.GetAsync(limit))
+                        .Where(a => visibleNodes.Contains(a.Node))
+                        .Select(a => new
+                        {
+                            time = a.TimeDate,
+                            node = a.Node,
+                            user = a.User,
+                            service = a.Service,
+                            severity = a.SeverityEnum.ToString(),
+                            message = a.Message
+                        });
+
+        return aiServerService.SerializeTable(items);
+    }
+
+    private static async Task<string?> VisibleNodeAsync(IAiServerService aiServerService, ClusterClient clusterClient, string clusterName, string node)
+    {
+        var nodeResource = (await clusterClient.CachedData.GetResourcesAsync(false))
+                               .FirstOrDefault(a => a.ResourceType == ClusterResourceType.Node
+                                                    && a.Node.Equals(node, StringComparison.OrdinalIgnoreCase));
+
+        if (nodeResource == null) { return JsonSerializer.Serialize(new { error = $"Node '{node}' not found" }); }
+
+        return (await aiServerService.HasAsync(clusterName, [nodeResource])).Any()
+                ? null
+                : JsonSerializer.Serialize(new { error = "Permission denied" });
     }
 
     private static async Task<HashSet<string>> VisibleVmIdsAsync(IAiServerService aiServerService, ClusterClient clusterClient, string clusterName)

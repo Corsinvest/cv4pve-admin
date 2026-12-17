@@ -12,7 +12,7 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.AIServer.Tools;
 [McpServerToolType]
 internal static class ClusterTools
 {
-    [McpServerTool, Description("List the configured clusters you can work on, with their name and description")]
+    [McpServerTool(ReadOnly = true), Description("List the configured clusters you can work on, with their name and description")]
     public static async Task<string> ListClusters(IAdminService adminService, IAiServerService aiServerService)
     {
         var clusters = new List<object>();
@@ -30,7 +30,7 @@ internal static class ClusterTools
         return aiServerService.SerializeTable(clusters);
     }
 
-    [McpServerTool, Description("Get health summary of a cluster: quorum, node count (total and online), VM count (running/stopped/paused)")]
+    [McpServerTool(ReadOnly = true), Description("Get health summary of a cluster: quorum, node count (total and online), VM count (running/stopped/paused)")]
     public static async Task<string> GetClusterStatus([Description("Cluster name")] string cluster_name,
                                                       IAiServerService aiServerService)
     {
@@ -68,7 +68,7 @@ internal static class ClusterTools
         });
     }
 
-    [McpServerTool, Description("Get cluster options: migration type and network, console type, keyboard layout, MAC prefix, description")]
+    [McpServerTool(ReadOnly = true), Description("Get cluster options: migration type and network, console type, keyboard layout, MAC prefix, description")]
     public static async Task<string> GetClusterOptions([Description("Cluster name")] string cluster_name,
                                                        IAiServerService aiServerService)
     {

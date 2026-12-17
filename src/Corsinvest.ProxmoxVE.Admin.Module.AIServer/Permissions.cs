@@ -30,6 +30,9 @@ public static class Permissions
         public static Permission ListReplications { get; } = new(BaseName, nameof(AIServer.Tools.NodeTools.ListReplications), "List cluster replications");
         public static Permission ListNodeRrdData { get; } = new(BaseName, nameof(AIServer.Tools.NodeTools.ListNodeRrdData), "List node RRD data");
         public static Permission ListTasks { get; } = new(BaseName, nameof(AIServer.Tools.NodeTools.ListTasks), "List cluster tasks");
+        public static Permission GetTaskLog { get; } = new(BaseName, nameof(AIServer.Tools.NodeTools.GetTaskLog), "Get the status and the log of a task");
+        public static Permission GetNodeSyslog { get; } = new(BaseName, nameof(AIServer.Tools.NodeTools.GetNodeSyslog), "Read the system log of a node");
+        public static Permission GetClusterLog { get; } = new(BaseName, nameof(AIServer.Tools.NodeTools.GetClusterLog), "Read the cluster log");
 
         // Storage tools
         public static Permission ListStorage { get; } = new(BaseName, nameof(AIServer.Tools.StorageTools.ListStorage), "List cluster storage");

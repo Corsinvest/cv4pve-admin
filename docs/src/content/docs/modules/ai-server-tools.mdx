@@ -11,7 +11,9 @@ import Tag from '~/components/Tag.astro';
 
 Part of [AI Server](../ai-server/).
 
-AI Server exposes 29 tools grouped by area, plus 2 additional Enterprise tools for SQL-like queries. Every tool except `ListClusters` takes the name of the cluster to work on as `cluster_name`. `ListClusters` returns the names of the enabled clusters on which the token holds at least one tool permission.
+AI Server exposes 32 tools grouped by area, plus 2 additional Enterprise tools for SQL-like queries. Every tool except `ListClusters` takes the name of the cluster to work on as `cluster_name`. `ListClusters` returns the names of the enabled clusters on which the token holds at least one tool permission.
+
+The ten tools that change the cluster take `confirm` (default false). Without `confirm=true` they change nothing and answer with what they would do; with **Read-only** on in the settings they answer with an error. See [Tools that change the cluster](../ai-server/#tools-that-change-the-cluster).
 
 A tool that cannot run answers with a JSON object carrying an `error` field, for example `Permission denied`, `Cluster '<name>' not found` or `VM <id> not found`.
 
@@ -59,42 +61,42 @@ VM/LXC configuration: CPU, memory, OS type, start on boot and startup order, pro
 
 Change VM power state: Start, Stop (force), Shutdown (graceful), Reboot, Reset, Suspend, Resume
 
-- **Parameters:** `cluster_name`, `vmid`, `action` (Start, Stop, Shutdown, Reboot, Reset, Suspend, Resume)
+- **Parameters:** `cluster_name`, `vmid`, `action` (Start, Stop, Shutdown, Reboot, Reset, Suspend, Resume), `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="ChangeVmState" />
 
 ### CreateVmSnapshot
 
 Create a VM/LXC snapshot, with optional description and RAM state (QEMU only)
 
-- **Parameters:** `cluster_name`, `vmid`, `snapshot_name`, `description` (optional), `include_vm_state` (default false)
+- **Parameters:** `cluster_name`, `vmid`, `snapshot_name`, `description` (optional), `include_vm_state` (default false), `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="CreateVmSnapshot" />
 
 ### DeleteVmSnapshot
 
 Delete a VM/LXC snapshot
 
-- **Parameters:** `cluster_name`, `vmid`, `snapshot_name`
+- **Parameters:** `cluster_name`, `vmid`, `snapshot_name`, `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="DeleteVmSnapshot" />
 
 ### RollbackVmSnapshot
 
 Rollback a VM/LXC to a snapshot
 
-- **Parameters:** `cluster_name`, `vmid`, `snapshot_name`
+- **Parameters:** `cluster_name`, `vmid`, `snapshot_name`, `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="RollbackVmSnapshot" />
 
 ### MigrateVm
 
 Migrate VM/LXC to another node, with optional live migration and target storage
 
-- **Parameters:** `cluster_name`, `vmid`, `target_node`, `online` (default false), `target_storage` (optional)
+- **Parameters:** `cluster_name`, `vmid`, `target_node`, `online` (default false), `target_storage` (optional), `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="MigrateVm" />
 
 ### BackupVm
 
 Create a VM/LXC backup via vzdump with optional storage, mode, compression, protection flag, bandwidth limit
 
-- **Parameters:** `cluster_name`, `vmid`, and optionally `storage`, `mode` (snapshot, suspend, stop), `compress` (0, 1, gzip, lzo, zstd), `protected_backup`, `bwlimit` (KiB/s)
+- **Parameters:** `cluster_name`, `vmid`, and optionally `storage`, `mode` (snapshot, suspend, stop), `compress` (0, 1, gzip, lzo, zstd), `protected_backup`, `bwlimit` (KiB/s), `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="BackupVm" />
 
 ### ListVmRrdData
@@ -134,6 +136,25 @@ Historical metrics for nodes: Cpu (usage, load average and IO wait), Memory (wit
 List cluster tasks (active and recent) with status, type, user and duration
 
 - **Parameters:** `cluster_name`, `status` (optional: running, stopped), `type` (optional task type, for example vzdump or qmstart), `limit` (default 50)
+
+### GetTaskLog
+
+Get the status and the log of a task, for example the task returned by `BackupVm` or `MigrateVm`
+
+- **Parameters:** `cluster_name`, `upid`, `limit` (default 200 lines)
+
+### GetNodeSyslog
+
+Read the system log of a node, optionally for one service or a time range
+
+- **Parameters:** `cluster_name`, `node`, `limit` (default 100 lines), `since` and `until` (optional, `YYYY-MM-DD HH:MM:SS`), `service` (optional, for example pveproxy)
+- **Proxmox VE privilege:** <PvePrivileges tool="GetNodeSyslog" />
+
+### GetClusterLog
+
+Read the cluster log: the latest events of the nodes the token can see
+
+- **Parameters:** `cluster_name`, `limit` (default 50)
 
 ## Storage & Backup
 
@@ -184,28 +205,28 @@ List cluster backup jobs with schedule, storage, compression and VM list. With `
 
 Download an ISO image to a node storage from a URL
 
-- **Parameters:** `cluster_name`, `node`, `storage`, `url`, `filename`
+- **Parameters:** `cluster_name`, `node`, `storage`, `url`, `filename`, `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="DownloadIso" />
 
 ### DeleteBackup
 
 Delete a backup from storage (use `ListBackups` to get the volid)
 
-- **Parameters:** `cluster_name`, `node`, `storage`, `volid`
+- **Parameters:** `cluster_name`, `node`, `storage`, `volid`, `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="DeleteBackup" />
 
 ### DeleteIso
 
 Delete an ISO image from storage (use `ListIsos` to get the volid)
 
-- **Parameters:** `cluster_name`, `node`, `storage`, `volid`
+- **Parameters:** `cluster_name`, `node`, `storage`, `volid`, `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="DeleteIso" />
 
 ### DeleteStorageContent
 
 Delete content from storage: ISO / template / image / backup (use `ListStorageContent` to get the volid)
 
-- **Parameters:** `cluster_name`, `node`, `storage`, `volid`
+- **Parameters:** `cluster_name`, `node`, `storage`, `volid`, `confirm` (default false)
 - **Proxmox VE privilege:** <PvePrivileges tool="DeleteStorageContent" />
 
 ## Query<Tag kind="ee" />
