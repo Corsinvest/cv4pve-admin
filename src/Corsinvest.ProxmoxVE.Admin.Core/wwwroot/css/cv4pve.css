@@ -668,6 +668,15 @@
     gap: 10px;
 }
 
+.cv4pve-trends-navigator {
+    background: var(--rz-panel-background-color);
+    border: var(--rz-card-border);
+    border-radius: var(--rz-card-border-radius);
+    box-shadow: var(--rz-card-shadow);
+    padding: 0.5rem 1rem;
+    margin-bottom: 10px;
+}
+
 .cv4pve-trends-grid {
     display: grid;
     grid-template-columns: 1fr;

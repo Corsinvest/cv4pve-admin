@@ -55,16 +55,18 @@
                 <div class="cv4pve-summary-kpis">@Kpis</div>
             }
 
-            <RadzenRangeNavigator @bind-Start="ViewStart"
-                                  @bind-End="ViewEnd"
-                                  Min="@Range.From"
-                                  Max="@Range.To"
-                                  ShowAxis="true"
-                                  AxisFormatString="@($"{{0:{Range.AxisFormat}}}")">
-                <RadzenRangeNavigatorLineSeries Data="@NavigatorPoints"
-                                                CategoryProperty="@nameof(TrendsPoint.Date)"
-                                                ValueProperty="@nameof(TrendsPoint.Value)" />
-            </RadzenRangeNavigator>
+            <div class="cv4pve-trends-navigator">
+                <RadzenRangeNavigator @bind-Start="ViewStart"
+                                      @bind-End="ViewEnd"
+                                      Min="@Range.From"
+                                      Max="@Range.To"
+                                      ShowAxis="true"
+                                      AxisFormatString="@($"{{0:{Range.AxisFormat}}}")">
+                    <RadzenRangeNavigatorLineSeries Data="@NavigatorPoints"
+                                                    CategoryProperty="@nameof(TrendsPoint.Date)"
+                                                    ValueProperty="@nameof(TrendsPoint.Value)" />
+                </RadzenRangeNavigator>
+            </div>
 
             <div class="cv4pve-trends-grid">
                 @ChildContent
