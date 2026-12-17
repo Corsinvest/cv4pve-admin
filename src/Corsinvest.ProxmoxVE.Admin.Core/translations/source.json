@@ -1914,5 +1914,18 @@
   "Folder size": "",
   "Folder duration": "",
   "Git changed files": "",
-  "Git repository size": ""
+  "Git repository size": "",
+  "Power Events": "",
+  "Battery / Runtime / Load": "",
+  "Start / Duration / Min battery": "",
+  "Devices: {0}": "",
+  "{0} in the last {1} days": "",
+  "No UPS device": "",
+  "Shutdown condition met": "",
+  "No power failure in the last {0} days.": "",
+  "in progress": "",
+  "Low Battery": "",
+  "UPS devices on battery, critical, offline or with the shutdown condition met": "",
+  "Battery charge, runtime and load of each UPS device": "",
+  "Power failures of the last 7 days: start, duration and minimum battery": ""
 }
