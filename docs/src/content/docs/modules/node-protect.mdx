@@ -50,6 +50,7 @@ Why a config backup module when you already do disk / VM backups?
 
 - **Overview**: introduction to the module and its dashboard widgets
 - **Folder**: backups stored in the local folder destination, one row per node and run, with **Task Id**, **Ip Or Host** (the node), start, end, duration, file name, status and size. The rows are grouped by **Task Id**, one group per run, newest first: the group header shows the number of archives and their total size. **Start** is the start of the run, the same for every node of the run. See [Folder destination](#folder-destination)
+- <Tag kind="ee" /> **Trends**: size, duration and result of the folder backups over time. See [Trends](#trends)
 - <Tag kind="ee" /> **Git**: commits of the local Git repository with creation date, version id, version name and author. Expanding a row lists the changed files. See [Git destination](#git-destination). In the Community Edition the page shows that a subscription is required
 
 ## How a backup works
@@ -103,6 +104,10 @@ The **Push** button is a split button, disabled until the Git destination is ena
 | **Export** | Exports the grid of the commits to an Excel file |
 
 Expanding a commit row lists the changed files with their status and path. The first commit of the repository has no previous one to compare with and does not expand.
+
+## Trends<Tag kind="ee" />
+
+Key numbers of the period (**Backups**, **Failed**, **Total size**, **Average duration**) and three charts: **Size** and **Duration**, one line per node, and **Backups** (successful and failed). **Nodes** limits everything to the chosen nodes. With more than 8 nodes each chart shows the 8 with the highest values and one **Others** line with the average of the rest. Pick the period with the buttons **24 hours**, **7 days**, **30 days**, **90 days** or **Custom** (a date range). Charts zoom and pan together: use the mouse wheel on any chart or drag the strip above them, and **Reset zoom** shows the whole period again. Up to 24 hours every backup is a point; up to 7 days points are grouped by hour, beyond by day. The period opens on **7 days**. Only the folder destination is counted.
 
 ## Widgets
 
@@ -169,7 +174,7 @@ Assign these to a role under [Security](../../configuration/admin-area/security/
 | Permission | Allows |
 |------------|--------|
 | **Node Protect** | Open the module and its **Overview** page |
-| **Folder**, **Git** | Open the page with that name (one permission per page) |
+| **Folder**, **Git**, **Trends** <Tag kind="ee" /> | Open the page with that name (one permission per page) |
 | **Folder Size**, **Git Size** <Tag kind="ee" />, **Daily Status** <Tag kind="ee" /> | Use the dashboard widget with that name (one permission per widget) |
 | **FolderBackup: Backup / Delete / Download / Export** | Use the button with that name on the **Folder** page (one permission per button) |
 | **Git: Push / Reset repository / Sync from remote / Download / Export** <Tag kind="ee" /> | Use the entry with that name on the **Git** page (one permission per entry). **Reset** and **Sync from remote** are entries of the **Push** button, so they also need **Push** |
@@ -179,7 +184,7 @@ The built-in role of the module includes all of them. A custom role has to be gi
 
 The module also follows the cluster permissions (**Node: Read**, see [Security](../../configuration/admin-area/security/#permissions)):
 
-- **Folder** lists only the backups of the nodes the user can read; **Backup**, which runs on every node, needs **Read** on every VM, node and storage of the cluster.
+- **Folder** and **Trends** <Tag kind="ee" /> list only the backups of the nodes the user can read; **Backup**, which runs on every node, needs **Read** on every VM, node and storage of the cluster.
 - **Git** <Tag kind="ee" /> holds the configuration of every node: the page, **Push**, **Reset**, **Sync** and **Download** need **Read** on the whole cluster.
 - The widgets and the **Overview** count all the nodes of a cluster: they are shown only on the clusters where the user can read every VM, node and storage.
 
