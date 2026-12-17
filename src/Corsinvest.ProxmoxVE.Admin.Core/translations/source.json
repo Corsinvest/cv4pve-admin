@@ -1908,5 +1908,11 @@
   "Open issues by context": "",
   "Age of open issues": "",
   "Oldest": "",
-  "CT": ""
+  "CT": "",
+  "Commits": "",
+  "Changed files": "",
+  "Folder size": "",
+  "Folder duration": "",
+  "Git changed files": "",
+  "Git repository size": ""
 }

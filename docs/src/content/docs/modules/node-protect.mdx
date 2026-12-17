@@ -50,7 +50,7 @@ Why a config backup module when you already do disk / VM backups?
 
 - **Overview**: introduction to the module and its dashboard widgets
 - **Folder**: backups stored in the local folder destination, one row per node and run, with **Task Id**, **Ip Or Host** (the node), start, end, duration, file name, status and size. The rows are grouped by **Task Id**, one group per run, newest first: the group header shows the number of archives and their total size. **Start** is the start of the run, the same for every node of the run. See [Folder destination](#folder-destination)
-- <Tag kind="ee" /> **Trends**: size, duration and result of the folder backups over time. See [Trends](#trends)
+- <Tag kind="ee" /> **Trends**: size, duration and result of the folder backups, and the commits of the Git destination, over time. See [Trends](#trends)
 - <Tag kind="ee" /> **Git**: commits of the local Git repository with creation date, version id, version name and author. Expanding a row lists the changed files. See [Git destination](#git-destination). In the Community Edition the page shows that a subscription is required
 
 ## How a backup works
@@ -107,7 +107,12 @@ Expanding a commit row lists the changed files with their status and path. The f
 
 ## Trends<Tag kind="ee" />
 
-Key numbers of the period (**Backups**, **Failed**, **Total size**, **Average duration**) and three charts: **Size** and **Duration**, one line per node, and **Backups** (successful and failed). **Nodes** limits everything to the chosen nodes. With more than 8 nodes each chart shows the 8 with the highest values and one **Others** line with the average of the rest. Pick the period with the buttons **24 hours**, **7 days**, **30 days**, **90 days** or **Custom** (a date range). Charts zoom and pan together: use the mouse wheel on any chart or drag the strip above them, and **Reset zoom** shows the whole period again. Up to 24 hours every backup is a point; up to 7 days points are grouped by hour, beyond by day. The period opens on **7 days**. Only the folder destination is counted.
+The page shows a part for each destination in use.
+
+- **Folder**: key numbers **Backups**, **Failed**, **Total size**, **Average duration** and three charts: **Folder size** and **Folder duration**, one line per node, and **Folder backups** (successful and failed). **Nodes** limits this part to the chosen nodes. It is shown when the folder destination is enabled or has backups in the period.
+- **Git** <Tag kind="ee" />: key numbers **Commits** and **Changed files** and three charts: **Git commits**, **Git changed files** (files changed by the commits) and **Git repository size** (size of the files of the last commit). It is shown when the Git destination is enabled and the repository exists, and only with **Read** on the whole cluster, like the **Git** page.
+
+With more than 8 nodes the folder charts show the 8 with the highest values and one **Others** line with the average of the rest. Pick the period with the buttons **24 hours**, **7 days**, **30 days**, **90 days** or **Custom** (a date range). Charts zoom and pan together: use the mouse wheel on any chart or drag the strip above them, and **Reset zoom** shows the whole period again. Up to 24 hours every backup and commit is a point; up to 7 days points are grouped by hour, beyond by day. The period opens on **7 days**.
 
 ## Widgets
 
