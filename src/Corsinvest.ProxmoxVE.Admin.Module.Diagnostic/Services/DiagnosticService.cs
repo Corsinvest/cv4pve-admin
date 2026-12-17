@@ -248,6 +248,10 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
         var builder = new ExcelBuilder(SettingsService.GetAppSettings());
 
         AddIssuesSheet(builder, result);
+        if (result.ResolvedDetails.Count != 0)
+        {
+            builder.AddSheet("Resolved Issues", L["Issues of the previous scan no longer found"], ToExcelRows(result.ResolvedDetails));
+        }
         AddIgnoredIssuesSheet(builder, result);
         AddComplianceSheets(builder, result);
 
@@ -329,6 +333,8 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
                       SubContext = a.SubContext ?? string.Empty,
                       a.Description,
                       Gravity = a.Gravity.ToString(),
+                      Change = a.Change?.ToString() ?? string.Empty,
+                      FirstSeen = a.FirstSeen?.ToLocalTime().ToString("g") ?? string.Empty,
                   });
 
     protected Section CreateSection(Document document)
@@ -346,6 +352,13 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
     {
         AddSectionHeading(section, L["Issues"], L["Active diagnostic issues"]);
         AddResultsTable(section, result.Details.Where(a => !a.IsIgnoredIssue));
+
+        if (result.ResolvedDetails.Count != 0)
+        {
+            section.AddPageBreak();
+            AddSectionHeading(section, L["Resolved Issues"], L["Issues of the previous scan no longer found"]);
+            AddResultsTable(section, result.ResolvedDetails);
+        }
 
         var ignoredIssues = result.Details.Where(a => a.IsIgnoredIssue).ToList();
         if (ignoredIssues.Count != 0)
@@ -418,8 +431,9 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
         table.AddColumn(totalAvailableWidth * 0.22);
         table.AddColumn(totalAvailableWidth * 0.13);
         table.AddColumn(totalAvailableWidth * 0.15);
-        table.AddColumn(totalAvailableWidth * 0.42);
+        table.AddColumn(totalAvailableWidth * 0.32);
         table.AddColumn(totalAvailableWidth * 0.08);
+        table.AddColumn(totalAvailableWidth * 0.10);
 
         var headerRow = table.AddRow();
         headerRow.Shading.Color = MigraDocColors.LightGray;
@@ -428,6 +442,7 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
         headerRow.Cells[2].AddParagraph(L["SubContext"]);
         headerRow.Cells[3].AddParagraph(L["Description"]);
         headerRow.Cells[4].AddParagraph(L["Gravity"]);
+        headerRow.Cells[5].AddParagraph(L["Change"]);
         headerRow.Format.Font.Bold = true;
 
         foreach (var item in results.OrderByDescending(a => a.Gravity).ThenBy(a => a.IdResource))
@@ -444,6 +459,7 @@ public class DiagnosticService(IStringLocalizer<DiagnosticService> L, ISettingsS
             var cell = row.Cells[4];
             cell.AddParagraph(item.Gravity.ToString());
             ApplyGravityShading(cell, item.Gravity);
+            row.Cells[5].AddParagraph(item.Change is null or IssueChange.Unchanged ? string.Empty : L[item.Change.Value.ToString()]);
         }
     }
 
