@@ -28,6 +28,7 @@ Automated health checks and infrastructure diagnostics for Proxmox VE, built on 
     { icon: 'mdi:tune-variant', title: "Tunable Thresholds", text: "Per-context thresholds (CPU, Memory, Network, Health Score, PSI pressure) editable from the settings UI, with separate values for Node, Qemu and Lxc, and a usage threshold for Storage. Optional checks for S.M.A.R.T. disk attributes (temperature, SSD wearout), ZFS pool detail and LVM-thin metadata.", href: '#settings' },
     { icon: 'mdi:camera-burst', title: "Snapshot & Backup Hygiene", text: "Per-VM checks for snapshot count and age, backup recency (RPO violation) and stale backup files that waste storage. Each check can be turned off, and its thresholds can be changed." },
     { icon: 'mdi:shield-bug', title: "CVE Tracking", text: "Which pending update fixes which CVE, from the Debian Security Tracker, with the CVEs already exploited (CISA KEV) marked Critical. Optional NVD lookup for the CVEs of Proxmox VE itself." },
+    { icon: 'mdi:compare-horizontal', title: "Changes Between Scans", text: "Each scan is compared with the previous one of the same cluster: every issue shows whether it is new or worse, and since when it is open. The issues no longer found are listed apart, and the notification and the reports carry the same information.", href: '#changes-between-scans' },
     { icon: 'mdi:block-helper', title: "Ignored Issues", text: "Hide known or accepted issues from the active result. They still appear in a dedicated section at the bottom of the report, so they stay traceable.", href: '#ignored-issues' },
     featureParallelScan,
     featureExportPdfExcel,
@@ -72,9 +73,28 @@ The grid lists the stored scans with the number of **Info**, **Warning** and **C
 
 At the right of the toolbar, with **Enable scheduling** on, an info icon shows the **Next Execution** and the schedule in a tooltip. With it off, a user who can change the settings sees **Activate scheduling**, which opens them. While the grid is empty, **Execute your first scan** starts a scan.
 
-Expanding a scan shows three tabs: **Issues**, **CVE** <Tag kind="ee" /> and **Compliance** <Tag kind="ee" />. The **Issues** tab lists gravity, code, resource id (a link that opens the resource in a new tab), context, sub-context and description of each issue, without the ignored issues. When the check has a help page, an info icon on the row opens it in a new tab. The **Ignore Issue** button on an issue row adds it to the ignored issues.
+Expanding a scan shows four tabs: **Issues**, **Resolved**, **CVE** <Tag kind="ee" /> and **Compliance** <Tag kind="ee" />. The **Issues** tab lists gravity, code, resource id (a link that opens the resource in a new tab), context, sub-context, description, change and first seen of each issue, without the ignored issues. When the check has a help page, an info icon on the row opens it in a new tab. The **Ignore Issue** button on an issue row adds it to the ignored issues.
 
 Two things happen at the end of every scan, scheduled or started by hand. The oldest scans beyond the **Number to keep** setting are deleted, and the notification is sent when at least one notifier is selected in the settings (see [Settings](#settings)).
+
+## Changes between scans
+
+At the end of a scan every issue is compared with the previous scan of the same cluster. The result is stored with the scan, so it does not change when older scans are deleted.
+
+| Field | Meaning |
+|-------|---------|
+| **Change** | **New**: the issue was not in the previous scan. **Worsened**: the same check on the same resource now has a higher gravity, for example a warning threshold that became critical. **Improved**: the gravity went down. Empty when nothing changed |
+| **First seen** | The date of the first scan in which the issue was found, carried over from scan to scan while the issue stays open |
+
+The **Change** column has a filter, to show only the new or worsened issues. The **Resolved** tab lists the issues of the previous scan that are no longer found; when the previous scan has been deleted, only their number is kept.
+
+The same data is in the reports and in the notification:
+
+- the PDF has a **Change** column and a **Resolved Issues** section
+- the Excel workbook has the **Change** and **First seen** columns and a **Resolved Issues** sheet
+- the notification adds a line such as *Since the previous scan: 3 new, 0 worsened, 2 resolved.*
+
+The first scan of a cluster, and the scans stored before this version, have no previous scan to compare with: their **Change** and **First seen** are empty.
 
 ## Ignored issues
 

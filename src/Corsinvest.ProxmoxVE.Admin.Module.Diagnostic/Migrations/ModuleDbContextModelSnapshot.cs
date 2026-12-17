@@ -19,7 +19,7 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Migrations
             modelBuilder
                 .HasDefaultSchema("diagnostic")
                 .HasAnnotation("Npgsql:CollationDefinition:case_insensitive", "en-u-ks-primary,en-u-ks-primary,icu,False")
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -74,6 +74,9 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("Change")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Context")
                         .HasColumnType("integer");
 
@@ -86,6 +89,9 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .UseCollation("case_insensitive");
+
+                    b.Property<DateTime?>("FirstSeen")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Gravity")
                         .HasColumnType("integer");
@@ -161,6 +167,9 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Info")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Resolved")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("Start")

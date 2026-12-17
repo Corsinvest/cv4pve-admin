@@ -32,8 +32,8 @@
     </GroupHeaderTemplate>
 
     <Columns>
-        <RadzenDataGridColumn Property="@nameof(JobDetail.Gravity)" Title="@L["Gravity"]" Width="150px" OrderIndex="1" SortOrder="SortOrder.Descending" FilterMode="FilterMode.CheckBoxList"/>
-        <RadzenDataGridColumn Property="@nameof(JobDetail.ErrorCode)" Title="@L["Code"]" Width="150px" OrderIndex="2" SortOrder="SortOrder.Ascending" />
+        <RadzenDataGridColumn Property="@nameof(JobDetail.Gravity)" Title="@L["Gravity"]" Width="120px" OrderIndex="1" SortOrder="SortOrder.Descending" FilterMode="FilterMode.CheckBoxList"/>
+        <RadzenDataGridColumn Property="@nameof(JobDetail.ErrorCode)" Title="@L["Code"]" Width="110px" OrderIndex="2" SortOrder="SortOrder.Ascending" />
         <RadzenDataGridColumn Property="@nameof(JobDetail.IdResource)" Title="@L["Id"]" Width="150px" OrderIndex="3" SortOrder="SortOrder.Ascending">
             <Template>
                 @* Plain text when there is no page for the resource: a link that goes nowhere
@@ -50,9 +50,18 @@
             </Template>
         </RadzenDataGridColumn>
 
-        <RadzenDataGridColumn Property="@nameof(JobDetail.Context)" Title="@L["Context"]" Width="150px" OrderIndex="4" SortOrder="SortOrder.Ascending" />
-        <RadzenDataGridColumn Property="@nameof(JobDetail.SubContext)" Title="@L["SubContext"]" Width="200px" OrderIndex="5" SortOrder="SortOrder.Ascending" />
-        <RadzenDataGridColumn Property="@nameof(JobDetail.Description)" Title="@L["Description"]" OrderIndex="6" SortOrder="SortOrder.Ascending" />
+        <RadzenDataGridColumn Property="@nameof(JobDetail.Context)" Title="@L["Context"]" Width="120px" OrderIndex="4" SortOrder="SortOrder.Ascending" />
+        <RadzenDataGridColumn Property="@nameof(JobDetail.SubContext)" Title="@L["SubContext"]" Width="150px" OrderIndex="5" SortOrder="SortOrder.Ascending" />
+        <RadzenDataGridColumn Property="@nameof(JobDetail.Description)" Title="@L["Description"]" OrderIndex="6" SortOrder="SortOrder.Ascending" MinWidth="250px" />
+        <RadzenDataGridColumn Property="@nameof(JobDetail.Change)" Title="@L["Change"]" Width="110px" FilterMode="FilterMode.CheckBoxList">
+            <Template Context="ctx">
+                @if (ctx.Change is { } change && change != IssueChange.Unchanged)
+                {
+                    <RadzenBadge Text="@L[change.ToString()]" BadgeStyle="@GetChangeStyle(change)" IsPill="true" />
+                }
+            </Template>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn Property="@nameof(JobDetail.FirstSeen)" Title="@L["First seen"]" Width="140px" FormatString="{0:g}" />
 
         <RadzenDataGridColumn Filterable="false"
                               Sortable="false"
@@ -86,6 +95,26 @@
     </Columns>
 </RadzenDataGrid>
 
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="@($"{L["Resolved"]} ({ResolvedItems.Count()})")" Icon="task_alt">
+            <RadzenText TextStyle="TextStyle.Body2" class="rz-mb-2">@L["Issues of the previous scan no longer found"]</RadzenText>
+            <RadzenDataGrid TItem="JobDetail"
+                            Data="@ResolvedItems"
+                            AllowFiltering="true"
+                            AllowColumnResize="true"
+                            AllowSorting="true"
+                            FilterPopupRenderMode="PopupRenderMode.OnDemand"
+                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive">
+                <Columns>
+                    <RadzenDataGridColumn Property="@nameof(JobDetail.Gravity)" Title="@L["Gravity"]" Width="150px" SortOrder="SortOrder.Descending" FilterMode="FilterMode.CheckBoxList" />
+                    <RadzenDataGridColumn Property="@nameof(JobDetail.ErrorCode)" Title="@L["Code"]" Width="150px" />
+                    <RadzenDataGridColumn Property="@nameof(JobDetail.IdResource)" Title="@L["Id"]" Width="150px" />
+                    <RadzenDataGridColumn Property="@nameof(JobDetail.Context)" Title="@L["Context"]" Width="150px" />
+                    <RadzenDataGridColumn Property="@nameof(JobDetail.SubContext)" Title="@L["SubContext"]" Width="200px" />
+                    <RadzenDataGridColumn Property="@nameof(JobDetail.Description)" Title="@L["Description"]" />
+                    <RadzenDataGridColumn Property="@nameof(JobDetail.FirstSeen)" Title="@L["First seen"]" Width="150px" FormatString="{0:g}" />
+                </Columns>
+            </RadzenDataGrid>
         </RadzenTabsItem>
         <RadzenTabsItem Text="@L["CVE"]" Icon="security">
             <DynamicComponent Type="@Module.CveViewType"

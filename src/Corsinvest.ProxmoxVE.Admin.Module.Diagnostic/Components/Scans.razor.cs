@@ -141,6 +141,7 @@ public partial class Scans(IBrowserService browserService,
                                .Include(a => a.Details)
                                 .ThenInclude(a => a.Compliances)
                                .FromIdAsync(SelectedItems[0].Id))!;
+        result.ResolvedDetails = await ChangeHelper.GetResolvedAsync(db, result);
         await using var ms = diagnosticService.GenerateReport(result, format);
 
         var (extension, contentType) = format switch

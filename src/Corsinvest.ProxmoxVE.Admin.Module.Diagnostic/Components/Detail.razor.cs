@@ -21,6 +21,7 @@ public partial class Detail(IDbContextFactory<ModuleDbContext> dbContextFactory,
 
     private RadzenDataGrid<JobDetail> DataGridRef { get; set; } = default!;
     private IEnumerable<JobDetail> Items { get; set; } = [];
+    private IEnumerable<JobDetail> ResolvedItems { get; set; } = [];
 
     // An ignored issue hides the finding to every user: only for who can read the whole cluster
     private bool ClusterRead { get; set; }
@@ -39,7 +40,25 @@ public partial class Detail(IDbContextFactory<ModuleDbContext> dbContextFactory,
                                                                 await db.JobDetails.Where(a => a.JobResult.Id == ResultId && !a.IsIgnoredIssue).ToListAsync(),
                                                                 a => a.IdResource,
                                                                 a => a.Context);
+
+        if (await db.JobResults.FindAsync(ResultId) is { } result)
+        {
+            ResolvedItems = await Helpers.DiagnosticPermissions.FilterAsync(PermissionService,
+                                                                            ClusterName,
+                                                                            await ChangeHelper.GetResolvedAsync(db, result),
+                                                                            a => a.IdResource,
+                                                                            a => a.Context);
+        }
     }
+
+    private static BadgeStyle GetChangeStyle(IssueChange change)
+        => change switch
+        {
+            IssueChange.New => BadgeStyle.Danger,
+            IssueChange.Worsened => BadgeStyle.Warning,
+            IssueChange.Improved => BadgeStyle.Success,
+            _ => BadgeStyle.Light
+        };
 
     //private static string GetColor(Group group)
     //{

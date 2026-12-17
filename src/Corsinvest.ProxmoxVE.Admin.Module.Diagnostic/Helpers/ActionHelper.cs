@@ -85,6 +85,13 @@ internal class ActionHelper : BaseActionHelper<Module, Settings, DataChangedNoti
 
                 taskScope.Log($"Analysis completed in {(DateTime.UtcNow - analyzeStart).TotalSeconds:F1}s: {details.Count} check(s), Critical={Count(DiagnosticResultGravity.Critical)}, Warning={Count(DiagnosticResultGravity.Warning)}, Info={Count(DiagnosticResultGravity.Info)}");
 
+                taskScope.Item.Phase = "Comparing with the previous scan";
+                var resolvedDetails = await ChangeHelper.CompareWithPreviousAsync(db, clusterName, now, details);
+                var resolved = resolvedDetails?.Count;
+                taskScope.Log(resolved == null
+                                ? "No previous scan to compare with"
+                                : $"Compared with the previous scan: {details.Count(a => a.Change == IssueChange.New && !a.IsIgnoredIssue)} new, {details.Count(a => a.Change == IssueChange.Worsened && !a.IsIgnoredIssue)} worsened, {resolved} resolved");
+
                 taskScope.Item.Phase = "Saving results";
                 taskScope.Log("Saving results");
 
@@ -96,7 +103,8 @@ internal class ActionHelper : BaseActionHelper<Module, Settings, DataChangedNoti
                     Details = details,
                     Critical = Count(DiagnosticResultGravity.Critical),
                     Info = Count(DiagnosticResultGravity.Info),
-                    Warning = Count(DiagnosticResultGravity.Warning)
+                    Warning = Count(DiagnosticResultGravity.Warning),
+                    Resolved = resolved
                 };
 
                 await db.JobResults.AddAsync(jobResult);
@@ -135,7 +143,9 @@ internal class ActionHelper : BaseActionHelper<Module, Settings, DataChangedNoti
                         Details = details,
                         Critical = Count(DiagnosticResultGravity.Critical),
                         Info = Count(DiagnosticResultGravity.Info),
-                        Warning = Count(DiagnosticResultGravity.Warning)
+                        Warning = Count(DiagnosticResultGravity.Warning),
+                        Resolved = resolved,
+                        ResolvedDetails = resolvedDetails ?? []
                     };
 
                     var attachments = new List<Attachment>();
@@ -178,12 +188,19 @@ internal class ActionHelper : BaseActionHelper<Module, Settings, DataChangedNoti
                                 : L["Cluster '{0}': {1} critical, {2} warning, {3} info.",
                                     clusterName, critical, warning, info];
 
+                        var changes = resolved == null
+                                        ? string.Empty
+                                        : " " + L["Since the previous scan: {0} new, {1} worsened, {2} resolved.",
+                                                  details.Count(a => a.Change == IssueChange.New && !a.IsIgnoredIssue),
+                                                  details.Count(a => a.Change == IssueChange.Worsened && !a.IsIgnoredIssue),
+                                                  resolved];
+
                         await scope.GetNotifierService().SendAsync(settings.NotifierConfigurations, new()
                         {
                             Subject = L["{0} - Diagnostic result of cluster '{1}'", appSettings.AppName, clusterName],
                             // Local time: the subject line and the mail header show it that way,
                             // and now is UTC.
-                            Body = $"{body} {L["Scan completed on {0}.", now.ToLocalTime()]}",
+                            Body = $"{body}{changes} {L["Scan completed on {0}.", now.ToLocalTime()]}",
 
                             // Carries the worst finding, so a provider that colours or routes by
                             // severity can tell a clean scan from one with critical issues.
@@ -230,5 +247,4 @@ internal class ActionHelper : BaseActionHelper<Module, Settings, DataChangedNoti
             throw;
         }
     }
-
 }
