@@ -408,6 +408,9 @@ The settings are in four tabs: **Monitoring**, **Alerts**, **Shutdown** and **No
 | Widget | Content |
 |--------|---------|
 | **Status** | The enabled devices by status: **Online**, **On Battery** (also low battery and bypass), **Critical** and **Offline** (also unknown or never read), with the time of the last reading |
+| **Check** | The enabled devices that need attention: on battery, low battery, critical, bypass, offline (also unknown or never read), or with the shutdown condition met. **Not configured** when there is no enabled device. Each line opens the **Dashboard** |
+| **Battery** | For each enabled device the battery charge, the remaining runtime and the load of the last reading. Hover a line for the time of that reading |
+| **Power Events** | The last 10 power failures of the last 7 days: device, start, duration (**in progress** while the device is still on battery) and lowest battery charge, taken from the reading history |
 
 ## Permissions
 
@@ -423,7 +426,7 @@ The settings are in four tabs: **Monitoring**, **Alerts**, **Shutdown** and **No
 | **Shutdown: Test shutdown** | Shows the **Test shutdown** button |
 | **Shutdown: Simulate power failure** | Shows the **Simulate power failure** button |
 | **Shutdown: Close episode** | Shows the **Close episode** button |
-| **Status** | Use the dashboard widget with that name |
+| **Status**, **Check**, **Battery**, **Power Events** | Use the dashboard widget with that name (one permission per widget) |
 
 The built-in role **Admin for module UPS Monitor** includes all of them.
 
