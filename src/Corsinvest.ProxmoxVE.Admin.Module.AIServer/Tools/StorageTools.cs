@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Corsinvest.ProxmoxVE.Admin.Core.Commands;
 using Corsinvest.ProxmoxVE.Admin.Core.Commands.Storage;
+using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Services;
 using Corsinvest.ProxmoxVE.Api.Extension;
 using Corsinvest.ProxmoxVE.Api.Shared.Utils;
@@ -14,7 +15,7 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.AIServer.Tools;
 [McpServerToolType]
 internal static class StorageTools
 {
-    [McpServerTool, Description("List cluster storage with usage statistics and type")]
+    [McpServerTool(ReadOnly = true), Description("List cluster storage with usage statistics and type")]
     public static async Task<string> ListStorage([Description("Cluster name")] string cluster_name,
                                                  IAiServerService aiServerService,
                                                  [Description("Storage type filter: dir, lvm, lvmthin, zfs, cephfs, etc. (optional)")] string? type = null,
@@ -63,7 +64,7 @@ internal static class StorageTools
                                                         }));
     }
 
-    [McpServerTool, Description("List cluster pools with descriptions")]
+    [McpServerTool(ReadOnly = true), Description("List cluster pools with descriptions")]
     public static async Task<string> ListPools([Description("Cluster name")] string cluster_name,
                                                IAiServerService aiServerService)
     {
@@ -89,7 +90,7 @@ internal static class StorageTools
                                                    }));
     }
 
-    [McpServerTool, Description("List backups available on a node storage")]
+    [McpServerTool(ReadOnly = true), Description("List backups available on a node storage")]
     public static async Task<string> ListBackups([Description("Cluster name")] string cluster_name,
                                                  [Description("Node name")] string node,
                                                  [Description("Storage name")] string storage,
@@ -144,7 +145,7 @@ internal static class StorageTools
         return aiServerService.SerializeTable(results);
     }
 
-    [McpServerTool, Description("List storage content (ISO, templates, images, backups)")]
+    [McpServerTool(ReadOnly = true), Description("List storage content (ISO, templates, images, backups)")]
     public static async Task<string> ListStorageContent([Description("Cluster name")] string cluster_name,
                                                         [Description("Storage name")] string storage,
                                                         [Description("Node name")] string node,
@@ -209,7 +210,7 @@ internal static class StorageTools
         }
     }
 
-    [McpServerTool, Description("List backup jobs and their schedule configuration")]
+    [McpServerTool(ReadOnly = true), Description("List backup jobs and their schedule configuration")]
     public static async Task<string> ListBackupJobs([Description("Cluster name")] string cluster_name,
                                                     IAiServerService aiServerService,
                                                     [Description("Filter by VM ID (optional)")] int? vmid = null)
@@ -271,25 +272,27 @@ internal static class StorageTools
         return JsonSerializer.Serialize(new { backup_jobs = results });
     }
 
-    [McpServerTool, Description("Delete content from storage (ISO, template, image, backup). Use ListStorageContent to get the volid.")]
+    [McpServerTool(ReadOnly = false, Destructive = true), Description("Delete content from storage (ISO, template, image, backup). Use ListStorageContent to get the volid.")]
     public static Task<string> DeleteStorageContent([Description("Cluster name")] string cluster_name,
                                                     [Description("Node name")] string node,
                                                     [Description("Storage name")] string storage,
                                                     [Description("Volume ID to delete (e.g. local:iso/debian.iso)")] string volid,
                                                     IAiServerService aiServerService,
-                                                    ICommandExecutor commandExecutor)
-        => StorageDeleteContent(cluster_name, node, storage, volid, Permissions.Tools.DeleteStorageContent, aiServerService, commandExecutor);
+                                                    ICommandExecutor commandExecutor,
+                                                    [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
+        => StorageDeleteContent(cluster_name, node, storage, volid, confirm, Permissions.Tools.DeleteStorageContent, aiServerService, commandExecutor);
 
-    [McpServerTool, Description("Delete a backup from storage. Use ListBackups to get the volid.")]
+    [McpServerTool(ReadOnly = false, Destructive = true), Description("Delete a backup from storage. Use ListBackups to get the volid.")]
     public static Task<string> DeleteBackup([Description("Cluster name")] string cluster_name,
                                             [Description("Node name")] string node,
                                             [Description("Storage name")] string storage,
                                             [Description("Volume ID of the backup to delete (e.g. local:backup/vzdump-qemu-100-2024_01_01.vma.zst)")] string volid,
                                             IAiServerService aiServerService,
-                                            ICommandExecutor commandExecutor)
-        => StorageDeleteContent(cluster_name, node, storage, volid, Permissions.Tools.DeleteBackup, aiServerService, commandExecutor);
+                                            ICommandExecutor commandExecutor,
+                                            [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
+        => StorageDeleteContent(cluster_name, node, storage, volid, confirm, Permissions.Tools.DeleteBackup, aiServerService, commandExecutor);
 
-    [McpServerTool, Description("List ISO images available on a node storage")]
+    [McpServerTool(ReadOnly = true), Description("List ISO images available on a node storage")]
     public static async Task<string> ListIsos([Description("Cluster name")] string cluster_name,
                                               [Description("Node name")] string node,
                                               [Description("Storage name")] string storage,
@@ -325,7 +328,7 @@ internal static class StorageTools
         }));
     }
 
-    [McpServerTool, Description("List CT templates available on a node storage")]
+    [McpServerTool(ReadOnly = true), Description("List CT templates available on a node storage")]
     public static async Task<string> ListTemplates([Description("Cluster name")] string cluster_name,
                                                    [Description("Node name")] string node,
                                                    [Description("Storage name")] string storage,
@@ -361,19 +364,21 @@ internal static class StorageTools
         }));
     }
 
-    [McpServerTool, Description("Delete an ISO image from storage. Use ListIsos to get the volid.")]
+    [McpServerTool(ReadOnly = false, Destructive = true), Description("Delete an ISO image from storage. Use ListIsos to get the volid.")]
     public static Task<string> DeleteIso([Description("Cluster name")] string cluster_name,
                                          [Description("Node name")] string node,
                                          [Description("Storage name")] string storage,
                                          [Description("Volume ID of the ISO to delete (e.g. local:iso/debian.iso)")] string volid,
                                          IAiServerService aiServerService,
-                                         ICommandExecutor commandExecutor)
-        => StorageDeleteContent(cluster_name, node, storage, volid, Permissions.Tools.DeleteIso, aiServerService, commandExecutor);
+                                         ICommandExecutor commandExecutor,
+                                         [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
+        => StorageDeleteContent(cluster_name, node, storage, volid, confirm, Permissions.Tools.DeleteIso, aiServerService, commandExecutor);
 
     private static async Task<string> StorageDeleteContent(string clusterName,
                                                            string node,
                                                            string storage,
                                                            string volid,
+                                                           bool confirm,
                                                            Permission permission,
                                                            IAiServerService aiServerService,
                                                            ICommandExecutor commandExecutor)
@@ -383,6 +388,8 @@ internal static class StorageTools
             return JsonSerializer.Serialize(new { error = "Permission denied" });
         }
 
+        if (!confirm) { return ToolHelper.Preview($"Delete '{volid}' from storage '{storage}' on node {node}"); }
+
         var result = await commandExecutor.ExecuteAsync(new StorageDeleteContentCommand(clusterName, node, storage, volid));
 
         return result.IsSuccess
@@ -390,13 +397,14 @@ internal static class StorageTools
                 : JsonSerializer.Serialize(new { error = result.ErrorMessage });
     }
 
-    [McpServerTool, Description("Download an ISO image to a node storage from a URL")]
+    [McpServerTool(ReadOnly = false, Destructive = false), Description("Download an ISO image to a node storage from a URL")]
     public static async Task<string> DownloadIso([Description("Cluster name")] string cluster_name,
                                                  [Description("Node name")] string node,
                                                  [Description("Storage name")] string storage,
                                                  [Description("URL of the ISO to download")] string url,
                                                  [Description("Filename to save as (e.g. debian-12.iso)")] string filename,
-                                                 IAiServerService aiServerService)
+                                                 IAiServerService aiServerService,
+                                                 [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
     {
         if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.DownloadIso))
         {
@@ -414,6 +422,8 @@ internal static class StorageTools
 
         if (storageResource == null) { return JsonSerializer.Serialize(new { error = $"Storage '{storage}' not found on node '{node}'" }); }
         if (!(await aiServerService.HasAsync(cluster_name, [storageResource])).Any()) { return JsonSerializer.Serialize(new { error = "Permission denied" }); }
+
+        if (!confirm) { return ToolHelper.Preview($"Download '{url}' as '{filename}' to storage '{storage}' on node {node}"); }
 
         try
         {

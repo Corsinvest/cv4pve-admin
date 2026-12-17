@@ -9,6 +9,11 @@
              Label="@L["Enabled"]"
              Name="@nameof(Model.Enabled)" />
 
+<SwitchField @bind-Value="@Model.ReadOnly"
+             Label="@L["Read-only"]"
+             Name="@nameof(Model.ReadOnly)" />
+<RadzenText TextStyle="TextStyle.Caption" class="rz-mb-3">@L["The tools that change the cluster (power actions, snapshots, backups, migrations, deletes, downloads) answer with an error, whatever the token can do"]</RadzenText>
+
 <RadzenFormField Text="@L["Output Format"]" Style="width:100%">
     <Start>
         <RadzenIcon Icon="output" />

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Corsinvest.ProxmoxVE.Admin.Core.Commands;
 using Corsinvest.ProxmoxVE.Admin.Core.Commands.Vm;
+using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Module.AIServer.Services;
 using Corsinvest.ProxmoxVE.Api.Shared.Models.Common;
 using Corsinvest.ProxmoxVE.Api.Shared.Models.Vm;
@@ -15,6 +16,13 @@ namespace Corsinvest.ProxmoxVE.Admin.Module.AIServer.Tools;
 [McpServerToolType]
 internal static class VmTools
 {
+    private static string Describe(ClusterResource vm) => $"{vm.Type} {vm.VmId} '{vm.Name}' on node {vm.Node}";
+
+    private static async Task<string> DescribeAsync(ClusterClient clusterClient, int vmid)
+        => (await clusterClient.CachedData.GetResourcesAsync(false)).FirstOrDefault(a => a.ResourceType == ClusterResourceType.Vm && a.VmId == vmid) is { } vm
+            ? Describe(vm)
+            : $"VM {vmid}";
+
     public enum DetailLevel
     {
         Minimal,
@@ -33,7 +41,7 @@ internal static class VmTools
         All = Cpu | Memory | Disk | Network | Pressure
     }
 
-    [McpServerTool, Description("List all virtual machines and containers in the Proxmox VE cluster")]
+    [McpServerTool(ReadOnly = true), Description("List all virtual machines and containers in the Proxmox VE cluster")]
     public static async Task<string> ListVms([Description("Cluster name")] string cluster_name,
                                              IAiServerService aiServerService,
                                              [Description("VM status filter: running, stopped, paused (optional)")] string? status = null,
@@ -93,7 +101,7 @@ internal static class VmTools
                                                 }));
     }
 
-    [McpServerTool, Description("List VM snapshots with creation dates. Full detail includes description and parent snapshot. include_size adds size on disk in bytes (slower).")]
+    [McpServerTool(ReadOnly = true), Description("List VM snapshots with creation dates. Full detail includes description and parent snapshot. include_size adds size on disk in bytes (slower).")]
     public static async Task<string> ListSnapshots([Description("Cluster name")] string cluster_name,
                                                    [Description("Array of VM IDs to get snapshots for")] int[] vmids,
                                                    IAiServerService aiServerService,
@@ -161,7 +169,7 @@ internal static class VmTools
         return aiServerService.SerializeTable(rows);
     }
 
-    [McpServerTool, Description("Get configuration of a VM or LXC container: CPU, memory, OS type, start on boot and startup order, protection, description, tags; for a VM also BIOS, KVM, ACPI and guest agent. Disks and network interfaces are not included")]
+    [McpServerTool(ReadOnly = true), Description("Get configuration of a VM or LXC container: CPU, memory, OS type, start on boot and startup order, protection, description, tags; for a VM also BIOS, KVM, ACPI and guest agent. Disks and network interfaces are not included")]
     public static async Task<string> GetVmConfig([Description("Cluster name")] string cluster_name,
                                                  [Description("VM ID")] int vmid,
                                                  IAiServerService aiServerService)
@@ -235,13 +243,14 @@ internal static class VmTools
         }
     }
 
-    [McpServerTool, Description("Change the power state of a VM or LXC container. Actions: Start, Stop (force), Shutdown (graceful), Reboot, Reset, Suspend, Resume")]
+    [McpServerTool(ReadOnly = false, Destructive = true), Description("Change the power state of a VM or LXC container. Actions: Start, Stop (force), Shutdown (graceful), Reboot, Reset, Suspend, Resume")]
     public static async Task<string> ChangeVmState([Description("Cluster name")] string cluster_name,
                                                    [Description("VM ID")] int vmid,
                                                    [Description("Action: Start, Stop, Shutdown, Reboot, Reset, Suspend, Resume")] VmStatus action,
                                                    IAiServerService aiServerService,
                                                    IPermissionService permissionService,
-                                                   ICommandExecutor commandExecutor)
+                                                   ICommandExecutor commandExecutor,
+                                                   [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
     {
         if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.ChangeVmState))
         {
@@ -261,6 +270,8 @@ internal static class VmTools
             return JsonSerializer.Serialize(new { error = "Permission denied" });
         }
 
+        if (!confirm) { return ToolHelper.Preview($"{action} {Describe(vm)}, now {vm.Status}"); }
+
         var result = await commandExecutor.ExecuteAsync(new VmPowerManagementCommand(cluster_name, vmid, action));
 
         return result.IsSuccess
@@ -268,7 +279,7 @@ internal static class VmTools
             : JsonSerializer.Serialize(new { error = result.ErrorMessage });
     }
 
-    [McpServerTool, Description("Create a snapshot of a VM or LXC container")]
+    [McpServerTool(ReadOnly = false, Destructive = false), Description("Create a snapshot of a VM or LXC container")]
     public static async Task<string> CreateVmSnapshot([Description("Cluster name")] string cluster_name,
                                                       [Description("VM ID")] int vmid,
                                                       [Description("Snapshot name")] string snapshot_name,
@@ -276,7 +287,8 @@ internal static class VmTools
                                                       IPermissionService permissionService,
                                                       ICommandExecutor commandExecutor,
                                                       [Description("Snapshot description (optional)")] string? description = null,
-                                                      [Description("Include VM RAM state — QEMU only (optional, default false)")] bool include_vm_state = false)
+                                                      [Description("Include VM RAM state, QEMU only (optional, default false)")] bool include_vm_state = false,
+                                                      [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
     {
         if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.CreateVmSnapshot))
         {
@@ -291,6 +303,11 @@ internal static class VmTools
             return JsonSerializer.Serialize(new { error = "Permission denied" });
         }
 
+        if (!confirm)
+        {
+            return ToolHelper.Preview($"Create snapshot '{snapshot_name}' of {await DescribeAsync(clusterClient, vmid)}{(include_vm_state ? " with the RAM state" : string.Empty)}");
+        }
+
         var result = await commandExecutor.ExecuteAsync(new VmCreateSnapshotCommand(cluster_name, vmid, snapshot_name, description, include_vm_state));
 
         return result.IsSuccess
@@ -298,13 +315,14 @@ internal static class VmTools
             : JsonSerializer.Serialize(new { error = result.ErrorMessage });
     }
 
-    [McpServerTool, Description("Delete a snapshot of a VM or LXC container")]
+    [McpServerTool(ReadOnly = false, Destructive = true), Description("Delete a snapshot of a VM or LXC container")]
     public static async Task<string> DeleteVmSnapshot([Description("Cluster name")] string cluster_name,
                                                       [Description("VM ID")] int vmid,
                                                       [Description("Snapshot name")] string snapshot_name,
                                                       IAiServerService aiServerService,
                                                       IPermissionService permissionService,
-                                                      ICommandExecutor commandExecutor)
+                                                      ICommandExecutor commandExecutor,
+                                                      [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
     {
         if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.DeleteVmSnapshot))
         {
@@ -319,6 +337,8 @@ internal static class VmTools
             return JsonSerializer.Serialize(new { error = "Permission denied" });
         }
 
+        if (!confirm) { return ToolHelper.Preview($"Delete snapshot '{snapshot_name}' of {await DescribeAsync(clusterClient, vmid)}"); }
+
         var result = await commandExecutor.ExecuteAsync(new VmRemoveSnapshotCommand(cluster_name, vmid, snapshot_name));
 
         return result.IsSuccess
@@ -326,13 +346,14 @@ internal static class VmTools
             : JsonSerializer.Serialize(new { error = result.ErrorMessage });
     }
 
-    [McpServerTool, Description("Rollback a VM or LXC container to a snapshot")]
+    [McpServerTool(ReadOnly = false, Destructive = true), Description("Rollback a VM or LXC container to a snapshot")]
     public static async Task<string> RollbackVmSnapshot([Description("Cluster name")] string cluster_name,
                                                         [Description("VM ID")] int vmid,
                                                         [Description("Snapshot name")] string snapshot_name,
                                                         IAiServerService aiServerService,
                                                         IPermissionService permissionService,
-                                                        ICommandExecutor commandExecutor)
+                                                        ICommandExecutor commandExecutor,
+                                                        [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
     {
         if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.RollbackVmSnapshot))
         {
@@ -347,6 +368,11 @@ internal static class VmTools
             return JsonSerializer.Serialize(new { error = "Permission denied" });
         }
 
+        if (!confirm)
+        {
+            return ToolHelper.Preview($"Rollback {await DescribeAsync(clusterClient, vmid)} to snapshot '{snapshot_name}': the changes made after the snapshot are lost");
+        }
+
         var result = await commandExecutor.ExecuteAsync(new VmRollbackSnapshotCommand(cluster_name, vmid, snapshot_name));
 
         return result.IsSuccess
@@ -354,7 +380,7 @@ internal static class VmTools
             : JsonSerializer.Serialize(new { error = result.ErrorMessage });
     }
 
-    [McpServerTool, Description("Migrate a VM or LXC container to another node")]
+    [McpServerTool(ReadOnly = false, Destructive = false), Description("Migrate a VM or LXC container to another node")]
     public static async Task<string> MigrateVm([Description("Cluster name")] string cluster_name,
                                                [Description("VM ID")] int vmid,
                                                [Description("Target node name")] string target_node,
@@ -362,7 +388,8 @@ internal static class VmTools
                                                IPermissionService permissionService,
                                                ICommandExecutor commandExecutor,
                                                [Description("Live migration — keep VM running during migration (optional, default false)")] bool online = false,
-                                               [Description("Target storage for disks (optional)")] string? target_storage = null)
+                                               [Description("Target storage for disks (optional)")] string? target_storage = null,
+                                               [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
     {
         if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.MigrateVm))
         {
@@ -382,6 +409,11 @@ internal static class VmTools
             return JsonSerializer.Serialize(new { error = "Permission denied" });
         }
 
+        if (!confirm)
+        {
+            return ToolHelper.Preview($"Migrate {Describe(vm)} to node {target_node}{(online ? ", online" : ", offline")}{(string.IsNullOrEmpty(target_storage) ? string.Empty : $", disks to storage '{target_storage}'")}");
+        }
+
         var result = await commandExecutor.ExecuteAsync(new VmMigrateCommand(cluster_name, vmid, target_node, online, target_storage));
 
         return result.IsSuccess
@@ -389,7 +421,7 @@ internal static class VmTools
             : JsonSerializer.Serialize(new { error = result.ErrorMessage });
     }
 
-    [McpServerTool, Description("Create a backup of a VM or LXC container via vzdump")]
+    [McpServerTool(ReadOnly = false, Destructive = false), Description("Create a backup of a VM or LXC container via vzdump")]
     public static async Task<string> BackupVm([Description("Cluster name")] string cluster_name,
                                               [Description("VM ID")] int vmid,
                                               IAiServerService aiServerService,
@@ -399,7 +431,8 @@ internal static class VmTools
                                               [Description("Backup mode: snapshot, suspend, stop (optional)")] string? mode = null,
                                               [Description("Compression: 0, 1, gzip, lzo, zstd (optional)")] string? compress = null,
                                               [Description("Mark backup as protected (optional)")] bool? protected_backup = null,
-                                              [Description("Limit I/O bandwidth in KiB/s (optional)")] int? bwlimit = null)
+                                              [Description("Limit I/O bandwidth in KiB/s (optional)")] int? bwlimit = null,
+                                              [Description(ToolHelper.ConfirmDescription)] bool confirm = false)
     {
         if (!await aiServerService.CanExecuteToolAsync(cluster_name, Permissions.Tools.BackupVm))
         {
@@ -419,6 +452,11 @@ internal static class VmTools
             return JsonSerializer.Serialize(new { error = "Permission denied" });
         }
 
+        if (!confirm)
+        {
+            return ToolHelper.Preview($"Back up {Describe(vm)}{(string.IsNullOrEmpty(storage) ? string.Empty : $" to storage '{storage}'")}{(string.IsNullOrEmpty(mode) ? string.Empty : $", mode {mode}")}");
+        }
+
         var result = await commandExecutor.ExecuteAsync(new VmBackupCommand(cluster_name, vmid, storage, mode, compress, protected_backup, null, bwlimit));
 
         return result.IsSuccess
@@ -426,7 +464,7 @@ internal static class VmTools
             : JsonSerializer.Serialize(new { error = result.ErrorMessage });
     }
 
-    [McpServerTool, Description("Get historical metrics data (CPU, Memory, Network, Disk I/O) for VMs")]
+    [McpServerTool(ReadOnly = true), Description("Get historical metrics data (CPU, Memory, Network, Disk I/O) for VMs")]
     public static async Task<string> ListVmRrdData([Description("Cluster name")] string cluster_name,
                                                    [Description("Array of VM IDs to get RRD data for")] int[] vmids,
                                                    [Description("Time frame: Hour, Day, Week, Month, Year")] RrdDataTimeFrame time_frame,

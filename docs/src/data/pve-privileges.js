@@ -122,6 +122,7 @@ export const toolPrivileges = {
   DeleteIso: ['Datastore.Allocate'],
   DeleteStorageContent: ['Datastore.Allocate'],
   DownloadIso: ['Datastore.AllocateTemplate'],
+  GetNodeSyslog: ['Sys.Syslog'],
 };
 
 /** Workflow activities that need more than the base, by display name. */

@@ -1852,5 +1852,7 @@
   "Issues of the previous scan no longer found": "",
   "Resolved Issues": "",
   "Since the previous scan: {0} new, {1} worsened, {2} resolved.": "",
-  "Findings of the previous scan no longer found": ""
+  "Findings of the previous scan no longer found": "",
+  "Read-only": "",
+  "The tools that change the cluster (power actions, snapshots, backups, migrations, deletes, downloads) answer with an error, whatever the token can do": ""
 }
