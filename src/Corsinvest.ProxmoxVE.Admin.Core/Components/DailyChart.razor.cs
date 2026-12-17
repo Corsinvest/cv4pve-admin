@@ -79,9 +79,11 @@ public partial class DailyChart<TCategory> where TCategory : notnull
             _end = 1.0;
         }
 
-        TotalsPerDay = [.. Data.GroupBy(p => p.Day)
-                               .Select(g => new TotalPoint(g.Key, g.Sum(p => p.Count)))
-                               .OrderBy(p => p.Day)];
+        // Days without data count as zero, so the navigator shows the gaps
+        var totals = Data.GroupBy(p => p.Day.Date).ToDictionary(g => g.Key, g => g.Sum(p => p.Count));
+        TotalsPerDay = [.. Enumerable.Range(0, (int)(_max.Date - _min.Date).TotalDays + 1)
+                                     .Select(i => _min.Date.AddDays(i))
+                                     .Select(day => new TotalPoint(day, totals.GetValueOrDefault(day)))];
         RecomputeWindow();
     }
 
