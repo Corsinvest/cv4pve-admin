@@ -36,7 +36,7 @@ public partial class Trends(IDbContextFactory<ModuleDbContext> dbContextFactory,
     private record Serie(string Title, List<Point> Points);
     private record CountPoint(DateTime Date, int Ok, int Failed);
 
-    private static string FormatDuration(double seconds) => TimeSpan.FromSeconds(seconds).Humanize(2);
+    private static string FormatDuration(double seconds) => TimeSpan.FromSeconds(seconds).Humanize(2, minUnit: TimeUnit.Second);
     private static string FormatDurationShort(double seconds) => TimeSpan.FromSeconds(seconds).Humanize(1, minUnit: TimeUnit.Second);
     private static string FormatSpeed(double bytesPerSecond) => ByteSize.FromBytes(bytesPerSecond).Per(TimeSpan.FromSeconds(1)).Humanize();
 
