@@ -1927,5 +1927,8 @@
   "Low Battery": "",
   "UPS devices on battery, critical, offline or with the shutdown condition met": "",
   "Battery charge, runtime and load of each UPS device": "",
-  "Power failures of the last 7 days: start, duration and minimum battery": ""
+  "Power failures of the last 7 days: start, duration and minimum battery": "",
+  "Failure check": "",
+  "Messages from the app": "",
+  "Network traffic": ""
 }

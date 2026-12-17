@@ -9,7 +9,13 @@
         <RadzenIcon Icon="@Icon" />
     </span>
     <div class="cv4pve-overview-feature-text">
-        <span class="cv4pve-overview-feature-title">@L[Title]</span>
+        <span class="cv4pve-overview-feature-title">
+            @L[Title]
+            @if (Enterprise && !BuildInfo.IsEnterpriseEdition)
+            {
+                <RadzenIcon Icon="diamond" IconColor="@Colors.Danger" title="@($"{L["Requires subscription:"]} Enterprise")" Style="font-size: 1rem; vertical-align: middle;" />
+            }
+        </span>
         <span class="cv4pve-kpi-caption">@ChildContent</span>
     </div>
 </div>
@@ -19,4 +25,5 @@
     [Parameter, EditorRequired] public string Icon { get; set; } = default!;
     [Parameter, EditorRequired] public string Title { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Enterprise { get; set; }
 }

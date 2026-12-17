@@ -17,7 +17,7 @@ public class Module : ModuleBase
         Keywords = "node,configuration,backup,protection,restore,git,versioning";
         ModuleType = ModuleType.Application;
         Name = "Node Protect";
-        Description = "Automated node configuration backup, versioning and restore";
+        Description = "Automated backup of the node configuration";
         Category = Categories.Protection;
         Slug = "node-protect";
         HelpUrl = "modules/node-protect";
