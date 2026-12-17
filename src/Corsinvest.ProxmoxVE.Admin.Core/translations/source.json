@@ -1851,5 +1851,6 @@
   "First seen": "",
   "Issues of the previous scan no longer found": "",
   "Resolved Issues": "",
-  "Since the previous scan: {0} new, {1} worsened, {2} resolved.": ""
+  "Since the previous scan: {0} new, {1} worsened, {2} resolved.": "",
+  "Findings of the previous scan no longer found": ""
 }

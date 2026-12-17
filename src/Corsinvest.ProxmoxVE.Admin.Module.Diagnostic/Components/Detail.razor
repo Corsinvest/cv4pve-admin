@@ -113,11 +113,11 @@
         </RadzenTabsItem>
         <RadzenTabsItem Text="@L["CVE"]" Icon="security">
             <DynamicComponent Type="@Module.CveViewType"
-                              Parameters="@(new Dictionary<string, object?> { [nameof(Items)] = Items })" />
+                              Parameters="@(new Dictionary<string, object?> { [nameof(Items)] = Items, [nameof(ResolvedItems)] = ResolvedItems })" />
         </RadzenTabsItem>
         <RadzenTabsItem Text="@L["Compliance"]" Icon="shield">
             <DynamicComponent Type="@Module.ComplianceViewType"
-                              Parameters="@(new Dictionary<string, object?> { [nameof(ResultId)] = ResultId })" />
+                              Parameters="@(new Dictionary<string, object?> { [nameof(ResultId)] = ResultId, [nameof(ResolvedItems)] = ResolvedItems })" />
         </RadzenTabsItem>
     </Tabs>
 </RadzenTabs>
