@@ -245,6 +245,8 @@ Readings older than **Max days logs** are deleted once a day.
 
 The page shows the key numbers of the period (**Minimum battery**, **Maximum load**, **Maximum temperature**, **Readings on battery**) and four charts with one line for each device: **Battery (%)**, **Load (%)**, **Input Voltage (V)** and **Temperature (C)**. All devices with readings are shown; **Devices** limits the page to the chosen ones. Pick the period with the buttons **24 hours**, **7 days**, **30 days**, **90 days** or **Custom** (a date range). Charts zoom and pan together: use the mouse wheel on any chart or drag the strip above them, and **Reset zoom** shows the whole period again. Up to 24 hours every reading is a point; up to 7 days points are grouped by hour, beyond by day. Grouped points are averages. The period opens on **24 hours**. Offline readings are left out.
 
+![Trends page of UPS Monitor over 7 days, with a power failure on two devices](../../../assets/images/screenshots/modules/ups-trends.png)
+
 ## Alerts
 
 After each reading the module checks the values against the thresholds of the cluster settings, or against those set in the device editor when a device has its own. If at least one notifier is selected in the settings, it sends one notification that lists the alerts found:
