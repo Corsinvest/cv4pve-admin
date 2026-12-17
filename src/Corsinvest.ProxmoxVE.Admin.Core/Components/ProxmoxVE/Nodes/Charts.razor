@@ -11,7 +11,7 @@
         </RadzenColumn>
 
         <RadzenColumn Size="5">
-            <RrdConsolidationSelector @bind-Value="@RrdDataConsolidation" @bind-Value:after="@RefreshDataAsync" />
+            <RrdConsolidationSelector @bind-Value="@RrdDataConsolidation" @bind-Value:after="@LoadAsync" />
         </RadzenColumn>
 
         <RadzenColumn Size="2">
