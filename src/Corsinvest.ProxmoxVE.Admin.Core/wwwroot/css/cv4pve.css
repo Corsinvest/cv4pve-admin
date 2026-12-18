@@ -35,6 +35,21 @@
 }
 
 /* ========================================
+   DataGrid column picker: small size, like the toolbar buttons
+   ======================================== */
+
+.rz-column-picker .rz-dropdown {
+    --rz-input-height: var(--rz-input-size-sm);
+    --rz-input-padding-block: var(--rz-input-padding-block-sm);
+    --rz-input-padding-inline: var(--rz-input-padding-inline-sm);
+    --rz-input-font-size: var(--rz-input-font-size-sm);
+    --rz-input-line-height: calc(var(--rz-input-size-sm) - 2 * var(--rz-input-padding-block-sm) - 2 * var(--rz-border-width));
+    --rz-dropdown-trigger-icon-margin-inline: 0 var(--rz-input-padding-block-sm);
+    --rz-dropdown-item-padding: var(--rz-input-padding-block-sm) var(--rz-input-padding-inline-sm);
+    --rz-dropdown-item-font-size: var(--rz-input-font-size-sm);
+}
+
+/* ========================================
    Side dialog layout — sticky action bar
    ======================================== */
 

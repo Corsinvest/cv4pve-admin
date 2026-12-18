@@ -25,6 +25,8 @@
                                 @bind-Value:after="OnPresetChanged"
                                 Data="@(Enum.GetValues<ResourcePreset>())"
                                 Placeholder="@L["Preset..."]"
+                                aria-label="@L["Preset..."]"
+                                InputSize="InputSize.Small"
                                 Style="width: 120px;" />
             }
         </TemplateToolbar>

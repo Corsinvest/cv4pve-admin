@@ -51,6 +51,9 @@
                                     ValueProperty="@nameof(NodeStorage.Storage)"
                                     Data="@Storages"
                                     AllowFilteringByAllStringColumns="true"
+                                    Placeholder="@L["Storage"]"
+                                    aria-label="@L["Storage"]"
+                                    InputSize="InputSize.Small"
                                     title="@L["Storage"]">
                 <Columns>
                     <RadzenDropDownDataGridColumn Property="@nameof(NodeStorage.Storage)" Title="@L["Storage"]" />
