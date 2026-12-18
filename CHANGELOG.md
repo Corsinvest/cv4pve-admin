@@ -6,24 +6,77 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-18
+
+This release adds **Trends pages** with one layout for every module, **new widgets** (VM Heatmap and, in the Enterprise Edition, AI Server, Bots, Workflow and UPS Monitor), **Diagnostics changes between scans** and the **CVE check of the Debian packages**. Nodes and guests get new cards and a cluster health score; scheduled jobs can ping a monitoring service. It also closes three permission gaps (other users' sessions, app token regeneration, dashboard widgets) and fixes two cases where the application stopped. Underlying components have been updated.
+
 ### Community Edition
 
 #### Added
 
 - **Diagnostics, CVE of the Debian packages**: each scan checks the pending updates of every node against the Debian Security Tracker. It reports which update fixes which CVE (Critical when one of them is already exploited, from the CISA catalog) and which CVEs Debian has not fixed yet. On for a new cluster, and with the *Standard* and *Full* profiles; a cluster configured before keeps its settings and can turn it on in *Settings*, *CVE*. The data (about 100 MB) is downloaded once a day and shared by every cluster; internal mirrors can be set. Reading the pending updates needs the `Sys.Modify` privilege on the nodes.
 - **Diagnostics, CVE widget**: the number of CVE findings of the last scan, by node, on the module *Overview* and on the Dashboard.
+- **Diagnostics, changes between scans**: each scan is compared with the previous scan of the same cluster. Every issue shows its *Change* (New, Worsened, Improved) and the date it was *First seen*; a new *Resolved* tab lists the issues no longer found. The PDF and the Excel file have the same data, and the notification says how many issues are new, worsened and resolved.
+- **Diagnostics, new settings**: a threshold for the file systems inside the VMs, read through the QEMU guest agent, and the maximum age of the last ZFS scrub.
+- **Ping URL for scheduled jobs**: Diagnostics, Backup Analytics, Replication Analytics, Update Manager, Node Protect and each AutoSnap job can call a URL at the end of every scheduled run (for example a dead man's switch service), with `/fail` added when the run failed. Runs started by hand do not call it.
+- **Health check**: `/health` also checks the database and answers `503` when it cannot be reached.
+- **Trends pages**: Backup Analytics and Replication Analytics have one layout: period buttons (24 hours, 7 days, 30 days, 90 days, custom), key numbers of the period, charts that zoom and pan together, and the totals of the cluster when no guest is chosen. With many guests the charts show the largest ones and group the others.
+- **Resources, cluster health score**: the *Cluster* page shows the lowest health score of the online nodes and names that node, or the offline nodes; the node table has a health score column.
+- **Resources, pressure chart**: the *Performance* tab of nodes and guests shows the CPU, I/O and memory pressure, on Proxmox VE 9 or later.
+- **Resources, VM Heatmap widget**: one cell per VM and container, coloured by CPU, memory, disk or health score; a click opens the guest.
+- **Resources, cards**: node and guest cards show used and total under the usage rings, a CPU and memory trend, and for nodes the running guests, load, IO delay and Proxmox VE version.
+- **Bots, Status widget**: lists the clusters where the Telegram bot did not start, with the error.
+- **AI Server, safer changes**: the tools that change the cluster do nothing until they are called again with a confirmation, and return what they would do; every tool tells the client whether it only reads. A new *Read-only* setting refuses every change, whatever the token can do. New tools read the log of a task, the syslog of a node and the cluster log.
+- **AI Server, audit log**: one entry for each tool call, with the token, the arguments (sensitive values masked), the duration and the error when the call fails. The protocol requests that are not tool calls are no longer logged.
+- **Export buttons** on the System Report and Node Protect Folder lists.
 
 #### Changed
 
 - **Diagnostics**: the "important updates" finding now says it counts the updates of core system packages: it never meant security updates.
-- **AI Server, audit log**: one entry for each tool call, written once the tool has run, with the token, the arguments (sensitive values masked), the duration and the error when the call fails. The protocol requests that are not tool calls are no longer logged.
+- **Toolbars**: the Dashboard bar and the toolbars of the lists move with the arrow keys, the search box has the height of the buttons, and VM and node commands are grouped.
+- **Keyboard shortcuts**: `Ctrl+K` (`Cmd+K` on Mac) opens the command palette; the shortcut dialog lists the active shortcuts.
+- **Resources, Performance tab**: the charts are redrawn at most every 30 seconds instead of every 2 seconds.
+- **Module overviews**: the feature cards describe what each module does; the cards of Enterprise features show the subscription marker.
+- **Daily charts**: the range bar shows the days without data, and the day labels are readable.
+
+#### Fixed
+
+- **Active sessions (security)**: anyone who could open *Active Sessions* could message and log out the sessions of other users. A new permission is now needed for that; the System admin role has it. The own sessions need no permission.
+- **App tokens (security)**: *Regenerate* on the AI Server *API Access* page did not check the permission to edit tokens. Now it does, and the button is hidden without it.
+- **Dashboard widgets (security)**: *VM/CT Locked* and *Nodes Status* listed every guest and node of the cluster; now only those the user can see.
+- **Application stopped**: when a refresh of the Resources pages or of the Dashboard failed (for example a lost connection to a node), the whole application could stop. The error is now logged and the next refresh tries again.
+- **Node Protect**: the backup did not include `/etc/pve` (cluster configuration, storages, users, guest configurations). It is now in the default paths, and saved settings get it at startup. The *Folder* page lists the newest run first.
+- **First start**: a database named in the connection string that does not exist is created; before, the application stopped.
+- **Automatic update**: the Help menu said "not supported" while the update was running; it now says the update started, or that it failed.
+- **Cluster card**: an offline node now shows the warning.
+- **Guest summary**: a stopped guest no longer draws zero points in the CPU and memory trends.
+- **Replication**: the grid shows the failing jobs and the rate limit in MB/s.
+- **AI Server**: saving the settings no longer breaks the page; the backup jobs of a VM include the jobs for a pool or for every guest; the Bridge address follows the page address.
+- **Diagnostics**: *Delete* of a scan says why it cannot run; *Export* of the ignored issues is shown.
+- **Small fixes**: command palette hint, System Report start time, AutoSnap editor title, map of the clusters centred on them, active tasks panel with a real link, no error opening guests, nodes or snapshots from cached data.
 
 ### Enterprise Edition
 
 #### Added
 
 - **Diagnostics, CVE tab**: a scan has a new *CVE* tab with its known vulnerabilities by node and package: the version of the pending update, how many CVEs it fixes, a *KEV* badge for the CVEs already exploited and a link to each CVE. Counters above the grid show the packages to update and the CVEs they fix.
+- **Diagnostics, changes in CVE and Compliance**: the *CVE* and *Compliance* tabs show *Change* and *First seen* and the findings resolved since the previous scan; the compliance sections of the PDF and Excel too.
+- **Trends pages** for AutoSnap (runs, failures, success rate and duration per job), Diagnostics (open issues by gravity and context, changes, age), Node Protect (folder backups and Git commits) and UPS Monitor, with the same layout as the other Trends pages.
 - **AI Server, Activity page and widgets**: the new *Activity* page shows the audit log of the MCP activity, with the same grid, details, chart and export as *Audit Logs*. Six widgets on the module *Overview* and on the Dashboard: *Status*, *Errors*, *Daily Calls*, *Top Tools*, *Duration* and *Tokens*.
+- **Workflow widgets**: *Check* (runs ended with an error), *Status*, *Recent Runs* and *Daily Runs*.
+- **Bots widgets**: *Denied*, *Daily Messages*, *Top Commands* and *Users*, from the bot activity.
+- **UPS Monitor widgets**: *Check* (devices that need attention), *Battery* (charge, runtime and load) and *Power Events* (power failures of the last 7 days).
+- **Node Protect, Git**: ping URL at the end of the scheduled push, and an *Export* button for the commits.
+
+#### Fixed
+
+- **Workflow**: the application stopped when a user lost access while a workflow run was open; a run that cannot be shown now gives a message instead of an error; the engine did not start in the container; the *History* filters were too narrow.
+- **External sign-in**: with `PublicUrl` set, the provider button failed with an error 500.
+- **Node Protect, Git**: the push follows a changed remote address; the *Git Size* widget counts the last commit of each day.
+- **System Logs**: *Refresh* shows the new rows, and hiding the chart removes its filter.
+- **UPS Monitor**: *Max days logs* starts from 1 (0 deleted every reading).
+- **Portal**: the cluster of an existing tenant cannot be changed; adding an account with no roles says so.
+- **App tokens (security)**: *Regenerate* on the *App Tokens* page is shown only with the permission to edit tokens.
 
 ## [2.5.0] - 2026-11-24
 

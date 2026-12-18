@@ -39,6 +39,7 @@ In the Community Edition the <Tag kind="ee" /> widgets are still listed in the *
 | Backup Analytics | Daily Status | <Tag kind="ee" /> Successful and failed backups per day, last 14 days |
 | Diagnostic | Status | Diagnostic check status |
 | Diagnostic | Check | Diagnostic issues list |
+| Diagnostic | CVE | The CVE findings (Warning and Critical) of the last scan of each cluster, grouped by node, with a link to the scan. "CVE check disabled" when no cluster has a CVE check on |
 | Replication Analytics | Status | Replication status overview |
 | Replication Analytics | Size | Replication size chart |
 | Replication Analytics | Check | Replication check alerts |
@@ -54,5 +55,17 @@ In the Community Edition the <Tag kind="ee" /> widgets are still listed in the *
 | AI Server | Top Tools | <Tag kind="ee" /> The most called tools of the last 30 days, with their errors |
 | AI Server | Duration | <Tag kind="ee" /> Average and maximum duration per tool, last 30 days |
 | AI Server | Tokens | <Tag kind="ee" /> Tool calls per token, last 30 days |
+| Bots | Status | State of the Telegram bot: **Running**, or **Error** with the reason (for example a wrong token) |
+| Bots | Denied | <Tag kind="ee" /> Messages from chats that are not in **Chats Id**, last 24 hours, by user and chat |
+| Bots | Daily Messages | <Tag kind="ee" /> Messages per day, last 30 days: run, or denied and failed |
+| Bots | Top Commands | <Tag kind="ee" /> The most used commands, with the commands that ended with an error, last 30 days |
+| Bots | Users | <Tag kind="ee" /> Who writes to the bot, with the number of messages and the last one, last 30 days |
+| Workflow | Status | <Tag kind="ee" /> Last run with its outcome, workflows (published / drafts), runs in progress, runs of today and the last error |
+| Workflow | Recent Runs | <Tag kind="ee" /> The last 10 runs of the last 30 days, with status and start |
+| Workflow | Daily Runs | <Tag kind="ee" /> Succeeded and failed runs per day, last 30 days |
+| Workflow | Check | <Tag kind="ee" /> Runs ended with an error or with incidents in the last days, grouped by workflow |
 | Update Manager | Status | Update Manager status overview |
 | UPS Monitor | Status | <Tag kind="ee" /> UPS devices by status |
+| UPS Monitor | Check | <Tag kind="ee" /> The enabled devices that need attention: on battery, critical, offline, or with the shutdown condition met |
+| UPS Monitor | Battery | <Tag kind="ee" /> Battery charge, remaining runtime and load of each enabled device |
+| UPS Monitor | Power Events | <Tag kind="ee" /> The power failures of the last 7 days: device, start, duration and lowest battery charge |
