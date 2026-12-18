@@ -8,13 +8,13 @@ namespace Corsinvest.ProxmoxVE.Admin.Core.Helpers;
 
 public static class ThemeHelper
 {
-    public const string DefaultTheme = "fluent";
+    public static string DefaultTheme { get; } = "fluent";
 
     // Theme selection is available only in Debug builds until the other themes are ready.
 #if DEBUG
     public static bool AllowSelection { get; } = true;
 #else
-    public static bool AllowSelection { get; } = false;
+    public static bool AllowSelection { get; }
 #endif
     private const string DarkSuffix = "-dark";
     private const string BaseSuffix = "-base.css";
