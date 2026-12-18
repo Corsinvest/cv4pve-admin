@@ -9,6 +9,8 @@ public sealed class AppSettings
     public string AppUrl { get; set; } = "https://corsinvest.it/cv4pve-admin";
     public string AppName { get; set; } = "cv4pve-admin";
 
+    public string Theme { get; set; } = ThemeHelper.DefaultTheme;
+
     public string LoginTitle { get; set; } = "Welcome";
     public string LoginDescription { get; set; } = "Take control of your Proxmox VE";
 

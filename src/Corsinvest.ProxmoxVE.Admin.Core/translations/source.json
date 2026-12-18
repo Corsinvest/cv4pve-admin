@@ -1930,5 +1930,9 @@
   "Power failures of the last 7 days: start, duration and minimum battery": "",
   "Failure check": "",
   "Messages from the app": "",
-  "Network traffic": ""
+  "Network traffic": "",
+  "System default": "",
+  "Default theme for all users, each user can choose another one in the profile": "",
+  "Select the theme of the user interface": "",
+  "Direct and from role": ""
 }

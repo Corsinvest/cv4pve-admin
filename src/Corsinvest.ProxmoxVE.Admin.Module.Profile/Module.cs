@@ -55,7 +55,8 @@ public class Module : ModuleBase
                     Icon = "translate",
                     ComponentType = typeof(Components.CulturePreferences),
                     GetRedirectUrl = GetSetCultureUrl
-                }],true),
+                },
+                .. GetSectionsTheme()],true),
             },
 
             //new(this,"Profile")
@@ -111,6 +112,18 @@ public class Module : ModuleBase
                      NavBarPermissions)
         ];
     }
+
+    private static IEnumerable<Core.Components.Settings.SettingSection<UserSettings>> GetSectionsTheme()
+        => ThemeHelper.AllowSelection
+            ? [new()
+               {
+                   Title = "Theme",
+                   Description = "Select the theme of the user interface",
+                   Icon = "palette",
+                   ComponentType = typeof(Components.ThemePreferences),
+                   GetRedirectUrl = (_, currentUrl) => currentUrl
+               }]
+            : [];
 
     private static string GetSetCultureUrl(UserSettings settings, string currentUrl)
         => $"/set-culture?culture={Uri.EscapeDataString(settings.Culture)}&redirectUri={Uri.EscapeDataString(currentUrl)}";

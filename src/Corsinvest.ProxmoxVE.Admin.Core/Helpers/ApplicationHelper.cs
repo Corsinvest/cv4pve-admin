@@ -39,7 +39,6 @@ public static partial class ApplicationHelper
         => AppDomain.CurrentDomain.FriendlyName?.Contains("ef", StringComparison.OrdinalIgnoreCase) is true
             || Environment.CommandLine.Contains("ef", StringComparison.OrdinalIgnoreCase);
 
-    public const string ThemeName = "fluent";
     public const string CookieThemeName = "cv4pve-admin-theme";
     public const string CookieCultureName = "cv4pve-admin-culture";
     public const string RepoGitHub = "corsinvest/cv4pve-admin";

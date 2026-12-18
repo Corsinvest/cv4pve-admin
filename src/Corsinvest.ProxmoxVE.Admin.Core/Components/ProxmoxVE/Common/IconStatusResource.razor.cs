@@ -12,6 +12,6 @@ public partial class IconStatusResource
 
     private string StyleTypeStatus
         => Status == PveConstants.StatusVmStopped || Status == PveConstants.StatusUnknown
-            ? "color: #888;"
+            ? "color: var(--rz-text-disabled-color);"
             : string.Empty;
 }

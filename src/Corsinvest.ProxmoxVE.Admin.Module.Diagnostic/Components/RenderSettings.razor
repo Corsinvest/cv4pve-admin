@@ -47,7 +47,7 @@
     <RadzenButton Text="@L["Standard"]" Icon="tune" Size="ButtonSize.Small" Click="@(() => ApplyPreset(global::Corsinvest.ProxmoxVE.Admin.Module.Diagnostic.Settings.WithAdminDefaults(DiagnosticApiSettings.Standard()), L["Standard"]))" />
     <RadzenButton Text="@L["Full"]" Icon="dataset" Size="ButtonSize.Small" Click="@(() => ApplyPreset(DiagnosticApiSettings.Full(), L["Full"]))" />
 </RadzenStack>
-<RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary rz-mb-3">
+<RadzenText TextStyle="TextStyle.Caption" class="rz-text-secondary-color rz-mb-3">
     @L["Fast skips the slowest reads (backup content, snapshots, LVM-thin metadata). Full turns on every optional check (S.M.A.R.T., ZFS detail, CVE lookup, OK results). Thresholds go back to their defaults."]
 </RadzenText>
 
@@ -90,7 +90,7 @@
              Label="@L["Include OK results (audit mode)"]"
              Name="Model.ApiSettings.IncludeOkResult"
              class="rz-mb-2" />
-<RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary rz-mb-3">
+<RadzenText TextStyle="TextStyle.Caption" class="rz-text-secondary-color rz-mb-3">
     @L["Also emit a result for every check that passes (Gravity = Ok). Useful for audit-style reports proving controls were verified, not only violated."]
 </RadzenText>
 
@@ -141,7 +141,7 @@
                         @RenderThreshold(L["IOWait (%)"], "Model.ApiSettings.Node.IoWait", Model.ApiSettings.Node.IoWait)
                     </RadzenColumn>
                     <RadzenColumn Size="8" class="rz-display-flex rz-align-items-center">
-                        <RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary">
+                        <RadzenText TextStyle="TextStyle.Caption" class="rz-text-secondary-color">
                             @L["Average CPU time spent waiting for I/O over the RRD time frame. Sustained high values point to a storage bottleneck."]
                         </RadzenText>
                     </RadzenColumn>
@@ -201,7 +201,7 @@
                         @RenderThreshold(L["Guest file system (%)"], "Model.ApiSettings.Qemu.GuestFileSystem", Model.ApiSettings.Qemu.GuestFileSystem)
                     </RadzenColumn>
                     <RadzenColumn Size="8" class="rz-display-flex rz-align-items-center">
-                        <RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary">
+                        <RadzenText TextStyle="TextStyle.Caption" class="rz-text-secondary-color">
                             @L["Usage of each file system inside the VM, read through the QEMU guest agent of the running VMs. 0 and 0 turn the check off."]
                         </RadzenText>
                     </RadzenColumn>

@@ -7,11 +7,12 @@
 
 @if (IsOpen)
 {
-    <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; justify-content: center; padding-top: 80px;"
+    <div class="rz-dialog-mask" style="z-index: 9998;"></div>
+    <div style="position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-start; justify-content: center; padding-top: 80px;"
          @onclick="Close">
 
-        <RadzenCard Style="width: 600px; max-height: 500px; display: flex; flex-direction: column; overflow: hidden;"
-                    class="rz-p-0 rz-shadow-10"
+        <RadzenCard Style="width: 600px; max-height: 500px; display: flex; flex-direction: column; overflow: hidden; background-color: var(--rz-dialog-background-color); box-shadow: var(--rz-dialog-shadow); border-radius: var(--rz-dialog-border-radius);"
+                    class="rz-p-0"
                     @onclick:stopPropagation="true">
 
             @* Search Input *@
@@ -26,7 +27,7 @@
                 }
                 else
                 {
-                    <RadzenIcon Icon="search" class="rz-color-secondary" />
+                    <RadzenIcon Icon="search" class="rz-text-secondary-color" />
                 }
 
                 <RadzenTextBox @ref="TextBoxRef"
@@ -47,8 +48,8 @@
                                  JustifyContent="JustifyContent.Center"
                                  Gap="0.5rem"
                                  class="rz-p-5">
-                        <RadzenIcon Icon="search_off" Style="font-size: 48px;" class="rz-color-secondary" />
-                        <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary">
+                        <RadzenIcon Icon="search_off" Style="font-size: 48px;" class="rz-text-secondary-color" />
+                        <RadzenText TextStyle="TextStyle.Body2" class="rz-text-secondary-color">
                             @L["No results for \"{0}\"", SearchText]
                         </RadzenText>
                     </RadzenStack>
@@ -82,7 +83,7 @@
                                                     Text="@item.Title" />
 
                                         <RadzenText TextStyle="TextStyle.Caption"
-                                                    class="rz-color-secondary"
+                                                    class="rz-text-secondary-color"
                                                     Style="overflow: hidden; text-overflow: ellipsis;"
                                                     Text="@item.Subtitle" />
                                     </RadzenStack>
@@ -101,13 +102,13 @@
                                     {
                                         <RadzenIcon Icon="@(item.Command.RequiresDialog ? "open_in_new" : "bolt")"
                                                     Style="font-size: 16px;"
-                                                    class="rz-color-secondary"
+                                                    class="rz-text-secondary-color"
                                                     title="@(L[item.Command.RequiresDialog ? "Opens a dialog" : "Quick action"])" />
                                     }
 
                                     @if (item.ResultType == SearchResultType.Module)
                                     {
-                                        <RadzenIcon Icon="widgets" Style="font-size: 16px;" class="rz-color-secondary" />
+                                        <RadzenIcon Icon="widgets" Style="font-size: 16px;" class="rz-text-secondary-color" />
                                     }
                                 </div>
                             </Template>
@@ -120,7 +121,7 @@
             <RadzenStack Orientation="Orientation.Horizontal"
                          AlignItems="AlignItems.Center"
                          Gap="0.75rem"
-                         class="rz-px-3 rz-py-1 rz-border-top rz-color-secondary"
+                         class="rz-px-3 rz-py-1 rz-border-top rz-text-secondary-color"
                          Style="font-size: 0.75rem; flex-wrap: wrap;">
                 @foreach (var hint in GetFooterHints())
                 {

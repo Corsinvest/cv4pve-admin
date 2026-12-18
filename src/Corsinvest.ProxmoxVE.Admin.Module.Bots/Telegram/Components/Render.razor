@@ -4,8 +4,8 @@
 *@
 @inherits AdminComponentBase
 
-<RadzenStack Orientation="Orientation.Vertical">
-    <RadzenTextArea Value="@Log" Style="height: calc(100vh - 200px);" ReadOnly="true" />
+<RadzenStack Orientation="Orientation.Vertical" Style="height: 100%;">
+    <RadzenTextArea Value="@Log" Style="flex: 1; min-height: 0;" ReadOnly="true" />
 
     <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.End">
         <RadzenButton Click="@(() => browserService.OpenAsync("https://web.telegram.org", "_blank"))"

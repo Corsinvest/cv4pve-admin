@@ -30,13 +30,13 @@ public partial class ProfileMenu(ThemeService themeService,
         //await RefreshDataAsync();
     }
 
-    private bool IsDark => themeService.Theme!.EndsWith("-dark");
+    private bool IsDark => ThemeHelper.IsDark(themeService.Theme);
 
     private void OnClick(RadzenProfileMenuItem item)
     {
         if (item.Value == "Theme")
         {
-            themeService.SetTheme(ApplicationHelper.ThemeName + (!IsDark ? "-dark" : string.Empty));
+            themeService.SetTheme(ThemeHelper.GetTheme(ThemeHelper.GetBaseTheme(themeService.Theme!), !IsDark));
             themeService.SetWcag(true);
         }
     }
