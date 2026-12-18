@@ -166,7 +166,8 @@ public class Module : ModuleBase
                         Icon = "settings_applications",
                         Render = SettingsHelper.CreateSettingsAccordion([GetSectionSMTPConfiguration(),
                                                                          GetSectionTaskCleanup()])
-                    }
+                    },
+                    .. GetAppearanceLinks()
                 ]
             },
 
@@ -201,6 +202,28 @@ public class Module : ModuleBase
             Icon = "auto_delete",
             ComponentType = typeof(TaskTracking.Components.TaskCleanupConfig),
             OnSavedAsync = (scope, _) => { scope.InitializeTaskCleanupJob(); return Task.CompletedTask; }
+        };
+
+    private IEnumerable<ModuleLinkBase> GetAppearanceLinks()
+        => ThemeHelper.AllowSelection
+            ? [new ModuleLinkBase(this, "Appearance")
+               {
+                   Icon = "palette",
+                   Render = SettingsHelper.CreateSettingsAccordion(GetSectionsTheme())
+               }]
+            : [];
+
+    protected static IEnumerable<Core.Components.Settings.SettingSection<AppSettings>> GetSectionsTheme()
+        => ThemeHelper.AllowSelection ? [GetSectionTheme()] : [];
+
+    protected static Core.Components.Settings.SettingSection<AppSettings> GetSectionTheme()
+        => new()
+        {
+            Title = "Theme",
+            Description = "Default theme for all users, each user can choose another one in the profile",
+            Icon = "palette",
+            ComponentType = typeof(Components.ThemeSettings),
+            GetRedirectUrl = (_, currentUrl) => currentUrl
         };
 
     protected static Core.Components.Settings.SettingSection<AppSettings> GetSectionSMTPConfiguration()

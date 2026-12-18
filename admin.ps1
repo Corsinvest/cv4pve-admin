@@ -27,6 +27,19 @@ $radzenAssets = @(
     "css/fluent-dark-base.css",
     "css/fluent-dark-wcag.css",
     "css/fluent-wcag.css",
+    "css/zen-base.css",
+    "css/zen-dark-base.css",
+    "css/zen-dark-wcag.css",
+    "css/zen-wcag.css",
+    "css/material3-base.css",
+    "css/material3-dark-base.css",
+    "css/material3-dark-wcag.css",
+    "css/material3-wcag.css",
+    "css/material3expressive-base.css",
+    "css/material3expressive-dark-base.css",
+    "css/material3expressive-dark-wcag.css",
+    "css/material3expressive-wcag.css",
+    "fonts/InterVariable.woff2",
     "fonts/MaterialSymbolsOutlined.woff2",
     "fonts/MaterialSymbolsRounded.woff2",
     "fonts/RobotoFlex.woff2",
@@ -145,11 +158,17 @@ switch ($Command) {
 
         if (Test-Path $markerFile) {
             $installedVersion = (Get-Content $markerFile).Trim()
-            if ($installedVersion -eq $radzenVersion) {
+            $missing = $radzenAssets | Where-Object { -not (Test-Path "$assetsPath/$_") }
+            if ($installedVersion -eq $radzenVersion -and -not $missing) {
                 Write-Host "Assets already at Radzen.Blazor v$radzenVersion, skipping download." -ForegroundColor DarkGray
                 break
             }
-            Write-Host "Assets version mismatch (installed: $installedVersion, required: $radzenVersion), re-downloading..." -ForegroundColor Yellow
+            if ($installedVersion -eq $radzenVersion) {
+                Write-Host "Missing assets: $($missing -join ', '), re-downloading..." -ForegroundColor Yellow
+            }
+            else {
+                Write-Host "Assets version mismatch (installed: $installedVersion, required: $radzenVersion), re-downloading..." -ForegroundColor Yellow
+            }
         }
 
         Write-Host "Downloading assets (Radzen.Blazor v$radzenVersion)..." -ForegroundColor Cyan

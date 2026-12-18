@@ -1,0 +1,17 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+<RadzenRow>
+    <RadzenColumn SizeXS="12" SizeSM="12" SizeMD="10" SizeLG="6" SizeXL="4" SizeXX="4">
+        <RadzenFormField Text="@L["Theme"]" AllowFloatingLabel="false" class="rz-w-100">
+            <RadzenDropDown TValue="string"
+                            @bind-Value="@Settings.Theme"
+                            Data="@Themes"
+                            TextProperty="@nameof(ThemeOption.Text)"
+                            ValueProperty="@nameof(ThemeOption.Value)" />
+        </RadzenFormField>
+    </RadzenColumn>
+</RadzenRow>
