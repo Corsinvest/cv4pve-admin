@@ -11,6 +11,10 @@
    directly. Only the states with no obvious theme colour are named here, plus the tint
    strength. */
 :root {
+    font-size: var(--rz-root-font-size);
+
+    --rz-panel-menu-font-weight: 400;
+
     /* A running task takes the primary colour rather than a severity one. */
     --cv4pve-severity-running: var(--rz-primary);
     --cv4pve-severity-muted: var(--rz-text-tertiary-color);
@@ -70,11 +74,6 @@
 
 .hero-section {
     background: linear-gradient(110deg, rgba(0, 0, 0, 0.4) 100%, rgba(0, 0, 0, 0.3) 30%, rgba(0, 0, 0, 0.4) 100%), linear-gradient(110deg, #000 20%, #AA01E4 75%, #534EEB 100%);
-}
-
-:root {
-    font-size: var(--rz-root-font-size);
-    --rz-panel-menu-font-weight: 400;
 }
 
 /* ========================================
