@@ -31,7 +31,7 @@
                     <RadzenCard Style="padding: 0.4rem 0.75rem; cursor: pointer; width: 100%;" @onclick="OpenCommandPalette">
                         <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
                             <RadzenIcon Icon="search" class="rz-color-primary" />
-                            <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary" Style="flex: 1;" Text="@L["Search..."]" />
+                            <RadzenText TextStyle="TextStyle.Body2" class="rz-text-secondary-color" Style="flex: 1;" Text="@L["Search..."]" />
                             <RadzenShortcutLabel Keys="Mod+K" Size="ButtonSize.ExtraSmall" />
                         </RadzenStack>
                     </RadzenCard>
@@ -109,7 +109,7 @@
                 <ChildContent>
                     @if (HasRendered)
                     {
-                        <div class="rz-p-0">
+                        <div class="rz-p-0" style="height: 100%;">
                             @Body
                         </div>
                     }
@@ -144,13 +144,13 @@
             Duration = -1,
             Style = "position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 9999;",
             SummaryContent = _ => @<div>
-                    <RadzenText TextStyle="TextStyle.H5" Style="font-weight:700; color:var(--rz-danger);">@L["!! Security Warning !!"]</RadzenText>
-                    <RadzenText TextStyle="TextStyle.Body1">@L["You are using the default password. Please change it immediately."]</RadzenText>
+                    <RadzenText TextStyle="TextStyle.H5" Style="font-weight:700; color:var(--rz-notification-error-icon-color);">@L["!! Security Warning !!"]</RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body1" Style="color:var(--rz-notification-error-color);">@L["You are using the default password. Please change it immediately."]</RadzenText>
                 </div>
             };
             message.DetailContent = _ => @<RadzenLink Path="@UrlHelper.ChangePasswordUrl"
                             Text="@L["Change password now"]"
-                            Style="font-weight:700; font-size:1rem;"
+                            Style="font-weight:700; font-size:1rem; color:var(--rz-notification-error-color);"
                 @onclick="@(() => NotificationService.Messages.Remove(message))" />;
             NotificationService.Notify(message);
         }

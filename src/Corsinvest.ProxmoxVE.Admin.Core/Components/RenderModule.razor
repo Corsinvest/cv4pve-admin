@@ -8,8 +8,8 @@
 
 @if (CurrentModule != null)
 {
-    <RadzenLayout Style="height: calc(100vh - 90px);">
-        <RadzenHeader Style="background-color: var(--rz-panel-background-color); border-radius: var(--rz-border-radius); box-shadow: var(--rz-shadow-1); margin-bottom: 0.25rem; padding: 0 1rem;">
+    <RadzenLayout Style="height: 100%; background-color: transparent;">
+        <RadzenHeader Style="background-color: var(--rz-panel-background-color); border-radius: var(--rz-panel-border-radius); box-shadow: var(--rz-panel-shadow); margin-bottom: var(--rz-layout-body-padding); padding: 0 var(--rz-layout-body-padding);">
             <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" AlignItems="AlignItems.Center">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.75rem" Style="min-width: 0; padding: 0.25rem 0;">
                     @if (!string.IsNullOrEmpty(CurrentModule.Link?.Icon))
@@ -34,7 +34,7 @@
 
         @if (NavBar.Any())
         {
-            <RadzenSidebar Style="width: max-content; height: 100%; overflow-y: auto;">
+            <RadzenSidebar Style="width: max-content; height: 100%; overflow-y: auto; border-radius: var(--rz-panel-border-radius);">
                 <RadzenPanelMenu>
                     @RenderMenuItem(NavBar, string.Empty)
                 </RadzenPanelMenu>
@@ -44,7 +44,7 @@
         <RadzenBody Style="@BodyStyle">
             @if (Render != null)
             {
-                <DynamicComponent Type="@Render.Type" Parameters="@Render.Parameters" />
+                <DynamicComponent @key="ClusterName" Type="@Render.Type" Parameters="@Render.Parameters" />
             }
         </RadzenBody>
     </RadzenLayout>

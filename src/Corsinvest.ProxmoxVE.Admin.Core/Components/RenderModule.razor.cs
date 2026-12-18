@@ -24,8 +24,8 @@ public partial class RenderModule(NavigationManager navigationManager,
         return string.Equals(current, (end < 0 ? path : path[..end]).Trim('/'), StringComparison.OrdinalIgnoreCase);
     }
 
-    public string BodyStyle => "padding-top: 0; padding-bottom: 0; padding-right:0;"
-                                + (NavBar.Any() ? string.Empty : "padding-left: 0");
+    public string BodyStyle => "padding-top: 0; padding-bottom: 0; padding-right: 0; padding-left: "
+                                + (NavBar.Any() ? "var(--rz-layout-body-padding);" : "0;");
 
     //private AppSettings AppSettings { get; set; } = default!;
     private ModuleBase CurrentModule { get; set; } = default!;
