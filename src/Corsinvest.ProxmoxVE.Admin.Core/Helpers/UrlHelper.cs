@@ -20,6 +20,29 @@ public static class UrlHelper
 
     public static string ModuleUrl(string slug, string clusterName) => $"{ModuleComponentUrl}{clusterName}/{slug}";
 
+    /// <summary>
+    /// Accept only a local relative path (e.g. "/foo/bar"). Reject null/empty, absolute URLs,
+    /// protocol-relative (//host), or any form that could cause open redirect.
+    /// Returns a safe default "/" otherwise.
+    /// </summary>
+    public static string SanitizeReturnUrl(string? returnUrl)
+    {
+        if (string.IsNullOrWhiteSpace(returnUrl)) { return "/"; }
+
+        var trimmed = returnUrl.Trim();
+
+        // Must be a relative path starting with single '/' and not '//' (protocol-relative)
+        if (!trimmed.StartsWith('/') || trimmed.StartsWith("//")) { return "/"; }
+
+        // Reject scheme-relative like "/\evil.com" or backslash tricks
+        if (trimmed.Contains('\\')) { return "/"; }
+
+        // The browser drops tabs and new lines: "/\t/evil.com" would become "//evil.com"
+        if (trimmed.Any(char.IsControl)) { return "/"; }
+
+        return trimmed;
+    }
+
     public static string? GetClusterNameFromUrl(string url)
     {
         var absolutePath = new Uri(url).AbsolutePath;
