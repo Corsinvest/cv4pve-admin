@@ -159,7 +159,11 @@ public partial class ResourcesView(IAdminService adminService) : IRefreshableDat
 
     private async Task RefreshDataAsyncInt()
     {
-        foreach (var clusterClient in adminService.GetFrom(ClusterNames))
+        var clusterClients = adminService.GetFrom(ClusterNames);
+        var clusterNames = clusterClients.Select(a => a.Settings.Name).ToHashSet();
+        Items.RemoveAll(a => !clusterNames.Contains(a.ClusterName));
+
+        foreach (var clusterClient in clusterClients)
         {
             var clusterName = clusterClient.Settings.Name;
             PveClient? client = null;

@@ -44,6 +44,7 @@ public partial class Dashboard(IDbContextFactory<ModuleDbContext> dbContextFacto
     private Timer? _timer;
     private static readonly JsonSerializerOptions _jsonSerializerOptions = new() { WriteIndented = true };
     private bool _disposed;
+    private bool _refreshWidgetsAfterRender;
     private int _widgetId;
 
     private record Data(string Name, int Id);
@@ -127,17 +128,32 @@ public partial class Dashboard(IDbContextFactory<ModuleDbContext> dbContextFacto
     // Convert widgets to tile items
     private async Task LoadWidgetItemsAsync()
     {
+        var previous = WidgetItems.DistinctBy(a => a.Id).ToDictionary(a => a.Id);
         var items = new List<DashboardWidgetItem>();
         foreach (var widget in CurrentDashboard.Widgets)
         {
-            items.Add(await CreateWidgetItemAsync(widget));
+            var item = await CreateWidgetItemAsync(widget);
+            if (previous.TryGetValue(item.Id, out var old)) { item.KeepInstanceOf(old); }
+            items.Add(item);
         }
 
         WidgetItems.Clear();
         WidgetItems.AddRange(items);
     }
 
-    private Task SetClusterNames() => RefreshDataAsync();
+    private async Task SetClusterNames()
+    {
+        SelectedClusterNames ??= [];
+        await RefreshDataAsync();
+        _refreshWidgetsAfterRender = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_refreshWidgetsAfterRender) { return; }
+        _refreshWidgetsAfterRender = false;
+        await RefreshAllWidgetsAsync();
+    }
 
     private async Task<DashboardWidgetItem> CreateWidgetItemAsync(Widget widget)
     {

@@ -31,6 +31,7 @@ public partial class Gauge(IAdminService adminService) : IModuleWidget<object>, 
         try
         {
             await RefreshDataAsyncInt();
+            if (!_disposed) { await InvokeAsync(StateHasChanged); }
         }
         finally
         {

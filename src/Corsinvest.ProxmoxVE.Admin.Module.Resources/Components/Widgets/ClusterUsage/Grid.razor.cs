@@ -43,6 +43,7 @@ public partial class Grid(IAdminService adminService) : IModuleWidget<object>, I
         try
         {
             await RefreshDataAsyncInt();
+            if (!_disposed) { await InvokeAsync(StateHasChanged); }
         }
         finally
         {
@@ -52,7 +53,11 @@ public partial class Grid(IAdminService adminService) : IModuleWidget<object>, I
 
     private async Task RefreshDataAsyncInt()
     {
-        foreach (var clusterClient in adminService.GetFrom(ClusterNames))
+        var clusterClients = adminService.GetFrom(ClusterNames);
+        var clusterNames = clusterClients.Select(a => a.Settings.Name).ToHashSet();
+        Items = [.. Items.Where(a => clusterNames.Contains(a.ClusterName))];
+
+        foreach (var clusterClient in clusterClients)
         {
             var row = Items.FromClusterName(clusterClient.Settings.Name);
             if (row == null)
