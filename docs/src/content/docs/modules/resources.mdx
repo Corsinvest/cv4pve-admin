@@ -142,8 +142,10 @@ Enterprise enables snapshot size data on Resources:
 
 - **Snapshot size**: size on disk in the Snapshots grid and in a guest's Snapshots tab, the **Snapshots Usage** tab on Cluster and the **Snapshot** ring in the cluster summary
 - **Snapshots Size** and **Snapshots Repl. Size** columns on the Nodes, Guests and Storages lists
-- **Trends** tab on Snapshots: pick hosts, storages and VM IDs to chart how much space their snapshots take
+- **Trends** tab on Snapshots: the snapshots that exist now, by creation date, over a period (24 hours, 7, 30 or 90 days, or custom; 7 days by default). Key numbers: snapshots, total size, VMs and containers, replication snapshots and the age of the oldest. Two charts, **Size** and **Snapshots** (replication snapshots apart), zoom together. **Storages** and **VM / CT** narrow the data; with no VM chosen the charts show the cluster totals
 - **Orphan snapshots**: see below
+
+![Trends tab of the Snapshots page with the key numbers, the period strip and the Size and Snapshots charts](../../../assets/images/screenshots/modules/resources-snapshots-trends.png)
 
 Snapshot size calculation is switched on per cluster, in the **Feature** section of the [cluster settings](../../configuration/admin-area/clusters/). The sizes are read from these storage types: ZFS (`zfspool`), Ceph RBD (`rbd`), LVM-thin (`lvmthin`), Btrfs (`btrfs`) and CephFS (`cephfs`). The values are cached for 5 minutes.
 

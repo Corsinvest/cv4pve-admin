@@ -15,19 +15,12 @@ public partial class Snapshots(IAdminService adminService) : IClusterName, IRefr
     [CascadingParameter(Name = nameof(ClusterName))] public string ClusterName { get; set; } = default!;
 
     private IEnumerable<Data> Items { get; set; } = [];
-    private IEnumerable<string> SelectedHosts { get; set; } = [];
-    private IEnumerable<Storage> SelectedStorages { get; set; } = [];
-    private IEnumerable<long> SelectedVmIds { get; set; } = [];
     private bool AllowCalculateSnapshotSize { get; set; }
     private bool IsLoading { get; set; }
-    private IEnumerable<Storage> Storages { get; set; } = [];
-    private IEnumerable<long> VmIds { get; set; } = [];
-    private IEnumerable<Data> ItemsCharts { get; set; } = [];
     private RadzenDataGrid<Data> DataGridRef { get; set; } = default!;
+    private Dictionary<long, string> VmNames { get; set; } = [];
 
-    private record Storage(string Host, string Space);
-
-    private record Data(string Host,
+    public record Data(string Host,
                         string Type,
                         long VmId,
                         string Space,
@@ -112,6 +105,11 @@ public partial class Snapshots(IAdminService adminService) : IClusterName, IRefr
                                               a.Snapshot.Size,
                                               a.Snapshot.Date));
             Items = await PermissionService.FilterByVmAsync(ClusterName, Items, a => a.VmId);
+
+            VmNames = (await clusterClient.CachedData.GetResourcesAsync(false))
+                        .Where(a => a.ResourceType == ClusterResourceType.Vm)
+                        .DistinctBy(a => a.VmId)
+                        .ToDictionary(a => a.VmId, a => $"{a.VmId} - {a.Name}");
         }
         else
         {
@@ -154,32 +152,5 @@ public partial class Snapshots(IAdminService adminService) : IClusterName, IRefr
         }
 
         return (MarkupString)ret;
-    }
-
-    private record ChatItem(string VmId, DateTime Date, double SnapshotSize);
-
-    private void LoadStorages()
-        => Storages = [.. Items.Where(a => SelectedHosts.Contains(a.Host))
-                           .Select(a => new Storage(a.Host, a.Space))
-                           .Distinct()
-                           .OrderBy(a => a.Host)
-                           .ThenBy(a => a.Space)];
-
-    private void LoadVmIds()
-    {
-        SelectedStorages ??= [];
-        SelectedVmIds = [];
-        VmIds = [.. Items.Where(a => SelectedStorages.Any(b => b.Host == a.Host && b.Space == a.Space))
-                     .Select(a => a.VmId)
-                     .Distinct()
-                     .Order()];
-    }
-
-    private void LoadDataCharts()
-    {
-        SelectedVmIds ??= [];
-        ItemsCharts = Items.Where(a => SelectedStorages.Any(b => b.Host == a.Host
-                                                                            && b.Space == a.Space)
-                                                                            && SelectedVmIds.Contains(a.VmId));
     }
 }
