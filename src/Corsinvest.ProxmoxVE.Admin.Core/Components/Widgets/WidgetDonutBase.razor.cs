@@ -85,6 +85,7 @@ public abstract partial class WidgetDonutBase<TSettings> : IModuleWidget<TSettin
         {
             Interlocked.Exchange(ref _refreshPending, 0);
             await RefreshDataAsyncInt();
+            if (!_disposed) { await InvokeAsync(StateHasChanged); }
         }
         finally
         {

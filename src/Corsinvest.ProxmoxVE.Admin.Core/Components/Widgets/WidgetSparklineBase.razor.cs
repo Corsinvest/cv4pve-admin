@@ -65,6 +65,7 @@ public abstract partial class WidgetSparklineBase<TItem, TSettings> : IModuleWid
         {
             Interlocked.Exchange(ref _refreshPending, 0);
             await RefreshDataAsyncInt();
+            if (!_disposed) { await InvokeAsync(StateHasChanged); }
         }
         finally
         {

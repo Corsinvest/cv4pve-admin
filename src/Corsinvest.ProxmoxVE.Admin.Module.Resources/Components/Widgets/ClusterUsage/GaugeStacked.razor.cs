@@ -31,6 +31,7 @@ public partial class GaugeStacked(IAdminService adminService) : IModuleWidget<ob
         try
         {
             await RefreshDataAsyncInt();
+            if (!_disposed) { await InvokeAsync(StateHasChanged); }
         }
         finally
         {

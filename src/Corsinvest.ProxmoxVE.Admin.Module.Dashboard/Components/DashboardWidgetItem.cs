@@ -15,6 +15,12 @@ internal class DashboardWidgetItem
     public RenderFragment? Template { get; private set; }
     public bool Allowed { get; private set; } = true;
 
+    // A rebuilt item keeps the component on the page: Blazor captures its reference only once
+    public void KeepInstanceOf(DashboardWidgetItem previous)
+    {
+        if (Allowed && previous.Allowed) { Instance ??= previous.Instance; }
+    }
+
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly ModuleWidget? _moduleWidget;
 

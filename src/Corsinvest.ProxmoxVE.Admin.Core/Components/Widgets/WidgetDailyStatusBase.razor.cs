@@ -70,6 +70,8 @@ public abstract partial class WidgetDailyStatusBase<TNotification>(EventNotifica
             Loading = false;
             _renderKey++;
         }
+
+        if (!_disposed) { await InvokeAsync(StateHasChanged); }
     }
 
     public void Dispose()

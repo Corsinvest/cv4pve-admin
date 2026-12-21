@@ -45,6 +45,7 @@ public abstract partial class WidgetInfoBase<TSettings> : IModuleWidget<TSetting
         {
             Interlocked.Exchange(ref _refreshPending, 0);
             await RefreshDataAsyncInt();
+            if (!_disposed) { await InvokeAsync(StateHasChanged); }
         }
         finally
         {

@@ -37,21 +37,21 @@ public static class ClusterResourceExtensions
             {
                 Name = L["CPU"],
                 Group="CPU",
-                Usage = Math.Round(nodes.Average(a => a.CpuUsagePercentage) * 100, 1),
+                Usage = nodes.Count == 0 ? 0 : Math.Round(nodes.Average(a => a.CpuUsagePercentage) * 100, 1),
                 Info = L["of {0} CPU(s)", nodes.Sum(a => a.CpuSize)]
             },
             new()
             {
                 Name = L["Memory"],
                 Group="Memory",
-                Usage = Math.Round(Convert.ToDouble(memoryUsage) / memorySize * 100, 1),
+                Usage = memorySize == 0 ? 0 : Math.Round(Convert.ToDouble(memoryUsage) / memorySize * 100, 1),
                 Info = L["{0} of {1}", FormatHelper.FromBytes(memoryUsage), FormatHelper.FromBytes(memorySize)]
             },
             new()
             {
                 Name = L["Storage"],
                 Group="Storage",
-                Usage = Math.Round(Convert.ToDouble(diskUsage) / diskSize * 100, 1),
+                Usage = diskSize == 0 ? 0 : Math.Round(Convert.ToDouble(diskUsage) / diskSize * 100, 1),
                 Info = L["{0} of {1}", FormatHelper.FromBytes(diskUsage), FormatHelper.FromBytes(diskSize)]
             }
         ];
