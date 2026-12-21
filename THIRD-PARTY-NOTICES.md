@@ -18,9 +18,10 @@ This project incorporates components from the following third-party projects. On
 | **CsvHelper** | MS-PL / Apache-2.0 | [CsvHelper](https://github.com/JoshClose/CsvHelper) |
 | **Entity Framework Core** (incl. Design, Diagnostics, Identity) | MIT | [EF Core](https://github.com/dotnet/efcore) |
 | **FluentResults** | MIT | [FluentResults](https://github.com/altmann/FluentResults) |
-| **Hangfire (Core, AspNetCore, PostgreSQL)** | LGPL-3.0 | [Hangfire](https://github.com/HangfireIO/Hangfire) |
+| **Hangfire (Core, AspNetCore)** | LGPL-3.0 | [Hangfire](https://github.com/HangfireIO/Hangfire) |
 | **Hangfire.Console** | MIT | [Hangfire.Console](https://github.com/pieceofsummer/Hangfire.Console) |
 | **Hangfire.Console.Extensions** (incl. Serilog) | MIT | [Hangfire.Console.Extensions](https://github.com/AnderssonPeter/Hangfire.Console.Extensions) |
+| **Hangfire.PostgreSql** | LGPL-3.0 | [Hangfire.PostgreSql](https://github.com/hangfire-postgres/Hangfire.PostgreSql) |
 | **Humanizer** | MIT | [Humanizer](https://github.com/Humanizr/Humanizer) |
 | **MailKit** | MIT | [MailKit](https://github.com/jstedfast/MailKit) |
 | **Mapster** | MIT | [Mapster](https://github.com/MapsterMapper/Mapster) |
@@ -31,7 +32,6 @@ This project incorporates components from the following third-party projects. On
 | **OpenTelemetry .NET** | Apache-2.0 | [OpenTelemetry](https://github.com/open-telemetry/opentelemetry-dotnet) |
 | **PDFsharp & MigraDoc** | MIT | [PDFsharp](https://github.com/empira/PDFsharp) |
 | **Radzen.Blazor** | MIT | [Radzen.Blazor](https://github.com/radzenhq/radzen-blazor) |
-| **Roslynator.Analyzers** | Apache-2.0 | [Roslynator](https://github.com/dotnet/roslynator) |
 | **Semver** | MIT | [Semver](https://github.com/WalkerCodeRanger/semver) |
 | **Serilog Ecosystem** (Core, AspNetCore, Sinks.Console/File, Settings.Configuration) | Apache-2.0 | [Serilog](https://github.com/serilog/serilog) |
 | **SSH.NET** | MIT | [SSH.NET](https://github.com/sshnet/SSH.NET) |
@@ -44,4 +44,4 @@ This project incorporates components from the following third-party projects. On
 
 ---
 
-*Document updated: October 2026*
+*Document updated: December 2026*
