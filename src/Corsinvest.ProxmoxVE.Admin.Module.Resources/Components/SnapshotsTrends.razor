@@ -1,0 +1,66 @@
+@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@inherits AdminComponentBase
+
+<TrendsView RangeChanged="@OnRangeChanged" HasData="@InRange.Any()" Loading="@Loading" NavigatorData="@NavigatorData">
+    <Filters>
+        <RadzenLabel Text="@L["Storages"]" Component="Storages" class="rz-ms-2 rz-me-1" />
+        <RadzenDropDown @bind-Value="@SelectedStorages"
+                        @bind-Value:after="OnStoragesChanged"
+                        Data="@Storages"
+                        TextProperty="@nameof(Storage.FullName)"
+                        Multiple="true"
+                        AllowClear="true"
+                        AllowFiltering="true"
+                        Placeholder="@L["All"]"
+                        Name="Storages"
+                        InputSize="InputSize.Small"
+                        MaxSelectedLabels="2"
+                        Style="width: 10rem;" />
+
+        <RadzenLabel Text="@L["VM / CT"]" Component="VMCT" class="rz-ms-2 rz-me-1" />
+        <RadzenDropDown @bind-Value="@SelectedVmIds"
+                        @bind-Value:after="BuildSeries"
+                        Data="@VmIds"
+                        Multiple="true"
+                        AllowClear="true"
+                        AllowFiltering="true"
+                        Placeholder="@L["Cluster totals"]"
+                        Name="VMCT"
+                        InputSize="InputSize.Small"
+                        MaxSelectedLabels="2"
+                        Style="width: 10rem;" />
+    </Filters>
+
+    <Kpis>
+        <TrendKpi Icon="@PveAdminUIHelper.Icons.Snapshot" Title="@L["Snapshots"]" Value="@Filtered.Count().ToString()" />
+        <TrendKpi Icon="@PveAdminUIHelper.Icons.Storage" Title="@L["Total size"]" Value="@FormatHelper.FromBytes(Filtered.Sum(a => a.SnapshotSize))" />
+        <TrendKpi Icon="@PveAdminUIHelper.Icons.Vm" Title="@L["VM / CT"]" Value="@Filtered.Select(a => a.VmId).Distinct().Count().ToString()" />
+        <TrendKpi Icon="@PveAdminUIHelper.Icons.Replication" Title="@L["Replication"]" Value="@Filtered.Count(a => a.ForReplication).ToString()" />
+        <TrendKpi Icon="history" Title="@L["Oldest"]" Value="@FormatOldest()" />
+    </Kpis>
+
+    <ChildContent>
+        <TrendChart Title="@L["Size"]" SeriesCount="@Series.Count" ValueFormatter="@(value => FormatHelper.FromBytes((double)value))">
+            @foreach (var serie in Top())
+            {
+                <RadzenLineSeries Data="@serie.Points" Title="@serie.Title" CategoryProperty="@nameof(Point.Date)" ValueProperty="@nameof(Point.Size)">
+                    <ChildContent>
+                        <RadzenMarkers MarkerType="MarkerType.Circle" Visible="@(serie.Points.Count <= 40)" />
+                    </ChildContent>
+                    <TooltipTemplate>
+                        <div><strong>@Range.FormatDate(context.Date)</strong></div>
+                        <div>@serie.Name: @FormatHelper.FromBytes(context.Size)</div>
+                    </TooltipTemplate>
+                </RadzenLineSeries>
+            }
+        </TrendChart>
+
+        <TrendChart Title="@L["Snapshots"]" ValueMin="0">
+            <RadzenStackedColumnSeries Data="@Counts" Title="@L["Snapshots"]" CategoryProperty="@nameof(CountPoint.Date)" ValueProperty="@nameof(CountPoint.Snapshots)" Fill="var(--rz-primary)" />
+            <RadzenStackedColumnSeries Data="@Counts" Title="@L["Replication"]" CategoryProperty="@nameof(CountPoint.Date)" ValueProperty="@nameof(CountPoint.Replications)" Fill="var(--rz-info)" />
+        </TrendChart>
+    </ChildContent>
+</TrendsView>
