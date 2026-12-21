@@ -143,8 +143,8 @@ public class Module : ModuleBase
 
         app.MapGet("/set-culture", (string culture, string redirectUri, HttpContext context) =>
         {
-            if (culture != null) { context.Response.AppendCultureCookie(culture); }
-            return Results.LocalRedirect(redirectUri ?? "/");
+            if (ApplicationHelper.SupportedCultures.Contains(culture)) { context.Response.AppendCultureCookie(culture); }
+            return Results.LocalRedirect(UrlHelper.SanitizeReturnUrl(redirectUri));
         }).RequireAuthorization();
     }
 

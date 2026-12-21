@@ -26,33 +26,10 @@ public static class EndpointRouteBuilderExtensions
 
     public static string GetUserProfileUrl(string email) => $"/profile-image/{email}";
 
-    /// <summary>
-    /// Accept only a local relative path (e.g. "/foo/bar"). Reject null/empty, absolute URLs,
-    /// protocol-relative (//host), or any form that could cause open redirect.
-    /// Returns a safe default "/" otherwise.
-    /// </summary>
-    private static string SanitizeReturnUrl(string? returnUrl)
-    {
-        if (string.IsNullOrWhiteSpace(returnUrl)) { return "/"; }
-
-        var trimmed = returnUrl.Trim();
-
-        // Must be a relative path starting with single '/' and not '//' (protocol-relative)
-        if (!trimmed.StartsWith('/') || trimmed.StartsWith("//")) { return "/"; }
-
-        // Reject scheme-relative like "/\evil.com" or backslash tricks
-        if (trimmed.Contains('\\')) { return "/"; }
-
-        // The browser drops tabs and new lines: "/\t/evil.com" would become "//evil.com"
-        if (trimmed.Any(char.IsControl)) { return "/"; }
-
-        return trimmed;
-    }
-
     private static string BuildErrorUrl(string? returnUrl, string errorMessage, string? domain = null)
     {
         var query = HttpUtility.ParseQueryString(string.Empty);
-        query["returnUrl"] = SanitizeReturnUrl(returnUrl);
+        query["returnUrl"] = UrlHelper.SanitizeReturnUrl(returnUrl);
         query["error"] = errorMessage;
         if (!string.IsNullOrEmpty(domain)) { query["domain"] = domain; }
         return $"/Login?{query}";
@@ -169,7 +146,7 @@ public static class EndpointRouteBuilderExtensions
                 returnUrl = string.Empty;
             }
 
-            return SanitizeReturnUrl(returnUrl);
+            return UrlHelper.SanitizeReturnUrl(returnUrl);
         }
 
         accountGroup.MapPost("/Login2fa", async ([FromServices] SignInManager<ApplicationUser> signInManager,
@@ -326,7 +303,7 @@ public static class EndpointRouteBuilderExtensions
                                                      [FromServices] ISettingsService settingsService,
                                                      [FromQuery(Name = "ReturnUrl")] string? returnUrl) =>
         {
-            var tmpReturnUrl = SanitizeReturnUrl(returnUrl);
+            var tmpReturnUrl = UrlHelper.SanitizeReturnUrl(returnUrl);
 
             var info = await signInManager.GetExternalLoginInfoAsync();
             if (info == null) { return (IResult)TypedResults.Redirect(BuildErrorUrl(tmpReturnUrl, MessageExternal)); }
@@ -371,7 +348,7 @@ public static class EndpointRouteBuilderExtensions
 
             if (!string.IsNullOrEmpty(userName)) { await auditService.LogAsync("Logout", true, $"User '{userName}' logged out"); }
 
-            return TypedResults.LocalRedirect($"~{SanitizeReturnUrl(returnUrl)}");
+            return TypedResults.LocalRedirect($"~{UrlHelper.SanitizeReturnUrl(returnUrl)}");
         });
 
         // Changing the password or the 2FA setup changes the security stamp: without a new cookie the session
@@ -389,7 +366,7 @@ public static class EndpointRouteBuilderExtensions
                 await signInManager.RefreshSignInAsync(user);
             }
 
-            return TypedResults.LocalRedirect($"~{SanitizeReturnUrl(returnUrl)}");
+            return TypedResults.LocalRedirect($"~{UrlHelper.SanitizeReturnUrl(returnUrl)}");
         }).RequireAuthorization();
 
         accountGroup.MapGet("/ForgetTwoFactorBrowser", async ([FromServices] SignInManager<ApplicationUser> signInManager,
@@ -399,7 +376,7 @@ public static class EndpointRouteBuilderExtensions
             await signInManager.ForgetTwoFactorClientAsync();
             await auditService.LogAsync("TwoFactor.ForgetBrowser", true);
 
-            return TypedResults.LocalRedirect($"~{SanitizeReturnUrl(returnUrl)}");
+            return TypedResults.LocalRedirect($"~{UrlHelper.SanitizeReturnUrl(returnUrl)}");
         }).RequireAuthorization();
 
         accountGroup.MapPost("/PerformExternalLogin", async (HttpContext context,
@@ -411,7 +388,7 @@ public static class EndpointRouteBuilderExtensions
             // Only a provider that is shown on the login page can be used
             if (!(await externalAuthenticationService.GetLoginButtonsAsync()).Any(a => !a.IsDomain && a.Scheme == provider))
             {
-                return (IResult)TypedResults.Redirect(BuildErrorUrl(SanitizeReturnUrl(returnUrl), MessageExternal));
+                return (IResult)TypedResults.Redirect(BuildErrorUrl(UrlHelper.SanitizeReturnUrl(returnUrl), MessageExternal));
             }
 
             IEnumerable<KeyValuePair<string, StringValues>> query =
