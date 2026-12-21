@@ -8,6 +8,7 @@ using System.Text;
 using Corsinvest.ProxmoxVE.Admin.Core.Extensions;
 using Corsinvest.ProxmoxVE.Admin.Core.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Core.Modularity;
+using Corsinvest.ProxmoxVE.Admin.Core.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -123,6 +124,14 @@ public class Module : ModuleBase
                 || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(GetRequestToken(context.Request)),
                                                             Encoding.UTF8.GetBytes(settings.Token)))
             {
+                // Only the failures are counted, like /mcp: the scraper with the right token is never blocked
+                var requestLimiter = context.RequestServices.GetRequiredService<RequestLimiter>();
+                if (!requestLimiter.TryAcquireAttempt("metrics-exporter", context.Connection.RemoteIpAddress + string.Empty))
+                {
+                    context.Response.Headers.RetryAfter = "60";
+                    return Results.StatusCode(StatusCodes.Status429TooManyRequests);
+                }
+
                 return Results.Unauthorized();
             }
 
