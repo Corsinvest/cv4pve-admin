@@ -8,7 +8,7 @@ using Humanizer;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Resources.Components;
 
-public partial class SnapshotsTrends
+public partial class SnapshotsTrends : AdminComponentBase
 {
     [Parameter, EditorRequired] public IEnumerable<Snapshots.Data> Items { get; set; } = [];
     [Parameter] public IReadOnlyDictionary<long, string> VmNames { get; set; } = new Dictionary<long, string>();
