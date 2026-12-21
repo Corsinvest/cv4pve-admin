@@ -209,12 +209,6 @@ public static class ServiceCollectionExtensions
             item.Map(app);
         }
 
-        app.UseStaticFiles(new StaticFileOptions
-        {
-            FileProvider = new PhysicalFileProvider(ApplicationHelper.ImagesPath),
-            RequestPath = "/data-images"
-        });
-
         // Embedded documentation site under /help/.
         var helpRoot = Path.Combine(app.Environment.ContentRootPath, "help");
         if (Directory.Exists(helpRoot))
