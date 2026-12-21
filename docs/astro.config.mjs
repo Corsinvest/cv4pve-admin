@@ -82,6 +82,7 @@ export default defineConfig({
                 { label: 'Overview', slug: 'configuration/admin-area' },
                 { label: 'Proxmox VE Clusters', slug: 'configuration/admin-area/clusters' },
                 { label: 'Security & Access Control', slug: 'configuration/admin-area/security' },
+                { label: 'Who Can See Which Cluster', slug: 'configuration/admin-area/permissions' },
                 { label: 'External Authentication', slug: 'configuration/admin-area/external-authentication' },
                 { label: 'Monitoring', slug: 'configuration/admin-area/monitoring' },
                 { label: 'Maintenance', slug: 'configuration/admin-area/maintenance' },

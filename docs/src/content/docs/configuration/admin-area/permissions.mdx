@@ -1,0 +1,96 @@
+---
+title: "Who Can See Which Cluster"
+description: "How to give a user access to some clusters, some resources or only some features, and how to check what the user ends up with."
+---
+
+import Tag from '~/components/Tag.astro';
+
+How to decide which clusters, which resources and which features each user can use. The tools are described one by one in [Security & Access Control](../security/): this page shows how they work together.
+
+## Community Edition and Enterprise Edition
+
+| | Community Edition | <Tag kind="ee" /> Enterprise Edition |
+|---|---|---|
+| Accounts | Only the built-in `admin@local` | Users, roles and app tokens |
+| Clusters | `admin@local` sees and manages every cluster | Each permission is granted on one cluster or on **All clusters** |
+| Resources | Every node, guest and storage | A permission can be limited to one node, guest or storage |
+
+In the Community Edition the **Users**, **Roles** and **App Tokens** pages show the Enterprise subscription notice, so access cannot be split between people. The rest of this page applies to the Enterprise Edition.
+
+## Two levels of permissions
+
+An action has to be allowed at both levels:
+
+1. **cv4pve-admin permissions**: what each user can see and do inside the application. They are the subject of this page.
+2. **Proxmox VE permissions**: what the user or API token of the cluster connection can do through the Proxmox VE API. They are the same for every user of cv4pve-admin. See [Proxmox VE Permissions](../../pve-permissions/).
+
+Granting a permission in cv4pve-admin does not add anything on the Proxmox VE side: if the connection user cannot do something, no cv4pve-admin user can.
+
+## How a permission is checked
+
+Each entry of the [permissions editor](../security/#permissions-editor) is made of **Cluster**, **Permission**, **Path** and **Propagated**. An entry allows an action when:
+
+- the permission is the one the action needs;
+- **Cluster** is the cluster of the action, or **All clusters**;
+- **Path** matches the resource, and **Propagated** is on, or **Path** is exactly the path checked.
+
+| Path | Applies to |
+|------|-----------|
+| `*` | The whole cluster: with **Propagated** on, every node, guest and storage |
+| `/vms/100` | The guest with ID 100 |
+| `/vms/*` | Every guest, with **Propagated** on |
+| `/nodes/pve1` | The node `pve1` |
+| `/storages/local` | The storage `local` |
+
+A user gets the entries granted directly in the user dialog plus the entries of every role of the user. App tokens work the same way, with their own entries and roles.
+
+Ticking a box in the **By Permission** tab creates an entry with **Path** `*` and **Propagated** on, so the permission covers the whole cluster of that column.
+
+## Built-in roles apply to all clusters
+
+The built-in roles (the administrator role, the cluster roles and the roles of each module) grant their permissions on **All clusters**, and they are read-only. To limit a user to some clusters, create a new role, or grant the permissions directly to the user, with the cluster chosen in the **Cluster** column.
+
+The **Profile** role is a default role: every user gets it, and it opens the user's own profile pages.
+
+![Roles tab of a user, with a custom role among the selected roles](../../../../assets/images/screenshots/configuration/security-user-roles.png)
+
+## Examples
+
+### A user who works only on one cluster
+
+1. Create a role, for example `Cluster A operators`.
+2. In the **By Permission** tab of the role, tick in the column of cluster A:
+   - **Select cluster**, under the cluster permissions: without it the cluster is not offered to the user;
+   - the cluster permissions the user needs on nodes, guests and storages;
+   - the permissions of the modules the user opens, for example **Resources**.
+3. Give the role to the user in the **Roles** tab of the user dialog.
+
+The cluster selector in the header lists only cluster A. Opening a page of another cluster by its address shows the **Not authorized** page.
+
+![By Permission tab of a role with Only set on, showing the permissions granted on a cluster](../../../../assets/images/screenshots/configuration/security-permissions-editor.png)
+
+### A user who sees only some guests
+
+Start from the previous example, then in the **List** tab replace the guest permissions on `*` with entries on the guests the user can use, for example **Path** `/vms/100`. Keep **Select cluster** on `*`.
+
+The pages of the cluster show only those guests: in **Resources** the **Guests** grid lists only guest 100. Nodes and storages follow their own entries in the same way, with `/nodes/...` and `/storages/...` paths.
+
+Some features are about the whole cluster, such as a job on all the guests, a scan or a total of the cluster. They need read permission on every guest, node and storage of the cluster, so they are not available to a user who sees only part of it.
+
+### A user who only looks
+
+Grant the read permissions (**Read**, and **Export** where the user needs to export) and leave out the permissions that change something, such as power management, snapshots, backup, migration or console.
+
+## Check what a user can do
+
+In **Users**, select the user and click **Effective Permissions**. The dialog lists every permission the user ends up with, the cluster and path of each one, and where it comes from: granted directly or through a role.
+
+## What follows the permissions
+
+| Where | Behavior |
+|-------|----------|
+| Cluster selector in the header | Lists only the clusters with **Select cluster**. It is hidden when there is none. |
+| Pages of a cluster | Opening a page of a cluster without the module permission shows **Not authorized**. |
+| Nodes, guests and storages | The grids show only the resources the user can read. |
+| Dashboard | The clusters of a dashboard are only the ones with **Select cluster**. |
+| Menu of the modules | Shows only the modules the user can open on the current cluster. |

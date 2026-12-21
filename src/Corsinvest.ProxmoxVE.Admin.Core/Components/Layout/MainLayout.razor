@@ -78,11 +78,7 @@
                         }
 
 
-                        <PermissionView PermissionKey="@ClusterPermissions.Cluster.SelectCluster.Key"
-                                        PermissionClusterName="@ApplicationHelper.AllClusterName"
-                                        Path="*">
-                            <ClusterSelector @bind-ClusterName="@ClusterName" @bind-ClusterName:after="SetClusterNameAsync" />
-                        </PermissionView>
+                        <ClusterSelector @bind-ClusterName="@ClusterName" @bind-ClusterName:after="SetClusterNameAsync" />
 
                         <ActiveTasksMenu />
 
