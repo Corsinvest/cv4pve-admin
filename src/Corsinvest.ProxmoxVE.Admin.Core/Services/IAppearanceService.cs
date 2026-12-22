@@ -14,8 +14,8 @@ public interface IAppearanceService
 
 public class AppearanceService : IAppearanceService
 {
-    public const string DefaultLogoUrl = "images/logo.png";
-    public const string DefaultLoginWallpaperUrl = "images/login-wallpaper.svg";
+    public static string DefaultLogoUrl { get; } = "images/logo.png";
+    public static string DefaultLoginWallpaperUrl { get; } = "images/login-wallpaper.svg";
 
     public virtual string FaviconUrl => DefaultLogoUrl;
     public virtual string LoginLogoUrl => DefaultLogoUrl;
