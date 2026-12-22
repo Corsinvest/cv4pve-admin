@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+using Corsinvest.ProxmoxVE.Admin.Core.Security.Auth;
+
 namespace Corsinvest.ProxmoxVE.Admin.Core.Components.Layout;
 
 public partial class ClusterSelector(ISettingsService settingsService) : IClusterName
@@ -26,11 +28,21 @@ public partial class ClusterSelector(ISettingsService settingsService) : ICluste
     private string SearchString { get; set; } = default!;
     private RadzenTextBox SearchBoxRef { get; set; } = default!;
 
-    private bool HasClusters => settingsService.GetEnabledClustersSettings().Any();
+    private List<ClusterSettings> Clusters { get; set; } = [];
+    private bool HasClusters => Clusters.Count != 0;
 
     private IEnumerable<ClusterSettings> Data
-        => settingsService.GetEnabledClustersSettings()
-                          .Where(a => a.FullDisplayName.Contains(SearchString, StringComparison.OrdinalIgnoreCase), !string.IsNullOrWhiteSpace(SearchString));
+        => Clusters.Where(a => a.FullDisplayName.Contains(SearchString, StringComparison.OrdinalIgnoreCase), !string.IsNullOrWhiteSpace(SearchString));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var clusters = new List<ClusterSettings>();
+        foreach (var item in settingsService.GetEnabledClustersSettings())
+        {
+            if (await HasPermissionAsync(item.Name, ClusterPermissions.Cluster.SelectCluster)) { clusters.Add(item); }
+        }
+        Clusters = clusters;
+    }
 
     private void RefreshData()
     {
