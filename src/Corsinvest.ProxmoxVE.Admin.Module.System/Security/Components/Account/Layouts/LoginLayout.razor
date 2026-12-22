@@ -6,6 +6,7 @@
 @inherits LayoutComponentBase
 @inject IStringLocalizer<LoginLayout> L
 @inject ISettingsService SettingsService
+@inject IAppearanceService AppearanceService
 
 <style>
     .rz-markdown,
@@ -33,7 +34,7 @@
 <RadzenTooltip />
 <RadzenContextMenu />
 
-<RadzenLayout style="background: url('images/login-wallpaper.gif'); background-size: cover;">
+<RadzenLayout style="@($"background: url('{AppearanceService.LoginWallpaperUrl}') left center / cover no-repeat;")">
     <RadzenBody>
         <RadzenStack Orientation="Orientation.Vertical" JustifyContent="JustifyContent.Center"
                      AlignItems="AlignItems.Center"
@@ -47,7 +48,7 @@
                                   style="background-image: radial-gradient(circle at 4rem 4rem, var(--rz-primary) 0%, var(--rz-primary-darker) 80%); position: relative;">
 
                         @* <RadzenImage Path="images/logo-login.png" style="width: 120px"></RadzenImage> *@
-                        <RadzenImage Path="images/logo.png" style="width: 200px"></RadzenImage>
+                        <RadzenImage Path="@AppearanceService.LoginLogoUrl" style="max-width: 200px; max-height: 200px"></RadzenImage>
 
                         <RadzenText Text="@L[AppSettings.LoginTitle]"
                                     TextStyle="TextStyle.H2"
