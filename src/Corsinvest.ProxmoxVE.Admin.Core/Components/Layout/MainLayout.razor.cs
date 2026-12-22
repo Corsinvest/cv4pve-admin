@@ -21,6 +21,7 @@ public partial class MainLayout : IDisposable
     [Inject] private NotificationService NotificationService { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
     [Inject] private NavigationTrackerService NavigationTrackerService { get; set; } = default!;
+    [Inject] private IAppearanceService AppearanceService { get; set; } = default!;
 
     private bool SidebarExpanded { get; set; } = true;
     private bool HasRendered { get; set; }

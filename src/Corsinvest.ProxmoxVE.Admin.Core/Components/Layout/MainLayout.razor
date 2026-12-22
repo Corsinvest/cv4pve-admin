@@ -96,6 +96,12 @@
         <RadzenSidebar Responsive="false" Style="width: max-content" @bind-Expanded="@SidebarExpanded">
             @*DisplayStyle="@(SidebarExpanded ? MenuItemDisplayStyle.IconAndText : MenuItemDisplayStyle.Icon)" ShowArrow="SidebarExpanded"*@
             <RadzenStack Gap="0" Style="height: 100%;" JustifyContent="JustifyContent.SpaceBetween">
+                @if (SidebarExpanded && AppearanceService.SidebarLogoUrl is { } sidebarLogoUrl)
+                {
+                    <RadzenStack AlignItems="AlignItems.Center" class="rz-p-2">
+                        <RadzenImage Path="@sidebarLogoUrl" AlternateText="Logo" Style="max-height: 48px; max-width: 100%;" />
+                    </RadzenStack>
+                }
                 <NavMenu Links="@NavBarLinks" />
             </RadzenStack>
         </RadzenSidebar>

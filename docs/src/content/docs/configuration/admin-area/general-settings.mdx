@@ -15,7 +15,7 @@ The pages are under **Admin Area → Settings**:
     - **SMTP Configuration**: outbound email server for account emails
     - <Tag kind="ee" /> **Log Cleanup**: automatic cleanup of the application log stored in the database
     - **Task Cleanup**: automatic cleanup of the task history
-- <Tag kind="ee" /> **Appearance**: sign in page customisation
+- <Tag kind="ee" /> **Appearance**: favicon, sign in page and sidebar logo
 
 Each section is a collapsible panel with its own **Save changes** button. A change takes effect only after you save the section it belongs to.
 
@@ -72,13 +72,19 @@ Cron schedules are evaluated in the time zone of the application (the `TZ` varia
 
 ## Appearance<Tag kind="ee" />
 
-Customise the sign in page shown to your users.
+Customise the browser tab, the sign in page and the sidebar with your own name and images.
 
 | Field | Description |
 |-------|-------------|
+| **Favicon** | Icon shown in the browser tab. PNG or ICO, at most 1 MB, 32 x 32 pixels. |
 | **Sign in page: Title** | Required. Heading shown on the login page (default: `Welcome`). |
 | **Sign in page: Description (Markdown)** | Text below the heading, written in Markdown (default: `Take control of your Proxmox VE`). |
+| **Sign in page: Logo** | Image above the title. PNG or JPG, at most 1 MB, shown at up to 200 x 200 pixels. |
+| **Sign in page: Background** | Image behind the login box. PNG, JPG or GIF (also animated), at most 5 MB. It covers the whole page and is aligned to the left: 1920 x 1080 pixels is a good size. |
+| **Navigation bar: Sidebar logo** | Image at the top of the sidebar, at most 48 pixels tall. PNG or JPG, at most 1 MB. Without an image the sidebar has no logo. |
 
-![Appearance settings with the title and the description of the sign in page](../../../../assets/images/screenshots/configuration/general-settings-appearance.png)
+Images take effect as soon as you choose them, without **Save changes**: the page reloads to show them. **Remove** goes back to the default image. They are stored as files in `/app/data/images/appearance`, not in the database: `backup data` includes them.
+
+![Appearance settings with the favicon, the sign in page and the sidebar logo](../../../../assets/images/screenshots/configuration/general-settings-appearance.png)
 
 Useful for MSPs and enterprises that want to brand the admin interface for their own customers.

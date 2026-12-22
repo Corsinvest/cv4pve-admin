@@ -8,10 +8,9 @@
       "url": "/Login",
       "actions": [
         { "fill": "input[name=Username]", "value": "admin@local" },
-        { "fill": "input[name=Password]", "value": "Password123!" }
+        { "fill": "input[name=Password]", "value": "Password123!" },
+        { "wait": 16000 }
       ],
-      "clip": [".rz-card:has(input[name=Username])"],
-      "padding": 0,
       "badges": [
         { "n": 1, "selector": "input[name=Username]" },
         { "n": 2, "selector": "input[name=Password]" },
@@ -334,13 +333,14 @@
       "id": "appearance",
       "edition": "ee",
       "file": "configuration/general-settings-appearance.png",
+      "viewport": { "width": 1440, "height": 2000 },
       "url": "/module/*/system/appearance",
       "actions": [
         { "click": ".rz-accordion button:has-text('Appearance') .rzi >> nth=0" },
-        { "waitFor": "button:has-text('Save changes')" },
+        { "waitFor": "button:has-text('Save changes'):visible" },
         { "wait": 1000 }
       ],
-      "clip": ["text=Sign in page", ".rz-form-field:has(input[name=LoginTitle])", "button:has-text('Save changes')", ".rz-tabview:has(textarea)"]
+      "clip": [".rz-panel:has-text('Favicon') >> nth=0", ".rz-panel:has-text('Navigation bar') >> nth=-1", "button:has-text('Save changes'):visible"]
     },
     {
       "id": "profile-2fa-enable",

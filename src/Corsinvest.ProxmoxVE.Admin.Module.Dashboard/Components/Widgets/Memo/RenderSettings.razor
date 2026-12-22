@@ -6,8 +6,9 @@
 @implements ISettingsParameter<Settings>
 
 <RadzenFormField Text="@L["Markdown Content"]" AllowFloatingLabel="false" class="rz-w-100">
-    <MarkdownEditor @bind-Value="@Settings.Content"
-                    Placeholder="@L["Write markdown here..."]" />
+    <RadzenMarkdownEditor @bind-Value="@Settings.Content"
+                          Placeholder="@L["Write markdown here..."]"
+                          Style="min-height: 250px;" />
 </RadzenFormField>
 
 @code

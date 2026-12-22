@@ -221,7 +221,7 @@ public class Module : ModuleBase
         {
             Title = "Theme",
             Description = "Default theme for all users, each user can choose another one in the profile",
-            Icon = "palette",
+            Icon = "contrast",
             ComponentType = typeof(Components.ThemeSettings),
             GetRedirectUrl = (_, currentUrl) => currentUrl
         };

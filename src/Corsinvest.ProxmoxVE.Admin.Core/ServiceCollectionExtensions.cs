@@ -43,6 +43,7 @@ public static class ServiceCollectionExtensions
         services.AddDatabaseDeveloperPageExceptionFilter();
 
         services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<IAppearanceService, AppearanceService>();
         services.AddTransient<INotifierService, NotifierService>();
         services.AddScoped<IDialogServiceEx, DialogServiceEx>();
         services.AddScoped<IAdminService, AdminService>();
