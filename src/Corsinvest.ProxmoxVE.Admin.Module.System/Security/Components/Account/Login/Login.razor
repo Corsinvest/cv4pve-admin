@@ -36,8 +36,13 @@ else
                      Size="AlertSize.Small"
                      AlertStyle="AlertStyle.Danger"
                      AllowClose="false"
-                     Visible="@(!string.IsNullOrEmpty(Error))"
-                     Text="@Error" />
+                     Visible="@(!string.IsNullOrEmpty(Error))">
+            @Error
+            @if (Error == EndpointRouteBuilderExtensions.MessageNotAllowed)
+            {
+                <RadzenLink Path="/ResendEmailConfirmation" Text="@L["Resend email confirmation"]" class="rz-display-block rz-mt-2" />
+            }
+        </RadzenAlert>
 
         <AntiforgeryToken />
 
@@ -74,8 +79,6 @@ else
                      PasswordRequired="@L["Password is required"]"
                      PasswordText="@L["Password"]"
                      RememberMeText="@L["Remember me"]" />
-
-        <RadzenLink Path="/ResendEmailConfirmation" Text="@L["Resend email confirmation"]" />
     </RadzenTemplateForm>
 
     @if (ExternalLogins.Count > 0)

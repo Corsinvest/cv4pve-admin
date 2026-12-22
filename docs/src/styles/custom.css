@@ -78,3 +78,13 @@
 .sl-markdown-content td li + li {
   margin-top: 0.25rem;
 }
+
+/* Home hero: the rocket side of the login background, square with rounded corners */
+.hero .cv-hero-rocket {
+  width: min(100%, 26rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: left center;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.35);
+}
