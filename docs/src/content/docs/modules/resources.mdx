@@ -42,7 +42,7 @@ Why this view when PVE already shows resources per cluster?
 
 ## Sections
 
-- **Overview**: introduction to the module
+- **Overview**: introduction to the module, with the **Cluster Usage Gauge Stacked**, **VM/CT Locked**, **Nodes Status** and **VM Heatmap** widgets of the selected cluster
 - **Cluster**: cluster summary (status cards, usage rings, node table), plus the **Tasks**, **Logs** and **Snapshots Usage** tabs of the cluster. See [Cluster](#cluster)
 - **Nodes**: all cluster nodes with status, CPU / memory / disk usage, health score and uptime; refreshed every 10 seconds
 - **Guests**: VMs and containers of the cluster, with running/stopped state, type, owner node, CPU / memory / disk usage, share of host CPU and memory, health score and uptime; refreshed every 10 seconds. The **Show OS Info** toggle adds hostname and OS family/version (read via QEMU Guest Agent)
@@ -167,7 +167,7 @@ Sizes are read per storage type. On ZFS the reported size is the space the snaps
 
 ## Widgets
 
-The module gives 8 widgets to the [Dashboard](../dashboard/):
+The module gives 9 widgets to the [Dashboard](../dashboard/). **Cluster Usage Gauge Stacked**, **VM/CT Locked**, **Nodes Status** and **VM Heatmap** also appear in the **Overview**, with their default settings:
 
 | Widget | Description |
 |--------|-------------|
