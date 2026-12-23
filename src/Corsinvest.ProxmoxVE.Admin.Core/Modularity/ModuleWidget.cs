@@ -32,6 +32,9 @@ public class ModuleWidget
     /// </summary>
     public bool ShowInOverview { get; set; } = true;
 
+    // Widgets about the signed-in user, such as those of the profile, belong to their module's overview only
+    public bool ShowInDashboard { get; set; } = true;
+
     // Counts or totals of every VM, node or storage of a cluster: shown only on the clusters
     // where the user can read all of them
     public bool ClusterWide { get; set; }
@@ -55,4 +58,12 @@ public class ModuleWidget
                    Width = width,
                    Height = height
                }];
+
+    // An Enterprise widget about the signed-in user: shown only in its module's overview
+    public static IEnumerable<ModuleWidget> EnterpriseUserPlaceholder(ModuleBase module, string name, string description, int width, int height)
+    {
+        var widgets = EnterprisePlaceholder(module, name, description, width, height, false).ToList();
+        widgets.ForEach(a => a.ShowInDashboard = false);
+        return widgets;
+    }
 }

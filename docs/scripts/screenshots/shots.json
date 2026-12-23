@@ -201,6 +201,17 @@
       "padding": 0
     },
     {
+      "id": "profile-overview",
+      "file": "configuration/profile-overview.png",
+      "edition": "ee",
+      "url": "/module/*/profile",
+      "actions": [
+        { "waitFor": ".rz-tile-layout :text('Recent Sign-ins')" },
+        { "wait": 3000 }
+      ],
+      "clip": [".rz-tile-layout"]
+    },
+    {
       "id": "profile-preferences",
       "file": "configuration/profile-preferences.png",
       "url": "/module/*/profile/preferences",

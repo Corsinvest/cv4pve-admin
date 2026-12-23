@@ -1,0 +1,31 @@
+﻿@*
+ * SPDX-FileCopyrightText: Copyright Corsinvest Srl
+ * SPDX-License-Identifier: AGPL-3.0-only
+*@
+@using Corsinvest.ProxmoxVE.Admin.Core.Models
+@using Corsinvest.ProxmoxVE.Admin.Core.Modularity
+@inherits AdminComponentBase
+@implements IModuleWidget<object>
+
+<div class="cv4pve-kpi" style="gap: 0.75rem; overflow: auto;">
+    <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
+        <span class="cv4pve-kpi-badge @(Items.Count > 0 ? "ok" : "neutral")"><RadzenIcon Icon="devices" /></span>
+        <div style="display: flex; flex-direction: column; min-width: 0;">
+            <span class="cv4pve-kpi-value">@Items.Count</span>
+            <span class="cv4pve-kpi-caption">@L["Open sessions"]</span>
+        </div>
+    </div>
+
+    <div class="cv4pve-kpi-list">
+        @foreach (var item in Items)
+        {
+            <div class="cv4pve-kpi-row" title="@item.UserAgent">
+                <RadzenIcon Icon="computer" />
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@item.Browser · @item.Platform · @item.IpAddress</span>
+                <span class="cv4pve-kpi-row-count" style="white-space: nowrap;">@item.LastActivity.ToLocalTime().ToString("MM-dd HH:mm")</span>
+            </div>
+        }
+    </div>
+
+    <RadzenLink Path="@ActiveSessionsUrl" Text="@L["Manage sessions"]" />
+</div>

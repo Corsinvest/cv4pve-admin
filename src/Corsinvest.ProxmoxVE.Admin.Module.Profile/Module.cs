@@ -97,6 +97,21 @@ public class Module : ModuleBase
             }
         ];
 
+        Widgets =
+        [
+            .. ModuleWidget.EnterpriseUserPlaceholder(this, "Activity", "Your actions per day in the last 12 months", 16, 4),
+            .. ModuleWidget.EnterpriseUserPlaceholder(this, "Two-factor Authentication", "Whether two-factor authentication protects your account", 8, 4),
+            new(this, "Sessions")
+            {
+                Description = "Your open sessions with browser, system, address and last activity",
+                RenderInfo = new(typeof(Components.Widgets.Sessions)),
+                Width = 12,
+                Height = 5,
+                ShowInDashboard = false
+            },
+            .. ModuleWidget.EnterpriseUserPlaceholder(this, "Recent Sign-ins", "Your last sign-ins with date, address and method", 12, 5),
+        ];
+
         Link = new(this, Name, string.Empty)
         {
             Render = NavBar.ToList()[0].Render,

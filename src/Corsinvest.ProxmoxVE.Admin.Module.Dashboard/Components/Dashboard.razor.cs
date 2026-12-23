@@ -59,7 +59,7 @@ public partial class Dashboard(IDbContextFactory<ModuleDbContext> dbContextFacto
         }
         ClustersSettings = clusters;
 
-        foreach (var widget in moduleService.Modules.SelectMany(a => a.Widgets))
+        foreach (var widget in moduleService.Modules.SelectMany(a => a.Widgets).Where(a => a.ShowInDashboard))
         {
             if ((await GetWidgetClustersAsync(widget, [])).Allowed) { AllowedWidgets.Add(widget); }
         }

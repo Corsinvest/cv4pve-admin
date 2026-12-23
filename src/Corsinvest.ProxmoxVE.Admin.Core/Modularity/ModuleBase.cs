@@ -146,7 +146,7 @@ public abstract class ModuleBase
                                    .Select(a => a.Permission!));
 
         //widgets
-        permissions.AddRange(Widgets.Select(a => a.Permission));
+        permissions.AddRange(Widgets.Where(a => a.ShowInDashboard).Select(a => a.Permission));
 
         permissions.AddRange(Roles.SelectMany(a => a.Permissions));
 
