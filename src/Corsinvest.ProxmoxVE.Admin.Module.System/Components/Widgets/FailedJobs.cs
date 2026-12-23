@@ -8,7 +8,7 @@ using Hangfire;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.System.Components.Widgets;
 
-public partial class FailedJobs(IAdminService adminService, ISettingsService settingsService)
+public class FailedJobs(IAdminService adminService, ISettingsService settingsService)
     : WidgetThumbDetailsBase<object>(adminService, settingsService)
 {
     private const int MaxItems = 10;

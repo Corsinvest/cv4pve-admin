@@ -7,7 +7,7 @@ using Corsinvest.ProxmoxVE.Admin.Core.Components.Widgets;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.System.Components.Widgets;
 
-public partial class ClustersStatus(IAdminService adminService, ISettingsService settingsService)
+public class ClustersStatus(IAdminService adminService, ISettingsService settingsService)
     : WidgetThumbDetailsBase<object>(adminService, settingsService)
 {
     protected override async Task RefreshDataAsyncInt()
