@@ -2,14 +2,16 @@
  * SPDX-FileCopyrightText: Copyright Corsinvest Srl
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+using Corsinvest.ProxmoxVE.Admin.Core.Components;
 using Corsinvest.ProxmoxVE.Admin.Core.Helpers;
 using Corsinvest.ProxmoxVE.Admin.Core.Models;
+using Corsinvest.ProxmoxVE.Admin.Core.Modularity;
 using System.Web;
 using Microsoft.AspNetCore.Components;
 
 namespace Corsinvest.ProxmoxVE.Admin.Module.Profile.Components.Widgets;
 
-public partial class Sessions(ISessionsInfoTracker sessionsInfoTracker, ICurrentUserService currentUserService)
+public partial class Sessions(ISessionsInfoTracker sessionsInfoTracker, ICurrentUserService currentUserService) : AdminComponentBase, IModuleWidget<object>
 {
     [Parameter] public object Settings { get; set; } = default!;
     [Parameter] public EventCallback<object> SettingsChanged { get; set; }
@@ -19,7 +21,7 @@ public partial class Sessions(ISessionsInfoTracker sessionsInfoTracker, ICurrent
     private List<SessionInfo> Items { get; set; } = [];
 
     private static string ActiveSessionsUrl
-        => $"{UrlHelper.ModuleUrl("profile", ApplicationHelper.AllClusterName)}/{HttpUtility.UrlEncode("Active Sessions").ToLower()}";
+        => $"{UrlHelper.ModuleUrl("profile", ApplicationHelper.AllClusterName)}/{HttpUtility.UrlEncode("Active Sessions").ToLowerInvariant()}";
 
     protected override Task OnInitializedAsync() => RefreshDataAsync();
 

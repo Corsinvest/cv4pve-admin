@@ -99,8 +99,8 @@ public class Module : ModuleBase
 
         Widgets =
         [
-            .. ModuleWidget.EnterprisePlaceholder(this, "Activity", "Your actions per day in the last 12 months", 16, 4, false, false),
-            .. ModuleWidget.EnterprisePlaceholder(this, "Two-factor Authentication", "Whether two-factor authentication protects your account", 8, 4, false, false),
+            .. ModuleWidget.EnterpriseUserPlaceholder(this, "Activity", "Your actions per day in the last 12 months", 16, 4),
+            .. ModuleWidget.EnterpriseUserPlaceholder(this, "Two-factor Authentication", "Whether two-factor authentication protects your account", 8, 4),
             new(this, "Sessions")
             {
                 Description = "Your open sessions with browser, system, address and last activity",
@@ -109,7 +109,7 @@ public class Module : ModuleBase
                 Height = 5,
                 ShowInDashboard = false
             },
-            .. ModuleWidget.EnterprisePlaceholder(this, "Recent Sign-ins", "Your last sign-ins with date, address and method", 12, 5, false, false),
+            .. ModuleWidget.EnterpriseUserPlaceholder(this, "Recent Sign-ins", "Your last sign-ins with date, address and method", 12, 5),
         ];
 
         Link = new(this, Name, string.Empty)

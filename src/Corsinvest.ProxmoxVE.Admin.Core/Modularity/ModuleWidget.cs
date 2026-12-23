@@ -47,17 +47,23 @@ public class ModuleWidget
                                                                   string description,
                                                                   int width,
                                                                   int height,
-                                                                  bool clusterWide = true,
-                                                                  bool showInDashboard = true)
+                                                                  bool clusterWide = true)
         => BuildInfo.IsEnterpriseEdition
             ? []
             : [new(module, name)
                {
                    ClusterWide = clusterWide,
-                   ShowInDashboard = showInDashboard,
                    Description = description,
                    RenderInfo = new(typeof(Components.SubscriptionRequired)),
                    Width = width,
                    Height = height
                }];
+
+    // An Enterprise widget about the signed-in user: shown only in its module's overview
+    public static IEnumerable<ModuleWidget> EnterpriseUserPlaceholder(ModuleBase module, string name, string description, int width, int height)
+    {
+        var widgets = EnterprisePlaceholder(module, name, description, width, height, false).ToList();
+        widgets.ForEach(a => a.ShowInDashboard = false);
+        return widgets;
+    }
 }
