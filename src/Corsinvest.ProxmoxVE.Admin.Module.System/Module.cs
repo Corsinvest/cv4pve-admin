@@ -59,6 +59,26 @@ public class Module : ModuleBase
             Icon = "build"
         };
 
+        Widgets =
+        [
+            new(this, "Clusters Status")
+            {
+                Description = "Connection to each Proxmox VE cluster",
+                RenderInfo = new(typeof(Components.Widgets.ClustersStatus)),
+                Width = 6,
+                Height = 4
+            },
+            new(this, "Failed Jobs")
+            {
+                Description = "Background jobs that ended with an error",
+                RenderInfo = new(typeof(Components.Widgets.FailedJobs)),
+                Width = 6,
+                Height = 4,
+            },
+            .. ModuleWidget.EnterprisePlaceholder(this, "Failed Sign-ins", "Failed sign-ins in the last 24 hours and their addresses", 6, 4, false),
+            .. ModuleWidget.EnterprisePlaceholder(this, "Users", "Active, locked and unconfirmed users", 6, 4, false),
+        ];
+
         Roles = [new(Security.Permissions.Users.Data.Permissions
                              .CombineWith(Security.Permissions.Users.ResetPassword)
                              .CombineWith(Security.Permissions.Users.DisableTwoFactor)

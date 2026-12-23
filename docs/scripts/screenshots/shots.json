@@ -201,6 +201,17 @@
       "padding": 0
     },
     {
+      "id": "admin-area-overview",
+      "file": "configuration/admin-area-overview.png",
+      "edition": "ee",
+      "url": "/module/*/system",
+      "actions": [
+        { "waitFor": ".rz-tile-layout :text('Users')" },
+        { "wait": 15000 }
+      ],
+      "clip": [".rz-tile-layout"]
+    },
+    {
       "id": "profile-overview",
       "file": "configuration/profile-overview.png",
       "edition": "ee",

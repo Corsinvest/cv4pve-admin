@@ -59,7 +59,18 @@ In the Community Edition **Users**, **Roles**, **App Tokens**, **Audit Logs**, *
 
 ## Overview
 
-The first page of the Admin Area. A **Features** grid of six cards sums up what the area covers: **Multiple clusters**, **Permissions**, **Users**, **Security**, **Release management** and **Notifications**. The page has no settings.
+The first page of the Admin Area. It shows four widgets, then a **Features** grid of six cards that sums up what the area covers: **Multiple clusters**, **Permissions**, **Users**, **Security**, **Release management** and **Notifications**. The page has no settings.
+
+| Widget | Shows |
+|--------|-------|
+| **Clusters Status** | How many of your clusters answer. For each cluster that does not answer, the error and a link to [Proxmox VE Clusters](clusters/). Only the clusters you can read are counted. |
+| **Failed Jobs** | How many [background jobs](monitoring/#background-jobs) ended with an error, and the last ten with date, task and error. Needs the permission to open the background jobs dashboard. |
+| **Failed Sign-ins**<Tag kind="ee" /> | Failed sign-ins in the last 24 hours, grouped by address, with a link to the [Audit Logs](security/#audit-logs). |
+| **Users**<Tag kind="ee" /> | How many users exist and how many are active, and the users that are disabled, locked or with the email not confirmed, with a link to [Users](security/#users). |
+
+Point at the red number of a widget to see the list. In the Community Edition **Failed Sign-ins** and **Users** show an Enterprise placeholder. The four widgets can also be added to the [Dashboard](../../modules/dashboard/).
+
+![Admin Area overview with the Clusters Status, Failed Jobs, Failed Sign-ins and Users widgets](../../../../assets/images/screenshots/configuration/admin-area-overview.png)
 
 ## Support
 
