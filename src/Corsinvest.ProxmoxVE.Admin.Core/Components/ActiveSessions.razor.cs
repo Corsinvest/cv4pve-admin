@@ -14,6 +14,12 @@ public partial class ActiveSessions(ISessionsInfoTracker sessionsInfoTracker,
 {
     [Parameter] public string? UserName { get; set; }
 
+    // Sessions of these users only
+    [Parameter] public IReadOnlyCollection<string>? UserNames { get; set; }
+
+    // Users whose sessions the caller may close without the Manage permission
+    [Parameter] public IReadOnlyCollection<string>? ManageableUserNames { get; set; }
+
     private IEnumerable<SessionInfo> Items { get; set; } = [];
     private IList<SessionInfo> SelectedItems { get; set; } = [];
     private RadzenDataGrid<SessionInfo> DataGridRef { get; set; } = default!;
@@ -21,7 +27,7 @@ public partial class ActiveSessions(ISessionsInfoTracker sessionsInfoTracker,
     private bool CanManage { get; set; }
 
     // Own sessions only, as in the profile, need no permission
-    private bool CanAct => CanManage || IsOwnList;
+    private bool CanAct => CanManage || IsOwnList || ManageableUserNames?.Count > 0;
     private bool IsOwnList => !string.IsNullOrEmpty(UserName) && UserName == currentUserService.UserName;
 
     protected override async Task OnInitializedAsync()
@@ -32,11 +38,13 @@ public partial class ActiveSessions(ISessionsInfoTracker sessionsInfoTracker,
 
     private async Task<bool> CanActOnSelectedAsync()
         => SelectedItems.All(a => a.UserName == currentUserService.UserName)
+            || (ManageableUserNames != null && SelectedItems.All(a => ManageableUserNames.Contains(a.UserName)))
             || await HasPermissionAsync(SessionPermissions.Manage);
 
     public Task RefreshDataAsync()
     {
-        Items = sessionsInfoTracker.Sessions.Where(a => a.UserName == UserName, !string.IsNullOrEmpty(UserName));
+        Items = sessionsInfoTracker.Sessions.Where(a => a.UserName == UserName, !string.IsNullOrEmpty(UserName))
+                                            .Where(a => UserNames!.Contains(a.UserName), UserNames != null);
         return Task.CompletedTask;
     }
 
