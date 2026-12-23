@@ -32,6 +32,9 @@ public class ModuleWidget
     /// </summary>
     public bool ShowInOverview { get; set; } = true;
 
+    // Widgets about the signed-in user, such as those of the profile, belong to their module's overview only
+    public bool ShowInDashboard { get; set; } = true;
+
     // Counts or totals of every VM, node or storage of a cluster: shown only on the clusters
     // where the user can read all of them
     public bool ClusterWide { get; set; }
@@ -44,12 +47,14 @@ public class ModuleWidget
                                                                   string description,
                                                                   int width,
                                                                   int height,
-                                                                  bool clusterWide = true)
+                                                                  bool clusterWide = true,
+                                                                  bool showInDashboard = true)
         => BuildInfo.IsEnterpriseEdition
             ? []
             : [new(module, name)
                {
                    ClusterWide = clusterWide,
+                   ShowInDashboard = showInDashboard,
                    Description = description,
                    RenderInfo = new(typeof(Components.SubscriptionRequired)),
                    Width = width,
