@@ -44,10 +44,19 @@ Why a portal layer when PVE has its own users and roles?
 
 ## Sections
 
-- **Overview**: short description of the module
+- **Overview**: two widgets and a short description of the module
 - **Tenants**: create and manage tenants with their assigned VMs/CTs and users
 
 The module is available whatever cluster is selected in the cluster picker: each tenant stores the cluster it belongs to.
+
+### Overview
+
+| Widget | Shows |
+|--------|-------|
+| **Tenants** | The tenants you can see, with cluster, number of guests and number of users. A tenant user sees only their own tenants. |
+| **Unassigned Guests** | The guests of the clusters that have tenants and are in no tenant (templates excluded), with a link to each guest. Point at the red number to see the list. Only for who sees all the tenants: the others see **Not allowed**. |
+
+![Portal overview with the Tenants and Unassigned Guests widgets](../../../assets/images/screenshots/modules/portal-overview.png)
 
 ## Tenants
 
