@@ -108,8 +108,7 @@ public class Module : ModuleBase
                Description = "Show cluster usage as stacked rings",
                RenderInfo = new(typeof(Components.Widgets.ClusterUsage.GaugeStacked)),
                Height = 5,
-               Width = 3,
-               ShowInOverview = false,
+               Width = 4,
            },
            new(this,"Cluster Usage Grid")
            {
@@ -133,7 +132,6 @@ public class Module : ModuleBase
                RenderInfo = new(typeof(Components.Widgets.VmsLocked)),
                Height = 3,
                Width = 3,
-               ShowInOverview = false,
            },
            new(this,"Nodes Status")
            {
@@ -141,7 +139,6 @@ public class Module : ModuleBase
                RenderInfo = new(typeof(Components.Widgets.NodesStatus)),
                Height = 3,
                Width = 3,
-               ShowInOverview = false,
            },
            new(this,"VM Heatmap")
            {
@@ -151,7 +148,6 @@ public class Module : ModuleBase
                                         typeof(Components.Widgets.Heatmap.RenderSettings)),
                Height = 5,
                Width = 6,
-               ShowInOverview = false,
            }
         ];
     }
