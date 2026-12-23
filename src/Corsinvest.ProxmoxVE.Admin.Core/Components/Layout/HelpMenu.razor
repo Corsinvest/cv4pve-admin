@@ -33,7 +33,7 @@
                 <RadzenText TextStyle="TextStyle.Body2" Style="font-weight: bold; margin: 0;">@AppSettings.AppName</RadzenText>
                 <RadzenText TextStyle="TextStyle.Body2" class="rz-text-secondary-color" Style="margin: 0;">@BuildInfo.Version</RadzenText>
                 <RadzenBadge Text="@BuildInfo.EditionFull" BadgeStyle="@(BuildInfo.IsEnterpriseEdition? BadgeStyle.Warning: BadgeStyle.Primary)" />
-                <RadzenButton Icon="refresh"
+                <RadzenButton Icon="@PveAdminUIHelper.Icons.Refresh"
                               Variant="Variant.Text"
                               ButtonStyle="ButtonStyle.Base"
                               Size="ButtonSize.ExtraSmall"

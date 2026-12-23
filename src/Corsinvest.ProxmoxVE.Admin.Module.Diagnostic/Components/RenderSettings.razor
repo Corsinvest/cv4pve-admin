@@ -260,7 +260,7 @@
                 }
             </RadzenAccordionItem>
 
-            <RadzenAccordionItem Text="@L["Backup"]" Icon="backup">
+            <RadzenAccordionItem Text="@L["Backup"]" Icon="@PveAdminUIHelper.Icons.Backup">
                 <SwitchField @bind-Value="@Model.ApiSettings.Backup.Enabled"
                              Label="@L["Enable"]"
                              Name="@($"Model.ApiSettings.Backup.{nameof(Model.ApiSettings.Backup.Enabled)}")"

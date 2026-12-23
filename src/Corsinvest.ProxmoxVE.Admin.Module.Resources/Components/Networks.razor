@@ -143,10 +143,10 @@
                 </RadzenDataGrid>
             </RadzenTabsItem>
 
-            <RadzenTabsItem Text="@L["Diagram"]" Icon="lan">
+            <RadzenTabsItem Text="@L["Diagram"]" Icon="@PveAdminUIHelper.Icons.Network">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="4px">
                     <CrudToolbar OnRefresh="RefreshDataAsync" />
-                    <RadzenButton Icon="download" Text="@L["Download"]" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                    <RadzenButton Icon="@PveAdminUIHelper.Icons.Download" Text="@L["Download"]" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                   Disabled="@string.IsNullOrEmpty(NetworkDiagramSvg)"
                                   Click="DownloadDiagramAsync" />
                 </RadzenStack>

@@ -16,7 +16,7 @@
         <SmtpEmailConfigEdit @bind-Config="context.SmtpConfig" />
 
         <RadzenFormField Text="@L["To Addresses"]" AllowFloatingLabel="false">
-            <Start><RadzenIcon Icon="email" /></Start>
+            <Start><RadzenIcon Icon="@PveAdminUIHelper.Icons.Email" /></Start>
             <ChildContent>
                 <RadzenTextArea Name="@nameof(context.ToAddresses)" @bind-Value="@context.ToAddresses" Rows="3" />
             </ChildContent>

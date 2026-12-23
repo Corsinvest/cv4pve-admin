@@ -43,7 +43,7 @@
                     <RadzenSplitButton Variant="Variant.Text"
                                        Size="ButtonSize.Small"
                                        Text="@L["Download"]"
-                                       Icon="download"
+                                       Icon="@PveAdminUIHelper.Icons.Download"
                                        Disabled="!SelectedItems.Any()"
                                        IsBusy="InDownload"
                                        Click="@(args => DownloadAsync(args))">

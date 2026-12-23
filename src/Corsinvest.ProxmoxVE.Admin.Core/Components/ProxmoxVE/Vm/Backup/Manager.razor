@@ -31,7 +31,7 @@
             <RadzenButton Variant="Variant.Text"
                           Size="ButtonSize.Small"
                           Text="@L["Restore File"]"
-                          Icon="download"
+                          Icon="@PveAdminUIHelper.Icons.Download"
                           Click="RestoreFileAsync"
                           Disabled="@(!CanRestoreFile || !SelectedItems.Any() || (SelectedItems.Any() && !SelectedItems[0].Format.StartsWith("pbs")))"
                           ButtonStyle="ButtonStyle.Primary" />

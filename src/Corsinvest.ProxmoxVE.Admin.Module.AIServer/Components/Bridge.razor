@@ -37,7 +37,7 @@
                     <RadzenDataGridColumn TItem="PlatformInfo" Property="@nameof(PlatformInfo.File)" Title="@L["File"]" />
                     <RadzenDataGridColumn TItem="PlatformInfo" Width="120px" Title="@L["Download"]" TextAlign="TextAlign.Center">
                         <Template Context="p">
-                            <RadzenLink Icon="download"
+                            <RadzenLink Icon="@PveAdminUIHelper.Icons.Download"
                                         Path="@($"{ApplicationHelper.GitHubReleasesVersionDownloadUrl}/{p.File}")"
                                         Target="_blank"
                                         title="@L["Download"]" />
@@ -68,7 +68,7 @@
                     <RadzenTextBox @bind-Value="@BinaryPath" Placeholder="/path/to/cv4pve-mcp-bridge" />
                 </RadzenFormField>
 
-                <RadzenButton Icon="download" ButtonStyle="ButtonStyle.Primary"
+                <RadzenButton Icon="@PveAdminUIHelper.Icons.Download" ButtonStyle="ButtonStyle.Primary"
                               Click="@DownloadClaudeConfigAsync"
                               Text="@L["Download"]" />
 

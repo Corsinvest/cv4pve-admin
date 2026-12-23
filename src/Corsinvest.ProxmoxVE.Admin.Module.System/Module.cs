@@ -35,7 +35,7 @@ public class Module : ModuleBase
 
         PveClusterLink = new ModuleLinkBase(this, "Proxmox VE Clusters")
         {
-            Icon = "dns",
+            Icon = PveAdminUIHelper.Icons.Cluster,
             Render = new(typeof(Components.ClusterConfig.RenderClustersSettings))
         };
 
@@ -107,18 +107,18 @@ public class Module : ModuleBase
 
             new(this, "Security")
             {
-                Icon = "security",
+                Icon = PveAdminUIHelper.Icons.Security,
                 Child =
                 [
                     new(this,"Users","security/users")
                     {
                         Render = new(typeof(Core.Components.SubscriptionRequired)),
-                        Icon = "person"
+                        Icon = PveAdminUIHelper.Icons.Users
                     },
                     new(this,"Roles")
                     {
                         Render = new(typeof(Core.Components.SubscriptionRequired)),
-                        Icon = "theater_comedy"
+                        Icon = PveAdminUIHelper.Icons.Roles
                     },
                     new(this,"App Tokens")
                     {
@@ -128,7 +128,7 @@ public class Module : ModuleBase
                     new(this,"Audit Logs")
                     {
                         Render = new(typeof(Core.Components.SubscriptionRequired)),
-                        Icon = "history"
+                        Icon = PveAdminUIHelper.Icons.AuditLogs
                     },
                     new(this,"External Authentication")
                     {
@@ -138,7 +138,7 @@ public class Module : ModuleBase
                     new(this,"Active Sessions")
                     {
                         Render = new (typeof(Core.Components.ActiveSessions)),
-                        Icon = "play_circle"
+                        Icon = PveAdminUIHelper.Icons.Sessions
                     },
                 ]
             },
@@ -194,7 +194,7 @@ public class Module : ModuleBase
             new(this,"Notifications")
             {
                 Render = new (typeof(Components.NotifierSettings)),
-                Icon = "notifications"
+                Icon = PveAdminUIHelper.Icons.Notifications
             },
 
             new(this,"Support")
@@ -251,7 +251,7 @@ public class Module : ModuleBase
         {
             Title = "SMTP Configuration",
             Description = "Configure SMTP server settings for email notifications",
-            Icon = "email",
+            Icon = PveAdminUIHelper.Icons.Email,
             ComponentType = typeof(Components.SmtpConfig)
         };
 

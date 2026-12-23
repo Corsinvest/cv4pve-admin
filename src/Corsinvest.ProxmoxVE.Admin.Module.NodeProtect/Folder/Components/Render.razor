@@ -42,7 +42,7 @@
                         <RadzenButton Variant="Variant.Text"
                                       Size="ButtonSize.Small"
                                       Text="@L["Delete"]"
-                                      Icon="delete"
+                                      Icon="@PveAdminUIHelper.Icons.Delete"
                                       Click="DeleteAsync"
                                       Disabled="!SelectedItems.Any()"
                                       ButtonStyle="ButtonStyle.Danger" />
@@ -102,7 +102,7 @@
                     <PermissionView PermissionKey="@Module.Permissions.FolderBackup.Download.Key" Path="*">
                         <RadzenButton Variant="Variant.Text"
                                       Size="ButtonSize.Small"
-                                      Icon="download"
+                                      Icon="@PveAdminUIHelper.Icons.Download"
                                       Click="@(() => DownloadAsync(ctx))"
                                       IsBusy="InDownload"
                                       title="@L["Download"]"

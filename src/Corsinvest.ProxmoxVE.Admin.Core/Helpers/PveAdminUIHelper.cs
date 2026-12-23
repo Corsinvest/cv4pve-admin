@@ -107,6 +107,20 @@ public static partial class PveAdminUIHelper
         public static string Timeline { get; } = "timeline";
         public static string Errors { get; } = "error";
         public static string Warning { get; } = "warning";
+        public static string Users { get; } = "group";
+        public static string AuditLogs { get; } = "receipt_long";
+        public static string Sessions { get; } = "devices";
+        public static string History { get; } = "history";
+        public static string General { get; } = "tune";
+        public static string Security { get; } = "security";
+        public static string Permissions { get; } = "security";
+        public static string Roles { get; } = "theater_comedy";
+        public static string Delete { get; } = "delete";
+        public static string Refresh { get; } = "refresh";
+        public static string Add { get; } = "add";
+        public static string Download { get; } = "download";
+        public static string Notifications { get; } = "notifications";
+        public static string Email { get; } = "email";
 
         public static string GetWebConsoleType(WebConsoleType type)
             => type switch

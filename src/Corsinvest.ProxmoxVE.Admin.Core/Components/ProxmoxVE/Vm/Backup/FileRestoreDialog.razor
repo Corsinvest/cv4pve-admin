@@ -85,7 +85,7 @@
         {
             <RadzenSplitButton Text="@L["Download as"]"
                                Click="DownloadFolderAsync"
-                               Icon="download"
+                               Icon="@PveAdminUIHelper.Icons.Download"
                                Style="width: fit-content;"
                                Size="ButtonSize.Small">
                 <ChildContent>
@@ -100,7 +100,7 @@
                           Text="@L["Download"]"
                           Style="width: fit-content;"
                           Size="ButtonSize.Small"
-                          Icon="download" />
+                          Icon="@PveAdminUIHelper.Icons.Download" />
         }
     }
     else
@@ -109,6 +109,6 @@
                       Style="width: fit-content;"
                       Size="ButtonSize.Small"
                       Disabled="true"
-                      Icon="download" />
+                      Icon="@PveAdminUIHelper.Icons.Download" />
     }
 </RadzenStack>

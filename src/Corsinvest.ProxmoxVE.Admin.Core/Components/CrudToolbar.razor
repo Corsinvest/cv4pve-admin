@@ -25,7 +25,7 @@
         <RadzenButton Variant="Variant.Text"
                       Size="ButtonSize.Small"
                       Text="@L["New"]"
-                      Icon="add"
+                      Icon="@PveAdminUIHelper.Icons.Add"
                       Click="OnAdd"
                       Disabled="AddDisabled || Disabled"
                       ButtonStyle="ButtonStyle.Primary" />
@@ -36,7 +36,7 @@
         <RadzenButton Variant="Variant.Text"
                       Size="ButtonSize.Small"
                       Text="@L["Delete"]"
-                      Icon="delete"
+                      Icon="@PveAdminUIHelper.Icons.Delete"
                       Click="OnDelete"
                       Disabled="DeleteDisabled || Disabled"
                       ButtonStyle="ButtonStyle.Danger" />
@@ -55,7 +55,7 @@
                       Click="Refresh"
                       IsBusy="InRefresh"
                       Disabled="Disabled"
-                      Icon="refresh" />
+                      Icon="@PveAdminUIHelper.Icons.Refresh" />
     }
 
     @if (CanExport && OnExport.HasDelegate)
@@ -65,7 +65,7 @@
                       Text="@L["Export"]"
                       Click="OnExport"
                       Disabled="Disabled"
-                      Icon="download" />
+                      Icon="@PveAdminUIHelper.Icons.Download" />
     }
 
     @if (TemplateAfter != null)

@@ -9,7 +9,7 @@
 
 <div class="cv4pve-kpi" style="gap: 0.75rem; overflow: auto;">
     <div class="cv4pve-kpi-row" style="gap: 0.75rem;">
-        <span class="cv4pve-kpi-badge @(Items.Count > 0 ? "ok" : "neutral")"><RadzenIcon Icon="devices" /></span>
+        <span class="cv4pve-kpi-badge @(Items.Count > 0 ? "ok" : "neutral")"><RadzenIcon Icon="@PveAdminUIHelper.Icons.Sessions" /></span>
         <div style="display: flex; flex-direction: column; min-width: 0;">
             <span class="cv4pve-kpi-value">@Items.Count</span>
             <span class="cv4pve-kpi-caption">@L["Open sessions"]</span>

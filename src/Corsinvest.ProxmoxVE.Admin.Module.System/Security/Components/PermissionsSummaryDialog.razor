@@ -24,7 +24,7 @@
                             <Template Context="item">
                                 @if (item.Source == PermissionSource.Direct)
                                 {
-                                    <RadzenIcon Icon="security" style="color: var(--rz-primary)" title="@L["Direct permission"]" />
+                                    <RadzenIcon Icon="@PveAdminUIHelper.Icons.Permissions" style="color: var(--rz-primary)" title="@L["Direct permission"]" />
                                 }
                                 else
                                 {
@@ -72,7 +72,7 @@
                                     {
                                         @if (node.Source == PermissionSource.Direct)
                                         {
-                                            <RadzenIcon Icon="security" style="color: var(--rz-primary); font-size:1rem" title="@L["Direct permission"]" />
+                                            <RadzenIcon Icon="@PveAdminUIHelper.Icons.Permissions" style="color: var(--rz-primary); font-size:1rem" title="@L["Direct permission"]" />
                                         }
                                         else if (node.Source == PermissionSource.Role)
                                         {

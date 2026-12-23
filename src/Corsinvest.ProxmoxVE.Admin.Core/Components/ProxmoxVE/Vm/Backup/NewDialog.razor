@@ -8,7 +8,7 @@
 
 <RadzenFormField Text="@L["Storage"]" AllowFloatingLabel="false">
     <Start>
-        <RadzenIcon Icon="storage" />
+        <RadzenIcon Icon="@PveAdminUIHelper.Icons.Storage" />
     </Start>
     <ChildContent>
         <RadzenDropDown @bind-Value="@Model.Storage" Data="@Model.Storages" Name="@nameof(Model.Storage)" />

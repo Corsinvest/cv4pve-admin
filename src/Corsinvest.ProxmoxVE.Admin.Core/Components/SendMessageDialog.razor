@@ -30,7 +30,7 @@
 
             <RadzenFormField Text="@L["Severity"]" Variant="Variant.Outlined" AllowFloatingLabel="false">
                 <Start>
-                    <RadzenIcon Icon="notifications" />
+                    <RadzenIcon Icon="@PveAdminUIHelper.Icons.Notifications" />
                 </Start>
                 <ChildContent>
                     <EnumDropDown @bind-Value="@Model.Severity" Style="width: 100%;" />

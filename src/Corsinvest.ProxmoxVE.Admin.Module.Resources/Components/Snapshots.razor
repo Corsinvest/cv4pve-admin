@@ -52,7 +52,7 @@
                                               Width="100px"
                                               Visible="AllowCalculateSnapshotSize" />
 
-                        <BoolIconColumn Property="@nameof(Data.ForReplication)" Title="@L["Replication"]" IconFalse="" IconTrue="sync" Width="100px" Visible="AllowCalculateSnapshotSize">
+                        <BoolIconColumn Property="@nameof(Data.ForReplication)" Title="@L["Replication"]" IconFalse="" IconTrue="@PveAdminUIHelper.Icons.Replication" Width="100px" Visible="AllowCalculateSnapshotSize">
                             <HeaderTemplate>
                                 <RadzenIcon Icon="@PveAdminUIHelper.Icons.Replication" />
                             </HeaderTemplate>
