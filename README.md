@@ -1,6 +1,6 @@
 # <img src="icon.png" alt="" height="36" align="top"> cv4pve-admin
 
-<img src="docs/public/rocket.svg" alt="Server racks that assemble into a rocket and fly into space" width="100%">
+<img src="docs/public/rocket.svg" alt="Server racks that assemble into a rocket, fly into space and dock with the cv4pve-admin space station" width="100%">
 
 ```
      ______                _                      __
