@@ -25,6 +25,7 @@ Multi-tenant management portal for Proxmox VE environments, designed for managed
     { icon: 'mdi:trending-up', title: "Easy Scalability", text: "Add new tenants without impacting the existing infrastructure." },
     { icon: 'mdi:monitor-dashboard', title: "Intuitive Interface", text: "Clear and well-organised frontend for administrators and tenants." },
     { icon: 'mdi:shield-lock', title: "Secure and Segmented Access", text: "Tenant users get their own cv4pve-admin accounts with per-VM permissions.", href: '#permissions' },
+    { icon: 'mdi:account-clock', title: "Tenant Sessions and Audit", text: "The Tenant Admin sees the open sessions and the actions of its users, and closes their sessions.", href: '#active-sessions' },
     { icon: 'mdi:link-variant', title: "Native Proxmox Integration", text: "Fully compatible with existing infrastructure: no invasive changes required." },
   ]}
 />
@@ -72,7 +73,7 @@ The grid lists the tenants with **Name** and **Description**. The toolbar has **
 | **Description** | Free text |
 | **Cluster Name** | The cluster the tenant belongs to (required), picked among the enabled clusters. It cannot be changed once the tenant exists: its VMs are ids of that cluster |
 
-Expand a tenant row to manage its content in two tabs: **Vms** and **Users**. The **Users** tab is shown only to users with the read permission on tenant users.
+Expand a tenant row to manage its content in four tabs: **Vms**, **Users**, **Active Sessions** and **Audit Logs**. The last three are shown only to who manages the users of the tenant (an administrator who sees all tenants, or a Tenant Admin of that tenant) and has the read permission on tenant users.
 
 ### Vms
 
@@ -113,12 +114,32 @@ How accounts are handled:
 
 No user or ACL is created on the Proxmox VE cluster.
 
+### Active Sessions
+
+The open sessions of the tenant users, with sign-in time, address, device, browser, current page and last activity. Select one or more sessions:
+
+- **Force logout** closes them: the user is sent back to the sign-in page;
+- **Send Message** shows a message in their browser.
+
+![Active Sessions tab of a tenant with the open session of a tenant user](../../../assets/images/screenshots/modules/portal-tenant-sessions.png)
+
+Removing a user from the tenant does not close the sessions it has open: close them here.
+
+### Audit Logs
+
+The actions of the tenant users: sign-ins, changes, actions on the guests. The actions of the Portal (tenant, VMs and users) are listed only when they are about this tenant. **Show chart** draws the last 30 days by result, and a row expands to its details.
+
+![Audit Logs tab of a tenant with the sign-ins and the actions of its users](../../../assets/images/screenshots/modules/portal-tenant-audit.png)
+
+Both tabs list only the users that have no role outside the Portal. An administrator added to the tenant, or an account that also has other roles, is not listed: its sessions and its actions are not shown to the Tenant Admin, and they cannot be closed from here.
+
 ### Tenant Admin
 
 **Is Tenant Admin** in the user dialog makes the user the admin of that tenant. A Tenant Admin:
 
 - sees in the **Tenants** page only its tenants, and cannot create, edit or delete a tenant or add and remove its VMs;
 - sees the **Users** tab of its tenant and adds, edits and removes the users of that tenant, choosing their permissions on the tenant's VMs among those of the permission table;
+- sees the **Active Sessions** and **Audit Logs** tabs of its tenant, and closes the sessions of its users;
 - can make another user of the tenant a Tenant Admin;
 - creates new accounts only: an address that already has an account is refused with **This address cannot be added. Ask your provider.**, and the account is not linked;
 - sets the **Display Name** only when it creates the account;
@@ -149,7 +170,7 @@ The Portal assigns the two tenant roles by itself: a user added to a tenant gets
 | **All tenants** | See and manage every tenant. Without it a user sees only the tenants it belongs to, and creating, editing and deleting tenants and adding and removing their VMs are refused |
 | **Tenants: Read, Create, Edit, Delete, Export** | Tenants list and tenant dialog |
 | **Vms: Read, Create, Edit, Delete, Export** | VMs/CTs assigned to a tenant. **Create** and **Delete** enable the **New** and **Delete** buttons of the **Vms** tab |
-| **Users: Read, Create, Edit, Delete, Export** | Tenant users. **Read** shows the **Users** tab |
+| **Users: Read, Create, Edit, Delete, Export** | Tenant users. **Read** shows the **Users**, **Active Sessions** and **Audit Logs** tabs |
 
 <PvePrivileges module="portal" />
 

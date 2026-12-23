@@ -847,6 +847,36 @@
       "clip": ["button:has-text('New') >> nth=0", ".rz-expanded-row-content .rz-data-row:has-text('john.smith@example.com')"]
     },
     {
+      "id": "portal-tenant-sessions",
+      "edition": "ee",
+      "file": "modules/portal-tenant-sessions.png",
+      "url": "/module/*/portal/tenants",
+      "actions": [
+        { "click": ".rz-data-row:has-text('pt-A') .rz-row-toggler" },
+        { "waitFor": ".rz-expanded-row-content li:has-text('Active Sessions')" },
+        { "click": ".rz-expanded-row-content li:has-text('Active Sessions')" },
+        { "waitFor": ".rz-expanded-row-content .rz-data-row:has-text('pt-usera@local')" },
+        { "wait": 1000 }
+      ],
+      "padding": 8,
+      "clip": [".rz-expanded-row-content"]
+    },
+    {
+      "id": "portal-tenant-audit",
+      "edition": "ee",
+      "file": "modules/portal-tenant-audit.png",
+      "url": "/module/*/portal/tenants",
+      "actions": [
+        { "click": ".rz-data-row:has-text('pt-A') .rz-row-toggler" },
+        { "waitFor": ".rz-expanded-row-content li:has-text('Audit Logs')" },
+        { "click": ".rz-expanded-row-content li:has-text('Audit Logs')" },
+        { "waitFor": ".rz-expanded-row-content .rz-data-row:has-text('pt-usera@local')" },
+        { "wait": 1500 }
+      ],
+      "padding": 8,
+      "clip": [".rz-expanded-row-content"]
+    },
+    {
       "id": "portal-user",
       "edition": "ee",
       "file": "modules/portal-user.png",
