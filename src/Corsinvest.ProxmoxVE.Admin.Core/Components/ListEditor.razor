@@ -39,7 +39,7 @@
 
             @ItemTemplate(item)
 
-            <RadzenButton Icon="delete"
+            <RadzenButton Icon="@PveAdminUIHelper.Icons.Delete"
                           Variant="Variant.Text"
                           ButtonStyle="ButtonStyle.Danger"
                           Size="ButtonSize.Small"
@@ -52,7 +52,7 @@
     }
 
     <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
-        <RadzenButton Icon="add"
+        <RadzenButton Icon="@PveAdminUIHelper.Icons.Add"
                       Text="@(AddText ?? L["Add"])"
                       ButtonStyle="ButtonStyle.Light"
                       Size="ButtonSize.Small"

@@ -75,7 +75,7 @@
                         @RenderCollector(L["Backup info"], "Cluster.BackupInfo", Model.ApiSettings.Prometheus.Cluster.BackupInfo)
                     </RadzenAccordionItem>
 
-                    <RadzenAccordionItem Text="@L["Node"]" Icon="dns">
+                    <RadzenAccordionItem Text="@L["Node"]" Icon="@PveAdminUIHelper.Icons.Node">
                         @RenderCollector(L["Status (memory, swap, load, uptime)"], "Node.Status", Model.ApiSettings.Prometheus.Node.Status)
                         @RenderCollector(L["Subscription"], "Node.Subscription", Model.ApiSettings.Prometheus.Node.Subscription)
                         @RenderCollector(L["Replication"], "Node.Replication", Model.ApiSettings.Prometheus.Node.Replication)

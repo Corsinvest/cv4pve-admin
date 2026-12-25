@@ -156,17 +156,17 @@
 {
     private void ShowManageMenu(MouseEventArgs args) => contextMenuService.Open(args, ds =>
     @<RadzenMenu Click="@(() => ds.Close())">
-        <RadzenMenuItem Text="@L["Refresh"]" Icon="refresh" Disabled="CurrentDashboard == null" Click="RefreshAllWidgetsAsync" />
+        <RadzenMenuItem Text="@L["Refresh"]" Icon="@PveAdminUIHelper.Icons.Refresh" Disabled="CurrentDashboard == null" Click="RefreshAllWidgetsAsync" />
         <RadzenDivider Gap="4px" />
-        <RadzenMenuItem Text="@L["New"]" Icon="add" Click="NewAsync" />
+        <RadzenMenuItem Text="@L["New"]" Icon="@PveAdminUIHelper.Icons.Add" Click="NewAsync" />
         <RadzenMenuItem Text="@L["Upload"]" Icon="upload" Click="UploadAsync" />
         <RadzenMenuItem Text="@L["Clone"]" Icon="file_copy" Disabled="CurrentDashboard == null" Click="CloneAsync" />
         <RadzenMenuItem Text="@L["Create default dashboard"]" Icon="dashboard" Click="CreateDefaultDashboardAsync" />
         <RadzenDivider Gap="4px" />
         <RadzenMenuItem Text="@L["Edit"]" Icon="edit" Disabled="CurrentDashboard == null" Click="StartEditAsync" />
-        <RadzenMenuItem Text="@L["Delete"]" Icon="delete" Disabled="CurrentDashboard == null" Click="DeleteAsync" IconColor="@Colors.Danger" />
+        <RadzenMenuItem Text="@L["Delete"]" Icon="@PveAdminUIHelper.Icons.Delete" Disabled="CurrentDashboard == null" Click="DeleteAsync" IconColor="@Colors.Danger" />
         <RadzenDivider Gap="4px" />
-        <RadzenMenuItem Text="@L["Export"]" Icon="download" Disabled="CurrentDashboard == null" Click="ExportAsync" />
+        <RadzenMenuItem Text="@L["Export"]" Icon="@PveAdminUIHelper.Icons.Download" Disabled="CurrentDashboard == null" Click="ExportAsync" />
     </RadzenMenu>);
 
     private void ShowAddWidgetMenu(MouseEventArgs args) => contextMenuService.Open(args, ds =>
@@ -199,8 +199,8 @@
     @<RadzenMenu Click="@(() => ds.Close())">
         <RadzenMenuItem Text="@L["Configure"]" Icon="settings" Click="@(() => ConfigureWidgetAsync(item))" />
         <RadzenMenuItem Text="@L["Clone"]" Icon="file_copy" Click="@(() => CloneWidgetAsync(item))" />
-        <RadzenMenuItem Text="@L["Refresh"]" Icon="refresh" Click="@(() => RefreshWidgetAsync(item))" />
-        <RadzenMenuItem Text="@L["Remove"]" Icon="delete" IconColor="@Colors.Danger" Click="@(() => RemoveWidgetAsync(item))" />
+        <RadzenMenuItem Text="@L["Refresh"]" Icon="@PveAdminUIHelper.Icons.Refresh" Click="@(() => RefreshWidgetAsync(item))" />
+        <RadzenMenuItem Text="@L["Remove"]" Icon="@PveAdminUIHelper.Icons.Delete" IconColor="@Colors.Danger" Click="@(() => RemoveWidgetAsync(item))" />
     </RadzenMenu>);
 
     private RenderFragment? HeaderFor(DashboardWidgetItem item)

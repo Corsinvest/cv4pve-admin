@@ -19,7 +19,7 @@
             <RadzenButton Variant="Variant.Text"
                           Size="ButtonSize.Small"
                           Text="@L["Effective Permissions"]"
-                          Icon="security"
+                          Icon="@PveAdminUIHelper.Icons.Permissions"
                           ButtonStyle="ButtonStyle.Primary"
                           Click="@(() => permissionsSummaryDialogService.ShowForAppTokenAsync(SelectedItems[0].Id, SelectedItems[0].Name))"
                           Disabled="!SelectedItems.Any()" />

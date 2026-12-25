@@ -61,7 +61,7 @@ public class Module : ModuleBase
             new(this,"Activity")
             {
                 Render = new(typeof(Core.Components.SubscriptionRequired)),
-                Icon = "history"
+                Icon = PveAdminUIHelper.Icons.History
             }
         ];
 

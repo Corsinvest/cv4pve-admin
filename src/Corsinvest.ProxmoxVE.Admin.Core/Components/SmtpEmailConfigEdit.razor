@@ -93,7 +93,7 @@
     <RadzenColumn Size="6">
         <RadzenFormField Text="@L["From Address"]" AllowFloatingLabel="false" class="rz-w-100">
             <Start>
-                <RadzenIcon Icon="email" />
+                <RadzenIcon Icon="@PveAdminUIHelper.Icons.Email" />
             </Start>
             <ChildContent>
                 <RadzenTextBox Name="@($"{Prefix}.FromAddress")" @bind-Value="@Config.FromAddress" class="rz-w-100" />

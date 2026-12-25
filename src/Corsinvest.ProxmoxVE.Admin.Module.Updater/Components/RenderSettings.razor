@@ -32,7 +32,7 @@
 
 <RadzenFormField Text="@L["Script Windows Search Update"]" AllowFloatingLabel="false" class="rz-w-100">
     <Start>
-        <RadzenButton Icon="refresh"
+        <RadzenButton Icon="@PveAdminUIHelper.Icons.Refresh"
                       Click="@(() => Model.ScriptWindowsSearchUpdate = Helpers.ActionHelper.GetDefaultScript(ScriptType.WindowsSearchUpdate))"
                       title="@L["Restore default script"]" />
     </Start>
@@ -48,7 +48,7 @@
 @*
     <RadzenFormField Text="@L["Script Windows Execute Update"]" AllowFloatingLabel="false" class="rz-w-100">
         <Start>
-            <RadzenButton Icon="refresh"
+            <RadzenButton Icon="@PveAdminUIHelper.Icons.Refresh"
                           Click="@(() => Model.ScriptWindowsExecuteUpdate= Helpers.ActionHelper.GetDefaultScript(ScriptType.WindowsExecuteUpdate))"
                           title="@L["Restore default script"]" />
         </Start>
@@ -63,7 +63,7 @@
 
 <RadzenFormField Text="@L["Script Linux Search Update"]" AllowFloatingLabel="false" class="rz-w-100">
     <Start>
-        <RadzenButton Icon="refresh"
+        <RadzenButton Icon="@PveAdminUIHelper.Icons.Refresh"
                       Click="@(() => Model.ScriptLinuxSearchUpdate = Helpers.ActionHelper.GetDefaultScript(ScriptType.LinuxSearchUpdate))"
                       title="@L["Restore default script"]" />
     </Start>
@@ -79,7 +79,7 @@
 @*
     <RadzenFormField Text="@L["Script Linux Execute Update"]" AllowFloatingLabel="false" class="rz-w-100">
         <Start>
-            <RadzenButton Icon="refresh"
+            <RadzenButton Icon="@PveAdminUIHelper.Icons.Refresh"
                           Click="@(() => Model.ScriptLinuxExecuteUpdate = Helper.GetDefaultScript(ScriptType.LinuxExecuteUpdate))"
                           title="@L["Restore default script"]" />
         </Start>

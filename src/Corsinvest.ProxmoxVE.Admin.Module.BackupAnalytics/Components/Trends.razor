@@ -35,7 +35,7 @@
     </Filters>
 
     <Kpis>
-        <TrendKpi Icon="backup" Title="@L["Backups"]" Value="@Filtered.Count().ToString()" />
+        <TrendKpi Icon="@PveAdminUIHelper.Icons.Backup" Title="@L["Backups"]" Value="@Filtered.Count().ToString()" />
         <TrendKpi Icon="error" Title="@L["Failed"]" Value="@Filtered.Count(a => !a.Status).ToString()" State="@(Filtered.Any(a => !a.Status) ? "ko" : "ok")" />
         <TrendKpi Icon="@PveAdminUIHelper.Icons.Storage" Title="@L["Total size"]" Value="@FormatHelper.FromBytes(Filtered.Sum(a => a.Size))" />
         <TrendKpi Icon="timer" Title="@L["Average duration"]" Value="@FormatDuration(Filtered.Any() ? Filtered.Average(a => a.Duration) : 0)" />

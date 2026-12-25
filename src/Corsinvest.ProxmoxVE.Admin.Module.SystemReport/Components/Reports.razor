@@ -36,7 +36,7 @@
                     <RadzenButton Variant="Variant.Text"
                                   Size="ButtonSize.Small"
                                   Text="@L["Download"]"
-                                  Icon="download"
+                                  Icon="@PveAdminUIHelper.Icons.Download"
                                   Click="DownloadAsync"
                                   Disabled="!SelectedItems.Any() || !SelectedItems[0].End.HasValue"
                                   IsBusy="InDownload" />

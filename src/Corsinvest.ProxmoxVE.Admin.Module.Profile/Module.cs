@@ -88,12 +88,12 @@ public class Module : ModuleBase
             new(this,"Audit Logs")
             {
                 Render = new(GetAuditLogsType()),
-                Icon = "history"
+                Icon = PveAdminUIHelper.Icons.AuditLogs
             },
             new(this,"Active Sessions")
             {
                 Render = new(typeof(Components.ActiveSessions)),
-                Icon = "play_circle"
+                Icon = PveAdminUIHelper.Icons.Sessions
             }
         ];
 
